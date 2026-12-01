@@ -2,6 +2,8 @@
 // are fractions of the screen, so they fit any resolution.
 import 'dart:math' as math;
 
+import 'package:nutria_fmv_protocol/src/music.dart';
+
 /// The fonts both apps ship (all SIL Open Font License, with Latin, Greek
 /// and Cyrillic), by the name a style gives in "fontFamily".
 const kFmvBuiltInFonts = {
@@ -507,6 +509,7 @@ class FmvMenuScreen {
     this.fadeOutMs = 0,
     this.entrance = FmvScreenEntrance.fade,
     this.effects = const [],
+    this.music,
   });
 
   final String? background;
@@ -516,6 +519,11 @@ class FmvMenuScreen {
   final FmvScreenEntrance entrance;
   final List<FmvEffect> effects;
 
+  /// Music while it shows: the main menu's, the pause menu's, or on an
+  /// answer screen while the viewer chooses (over the story's music, which
+  /// pauses meanwhile). (Added after the first music.)
+  final FmvMusicTrack? music;
+
   /// The screen's effect of [type], or `null` without one.
   FmvEffect? effect(FmvScreenEffect type) {
     for (final e in effects) {
@@ -524,10 +532,11 @@ class FmvMenuScreen {
     return null;
   }
 
-  bool get isEmpty => background == null && elements.isEmpty;
+  bool get isEmpty => background == null && elements.isEmpty && music == null;
 
   Map<String, Object?> toJson() => {
         if (background != null) 'background': background,
+        if (music != null) 'music': music!.toJson(),
         'elements': [for (final e in elements) e.toJson()],
         if (fadeInMs > 0) 'fadeIn': fadeInMs,
         if (fadeOutMs > 0) 'fadeOut': fadeOutMs,
@@ -541,6 +550,11 @@ class FmvMenuScreen {
     final elements = json['elements'];
     int ms(Object? v) => v is num && v > 0 ? v.round() : 0;
     return FmvMenuScreen(
+      music: json['music'] is Map
+          ? FmvMusicTrack.fromJson(
+              Map<String, Object?>.from(json['music'] as Map),
+            )
+          : null,
       fadeInMs: ms(json['fadeIn']),
       fadeOutMs: ms(json['fadeOut']),
       entrance: _enumOr(

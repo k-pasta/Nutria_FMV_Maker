@@ -46,9 +46,6 @@ class ProjectSettingsPanel extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Story-wide, not per color: the pause menu's music.
-                const PauseMenuMusicRow(),
-                SizedBox(height: theme.dSectionPadding),
                 swatches.isEmpty
                     ? _DefaultsRows(swatch: 0, settings: settings)
                     : Column(
@@ -181,14 +178,14 @@ class _DefaultsRows extends ConsumerWidget {
           settings: settings,
           onChanged: (_, next) => editor.editDefaults(swatch, (_) => next),
         )) ...[SizedBox(height: theme.dPanelPadding), row],
-        for (final row in pauseMusicRows(
+        SizedBox(height: theme.dPanelPadding),
+        musicPickRow(
           context,
           ref,
-          settings: settings,
-          onChanged: (_, next, {mergeKey}) =>
-              editor.editDefaults(swatch, (_) => next, mergeKey: mergeKey),
-          fadeMergeKey: ('defaults pause fade', swatch),
-        )) ...[SizedBox(height: theme.dPanelPadding), row],
+          trackId: settings.musicTrackId,
+          onPicked: (id) =>
+              editor.editDefaults(swatch, (s) => s.copyWith(musicTrackId: id)),
+        ),
       ],
     );
   }

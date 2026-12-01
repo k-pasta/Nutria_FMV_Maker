@@ -93,6 +93,7 @@ abstract final class NfmvCodec {
     if (version < 5) upgraded = _v4ToV5(upgraded);
     if (version < 6) upgraded = _v5ToV6(upgraded);
     if (version < 7) upgraded = _v6ToV7(upgraded);
+    if (version < 8) upgraded = _v7ToV8(upgraded);
 
     ProjectDocument document;
     try {
@@ -295,6 +296,139 @@ abstract final class NfmvCodec {
     ],
     'formatVersion': 7,
   };
+
+  /// Version 7 gave each video node (or its defaults) its own music cue,
+  /// branched nodes pause music, and the origin the menus' music. Version 8
+  /// has background music tracks that nodes pick, and screens with their own
+  /// music:
+  /// - each different cue becomes a track (when it ended, and whether it
+  ///   paused with the video, are gone: tracks play until a node changes
+  ///   them);
+  /// - a node's own "no music" becomes "none";
+  /// - the defaults' pause music goes to the answer screens (pause music a
+  ///   node or color set for itself is dropped), the menu music to the main
+  ///   menu and the pause menu music to the pause menu.
+  static Map<String, dynamic> _v7ToV8(Map<String, dynamic> json) {
+    final tracks = <String, Map<String, dynamic>>{};
+    final media = [
+      for (final m in (json['media'] as List?) ?? const [])
+        if (m is Map<String, dynamic>) m,
+    ];
+    String nameOf(String audioId) {
+      final path = media
+          .where((m) => m['id'] == audioId)
+          .map((m) => m['path'])
+          .whereType<String>()
+          .firstOrNull;
+      if (path == null) return 'Track ${tracks.length + 1}';
+      final file = path.split(RegExp(r'[\\/]')).last;
+      final dot = file.lastIndexOf('.');
+      return dot > 0 ? file.substring(0, dot) : file;
+    }
+
+    /// The track for [cue], made the first time it's met.
+    String trackFor(Map<String, dynamic> cue) {
+      final audioId = cue['audioId'] as String;
+      final loop = cue['loop'] == true;
+      final fadeOut = cue['fadeOutMs'] is int ? cue['fadeOutMs'] as int : 1000;
+      final key = '$audioId|$loop|$fadeOut';
+      return (tracks[key] ??= {
+            'id': 'track-${tracks.length + 1}',
+            'name': nameOf(audioId),
+            'audioId': audioId,
+            'loop': loop,
+            'fadeInMs': 0,
+            'fadeOutMs': fadeOut,
+          })['id']
+          as String;
+    }
+
+    /// Settings (or overrides, [isOverride]) without the old music keys;
+    /// the cue as a track.
+    Map<String, dynamic> settings(
+      Map<String, dynamic> map, {
+      required bool isOverride,
+    }) {
+      final out = <String, dynamic>{
+        for (final MapEntry(:key, :value) in map.entries)
+          if (key != 'music' &&
+              key != 'pauseMusicId' &&
+              key != 'pauseMusicFadeOutMs')
+            key: value,
+      };
+      final cue = map['music'];
+      if (cue is Map<String, dynamic>) {
+        final audioId = cue['audioId'];
+        if (audioId is String && audioId.isNotEmpty) {
+          out['musicTrackId'] = trackFor(cue);
+        } else if (isOverride) {
+          out['musicTrackId'] = 'none';
+        }
+      }
+      return out;
+    }
+
+    final projectSettings = json['settings'] is Map<String, dynamic>
+        ? json['settings'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final pauseMusicId = projectSettings['pauseMusicId'];
+    final pauseFade = projectSettings['pauseMusicFadeOutMs'];
+    String? menuMusic;
+    String? pauseMenuMusic;
+    final nodes = <String, dynamic>{};
+    for (final MapEntry(:key, :value)
+        in ((json['nodes'] as Map<String, dynamic>?) ?? const {}).entries) {
+      if (value is! Map<String, dynamic>) {
+        nodes[key] = value;
+        continue;
+      }
+      if (value['type'] == 'origin') {
+        menuMusic = value['menuMusicId'] as String?;
+        pauseMenuMusic = value['pauseMenuMusicId'] as String?;
+      }
+      nodes[key] = {
+        for (final MapEntry(key: k, value: v) in value.entries)
+          if (k != 'menuMusicId' && k != 'pauseMenuMusicId')
+            k: k == 'overrides' && v is Map<String, dynamic>
+                ? settings(v, isOverride: true)
+                : v,
+      };
+    }
+    Map<String, dynamic>? music(Object? audioId, {Object? fadeOut}) =>
+        audioId is String && audioId.isNotEmpty
+        ? {'audioId': audioId, if (fadeOut is int) 'fadeOutMs': fadeOut}
+        : null;
+    final screens = [
+      for (final screen in (json['screens'] as List?) ?? const [])
+        if (screen is Map<String, dynamic>)
+          {
+            ...screen,
+            'music': ?switch (screen['kind']) {
+              'menu' => music(menuMusic),
+              'pause' => music(pauseMenuMusic),
+              'choice' => music(pauseMusicId, fadeOut: pauseFade),
+              _ => null,
+            },
+          }
+        else
+          screen,
+    ];
+    return {
+      ...json,
+      'settings': settings(projectSettings, isOverride: false),
+      if (json['colorDefaults'] case final Map<String, dynamic> defaults)
+        'colorDefaults': {
+          for (final MapEntry(:key, :value) in defaults.entries)
+            key: value is Map<String, dynamic>
+                ? settings(value, isOverride: false)
+                : value,
+        },
+      'nodes': nodes,
+      'screens': screens,
+      'musicTracks': tracks.values.toList(),
+      'formatVersion': 8,
+    };
+  }
 
   static String _resolvePath({
     required String absolute,

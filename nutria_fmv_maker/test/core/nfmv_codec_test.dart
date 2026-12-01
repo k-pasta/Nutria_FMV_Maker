@@ -69,7 +69,8 @@ void main() {
     expect(read.formatVersion, kNfmvFormatVersion);
   });
 
-  test('reads version 3, which kept pause music on the node', () {
+  test('reads version 3, which kept pause music on the node (dropped since '
+      'version 8: answer screens have the music while choosing)', () {
     final json = jsonDecode(NfmvCodec.encode(storyFixture())) as Map;
     json['formatVersion'] = 3;
     final nodes = json['nodes'] as Map;
@@ -80,8 +81,7 @@ void main() {
     branched['pauseMusicFadeOutMs'] = 500;
     final read = NfmvCodec.decode(jsonEncode(json));
     final node = read.nodes[branched['id']]! as BranchedVideoNode;
-    expect(node.overrides.pauseMusicId, 'tick');
-    expect(node.overrides.pauseMusicFadeOutMs, 500);
+    expect(node.overrides.musicTrackId, isNull);
     expect(read.formatVersion, kNfmvFormatVersion);
   });
 

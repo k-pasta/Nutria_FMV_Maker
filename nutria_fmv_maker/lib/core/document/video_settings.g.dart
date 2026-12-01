@@ -6,28 +6,24 @@ part of 'video_settings.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_VideoSettings _$VideoSettingsFromJson(
-  Map<String, dynamic> json,
-) => _VideoSettings(
-  selectionTimeMs: (json['selectionTimeMs'] as num?)?.toInt() ?? 6000,
-  pauseOnEnd: json['pauseOnEnd'] as bool? ?? false,
-  showTimer: json['showTimer'] as bool? ?? true,
-  showQuestion: json['showQuestion'] as bool? ?? false,
-  videoFit:
-      $enumDecodeNullable(_$VideoFitEnumMap, json['videoFit']) ?? VideoFit.fit,
-  defaultSelection:
-      $enumDecodeNullable(
-        _$DefaultSelectionMethodEnumMap,
-        json['defaultSelection'],
-      ) ??
-      DefaultSelectionMethod.first,
-  music: json['music'] == null
-      ? kNoMusic
-      : MusicCue.fromJson(json['music'] as Map<String, dynamic>),
-  pauseMusicId: json['pauseMusicId'] as String? ?? '',
-  pauseMusicFadeOutMs: (json['pauseMusicFadeOutMs'] as num?)?.toInt() ?? 1000,
-  choiceScreenId: json['choiceScreenId'] as String? ?? 'choice',
-);
+_VideoSettings _$VideoSettingsFromJson(Map<String, dynamic> json) =>
+    _VideoSettings(
+      selectionTimeMs: (json['selectionTimeMs'] as num?)?.toInt() ?? 6000,
+      pauseOnEnd: json['pauseOnEnd'] as bool? ?? false,
+      showTimer: json['showTimer'] as bool? ?? true,
+      showQuestion: json['showQuestion'] as bool? ?? false,
+      videoFit:
+          $enumDecodeNullable(_$VideoFitEnumMap, json['videoFit']) ??
+          VideoFit.fit,
+      defaultSelection:
+          $enumDecodeNullable(
+            _$DefaultSelectionMethodEnumMap,
+            json['defaultSelection'],
+          ) ??
+          DefaultSelectionMethod.first,
+      musicTrackId: json['musicTrackId'] as String? ?? kKeepMusic,
+      choiceScreenId: json['choiceScreenId'] as String? ?? 'choice',
+    );
 
 Map<String, dynamic> _$VideoSettingsToJson(_VideoSettings instance) =>
     <String, dynamic>{
@@ -38,9 +34,7 @@ Map<String, dynamic> _$VideoSettingsToJson(_VideoSettings instance) =>
       'videoFit': _$VideoFitEnumMap[instance.videoFit]!,
       'defaultSelection':
           _$DefaultSelectionMethodEnumMap[instance.defaultSelection]!,
-      'music': instance.music.toJson(),
-      'pauseMusicId': instance.pauseMusicId,
-      'pauseMusicFadeOutMs': instance.pauseMusicFadeOutMs,
+      'musicTrackId': instance.musicTrackId,
       'choiceScreenId': instance.choiceScreenId,
     };
 
@@ -72,11 +66,7 @@ _VideoSettingsOverride _$VideoSettingsOverrideFromJson(
     _$DefaultSelectionMethodEnumMap,
     json['defaultSelection'],
   ),
-  music: json['music'] == null
-      ? null
-      : MusicCue.fromJson(json['music'] as Map<String, dynamic>),
-  pauseMusicId: json['pauseMusicId'] as String?,
-  pauseMusicFadeOutMs: (json['pauseMusicFadeOutMs'] as num?)?.toInt(),
+  musicTrackId: json['musicTrackId'] as String?,
   choiceScreenId: json['choiceScreenId'] as String?,
 );
 
@@ -90,8 +80,6 @@ Map<String, dynamic> _$VideoSettingsOverrideToJson(
   'videoFit': _$VideoFitEnumMap[instance.videoFit],
   'defaultSelection':
       _$DefaultSelectionMethodEnumMap[instance.defaultSelection],
-  'music': instance.music?.toJson(),
-  'pauseMusicId': instance.pauseMusicId,
-  'pauseMusicFadeOutMs': instance.pauseMusicFadeOutMs,
+  'musicTrackId': instance.musicTrackId,
   'choiceScreenId': instance.choiceScreenId,
 };

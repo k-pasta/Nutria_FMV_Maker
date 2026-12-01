@@ -8,6 +8,7 @@ import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
+import 'package:nutria_fmv_maker/features/nodes/widgets/music_rows.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
@@ -356,6 +357,11 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
             ],
           ],
         ),
+        // Music while it shows (on answer screens, while choosing).
+        if (screen.kind == ScreenKind.menu ||
+            screen.kind == ScreenKind.pause ||
+            screen.kind == ScreenKind.choice)
+          ScreenMusicRows(screenId: screen.id),
         // How answers come and go over the video.
         if (screen.kind == ScreenKind.choice) ...[
           NutriaText(

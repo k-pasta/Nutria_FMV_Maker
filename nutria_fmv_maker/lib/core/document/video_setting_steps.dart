@@ -1,5 +1,4 @@
 // How each playback setting changes when the user clicks it in the editor.
-import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 
 /// Selection time changes by this much per click.
@@ -40,7 +39,7 @@ extension VideoSettingSteps on VideoSettings {
       copyWith(showQuestion: true),
       copyWith(showQuestion: false),
     ],
-    // Music has its own rows (music_rows.dart).
+    // Tracks are picked from the project's tracks (music_rows.dart).
     VideoSettingType.music => const [],
     VideoSettingType.videoFit => [
       for (final fit in VideoFit.values) copyWith(videoFit: fit),
@@ -48,11 +47,6 @@ extension VideoSettingSteps on VideoSettings {
     VideoSettingType.defaultSelection => [
       for (final method in DefaultSelectionMethod.values)
         copyWith(defaultSelection: method),
-    ],
-    // Tracks are picked from the imported audio.
-    VideoSettingType.pauseMusic => const [],
-    VideoSettingType.pauseMusicFadeOut => [
-      for (final ms in kMusicFadeSteps) copyWith(pauseMusicFadeOutMs: ms),
     ],
     // Screens are picked from the project's (screen_setting_rows.dart).
     VideoSettingType.choiceScreen => const [],
@@ -64,13 +58,10 @@ extension VideoSettingSteps on VideoSettings {
     VideoSettingType.pauseOnEnd => pauseOnEnd == other.pauseOnEnd,
     VideoSettingType.showTimer => showTimer == other.showTimer,
     VideoSettingType.showQuestion => showQuestion == other.showQuestion,
-    VideoSettingType.music => music == other.music,
+    VideoSettingType.music => musicTrackId == other.musicTrackId,
     VideoSettingType.videoFit => videoFit == other.videoFit,
     VideoSettingType.defaultSelection =>
       defaultSelection == other.defaultSelection,
-    VideoSettingType.pauseMusic => pauseMusicId == other.pauseMusicId,
-    VideoSettingType.pauseMusicFadeOut =>
-      pauseMusicFadeOutMs == other.pauseMusicFadeOutMs,
     VideoSettingType.choiceScreen => choiceScreenId == other.choiceScreenId,
   };
 
@@ -94,10 +85,6 @@ extension VideoSettingSteps on VideoSettings {
         defaultSelection,
         direction,
       ),
-    ),
-    VideoSettingType.pauseMusic => this,
-    VideoSettingType.pauseMusicFadeOut => copyWith(
-      pauseMusicFadeOutMs: stepFade(pauseMusicFadeOutMs, direction),
     ),
     VideoSettingType.choiceScreen => this,
   };

@@ -120,7 +120,13 @@ void main() {
     await tester.pumpAndSettle();
 
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('Music')),
+      // The node's Music row (the left panel has a Music section too).
+      tester.getCenter(
+        find.descendant(
+          of: find.byType(NutriaSettingRow),
+          matching: find.text('Music'),
+        ),
+      ),
       kind: PointerDeviceKind.mouse,
     );
     for (var i = 0; i < 10; i++) {

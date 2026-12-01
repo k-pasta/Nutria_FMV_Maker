@@ -15,6 +15,7 @@ enum PanelSide { left, right }
 enum LeftPanelSection {
   media,
   variables,
+  music,
   screen,
   project,
   projectSettings,

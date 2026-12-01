@@ -1,5 +1,6 @@
 // Editing designed screens (menus, answer screens, settings, saved games)
 // and their styles, and keeping the screens a project must have.
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
@@ -550,6 +551,10 @@ extension ScreenOps on ProjectDocument {
 
   /// Whether screen [id] can be deleted: an answer screen other than the
   /// first of its kind.
+  /// Sets (or with `null` removes) the music of screen [screenId].
+  ProjectDocument setScreenMusic(String screenId, ScreenMusic? music) =>
+      _editScreen(screenId, (s) => s.copyWith(music: music));
+
   /// Links Credits button [elementId] to [linkId]: a video's id, a credits
   /// screen's id, or `null` for nothing.
   ProjectDocument setScreenElementLink(String elementId, String? linkId) =>

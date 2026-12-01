@@ -448,6 +448,43 @@ class AppLocalizationsEl extends AppLocalizations {
   String get musicTrack => 'Μουσική';
 
   @override
+  String get boardMusic => 'Μουσική';
+
+  @override
+  String get musicKeep => 'Συνέχεια ό,τι παίζει';
+
+  @override
+  String get musicVolume => 'Ένταση (%)';
+
+  @override
+  String get musicFadeIn => 'Σταδιακή είσοδος (s)';
+
+  @override
+  String get musicScreen => 'Μουσική';
+
+  @override
+  String get musicFile => 'Αρχείο';
+
+  @override
+  String get musicTrackName => 'Όνομα κομματιού';
+
+  @override
+  String get musicTrackDelete =>
+      'Διαγραφή κομματιού (οι κόμβοι που το έπαιζαν συνεχίζουν ό,τι παίζει)';
+
+  @override
+  String get tooltipAddMusicTrack => 'Νέο μουσικό κομμάτι';
+
+  @override
+  String musicTrackDefaultName(Object n) {
+    return 'Κομμάτι $n';
+  }
+
+  @override
+  String get musicTracksHint =>
+      'Μουσική υπόκρουση της ιστορίας. Κάθε κόμβος βίντεο επιλέγει ένα κομμάτι στις ρυθμίσεις του (ή μέσω των προεπιλογών του χρώματός του): το ίδιο κομμάτι με αυτό που παίζει συνεχίζει, άλλο κομμάτι κάνει σταδιακή μετάβαση, το Κανένα σβήνει τη μουσική και το Συνέχεια αφήνει ό,τι παίζει να συνεχίσει. Ρίξτε ένα αρχείο ήχου σε έναν κόμβο για να φτιάξετε και να επιλέξετε το κομμάτι του.';
+
+  @override
   String get musicEndsWhen => 'Τελειώνει Όταν';
 
   @override

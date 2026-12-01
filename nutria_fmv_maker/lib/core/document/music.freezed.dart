@@ -14,48 +14,47 @@ part of 'music.dart';
 T _$identity<T>(T value) => value;
 
 /// @nodoc
-mixin _$MusicCue {
+mixin _$MusicTrack {
 
- String get audioId; FmvMusicEnd get end; bool get loop; int get fadeOutMs;/// Pauses while the video is paused at its end ("pause on end").
- bool get pauseWithVideo;
-/// Create a copy of MusicCue
+ String get id; String get name; String get audioId; double get volume; bool get loop; int get fadeInMs; int get fadeOutMs;
+/// Create a copy of MusicTrack
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$MusicCueCopyWith<MusicCue> get copyWith => _$MusicCueCopyWithImpl<MusicCue>(this as MusicCue, _$identity);
+$MusicTrackCopyWith<MusicTrack> get copyWith => _$MusicTrackCopyWithImpl<MusicTrack>(this as MusicTrack, _$identity);
 
-  /// Serializes this MusicCue to a JSON map.
+  /// Serializes this MusicTrack to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as MusicCue;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MusicCue&&(identical(other.audioId, _this.audioId) || other.audioId == _this.audioId)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.loop, _this.loop) || other.loop == _this.loop)&&(identical(other.fadeOutMs, _this.fadeOutMs) || other.fadeOutMs == _this.fadeOutMs)&&(identical(other.pauseWithVideo, _this.pauseWithVideo) || other.pauseWithVideo == _this.pauseWithVideo));
+  final _this = this as MusicTrack;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MusicTrack&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.audioId, _this.audioId) || other.audioId == _this.audioId)&&(identical(other.volume, _this.volume) || other.volume == _this.volume)&&(identical(other.loop, _this.loop) || other.loop == _this.loop)&&(identical(other.fadeInMs, _this.fadeInMs) || other.fadeInMs == _this.fadeInMs)&&(identical(other.fadeOutMs, _this.fadeOutMs) || other.fadeOutMs == _this.fadeOutMs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-  final _this = this as MusicCue;
-  return Object.hash(runtimeType,_this.audioId,_this.end,_this.loop,_this.fadeOutMs,_this.pauseWithVideo);
+  final _this = this as MusicTrack;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.audioId,_this.volume,_this.loop,_this.fadeInMs,_this.fadeOutMs);
 }
 
 @override
 String toString() {
-  final _this = this as MusicCue;
-  return 'MusicCue(audioId: ${_this.audioId}, end: ${_this.end}, loop: ${_this.loop}, fadeOutMs: ${_this.fadeOutMs}, pauseWithVideo: ${_this.pauseWithVideo})';
+  final _this = this as MusicTrack;
+  return 'MusicTrack(id: ${_this.id}, name: ${_this.name}, audioId: ${_this.audioId}, volume: ${_this.volume}, loop: ${_this.loop}, fadeInMs: ${_this.fadeInMs}, fadeOutMs: ${_this.fadeOutMs})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $MusicCueCopyWith<$Res>  {
-  factory $MusicCueCopyWith(MusicCue value, $Res Function(MusicCue) _then) = _$MusicCueCopyWithImpl;
+abstract mixin class $MusicTrackCopyWith<$Res>  {
+  factory $MusicTrackCopyWith(MusicTrack value, $Res Function(MusicTrack) _then) = _$MusicTrackCopyWithImpl;
 @useResult
 $Res call({
- String audioId, FmvMusicEnd end, bool loop, int fadeOutMs, bool pauseWithVideo
+ String id, String name, String audioId, double volume, bool loop, int fadeInMs, int fadeOutMs
 });
 
 
@@ -63,31 +62,33 @@ $Res call({
 
 }
 /// @nodoc
-class _$MusicCueCopyWithImpl<$Res>
-    implements $MusicCueCopyWith<$Res> {
-  _$MusicCueCopyWithImpl(this._self, this._then);
+class _$MusicTrackCopyWithImpl<$Res>
+    implements $MusicTrackCopyWith<$Res> {
+  _$MusicTrackCopyWithImpl(this._self, this._then);
 
-  final MusicCue _self;
-  final $Res Function(MusicCue) _then;
+  final MusicTrack _self;
+  final $Res Function(MusicTrack) _then;
 
-/// Create a copy of MusicCue
+/// Create a copy of MusicTrack
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? audioId = null,Object? end = null,Object? loop = null,Object? fadeOutMs = null,Object? pauseWithVideo = null,}) {
-  return _then(MusicCue(
-audioId: null == audioId ? _self.audioId : audioId // ignore: cast_nullable_to_non_nullable
-as String,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as FmvMusicEnd,loop: null == loop ? _self.loop : loop // ignore: cast_nullable_to_non_nullable
-as bool,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
-as int,pauseWithVideo: null == pauseWithVideo ? _self.pauseWithVideo : pauseWithVideo // ignore: cast_nullable_to_non_nullable
-as bool,
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? audioId = null,Object? volume = null,Object? loop = null,Object? fadeInMs = null,Object? fadeOutMs = null,}) {
+  return _then(MusicTrack(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,audioId: null == audioId ? _self.audioId : audioId // ignore: cast_nullable_to_non_nullable
+as String,volume: null == volume ? _self.volume : volume // ignore: cast_nullable_to_non_nullable
+as double,loop: null == loop ? _self.loop : loop // ignore: cast_nullable_to_non_nullable
+as bool,fadeInMs: null == fadeInMs ? _self.fadeInMs : fadeInMs // ignore: cast_nullable_to_non_nullable
+as int,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
 }
 
 
-/// Adds pattern-matching-related methods to [MusicCue].
-extension MusicCuePatterns on MusicCue {
+/// Adds pattern-matching-related methods to [MusicTrack].
+extension MusicTrackPatterns on MusicTrack {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -100,10 +101,10 @@ extension MusicCuePatterns on MusicCue {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MusicCue value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MusicTrack value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _MusicCue() when $default != null:
+case _MusicTrack() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -122,10 +123,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MusicCue value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MusicTrack value)  $default,){
 final _that = this;
 switch (_that) {
-case _MusicCue():
+case _MusicTrack():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -143,10 +144,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MusicCue value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MusicTrack value)?  $default,){
 final _that = this;
 switch (_that) {
-case _MusicCue() when $default != null:
+case _MusicTrack() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String audioId,  FmvMusicEnd end,  bool loop,  int fadeOutMs,  bool pauseWithVideo)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String audioId,  double volume,  bool loop,  int fadeInMs,  int fadeOutMs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _MusicCue() when $default != null:
-return $default(_that.audioId,_that.end,_that.loop,_that.fadeOutMs,_that.pauseWithVideo);case _:
+case _MusicTrack() when $default != null:
+return $default(_that.id,_that.name,_that.audioId,_that.volume,_that.loop,_that.fadeInMs,_that.fadeOutMs);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.audioId,_that.end,_that.loop,_that.fadeOutMs,_that.pauseWi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String audioId,  FmvMusicEnd end,  bool loop,  int fadeOutMs,  bool pauseWithVideo)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String audioId,  double volume,  bool loop,  int fadeInMs,  int fadeOutMs)  $default,) {final _that = this;
 switch (_that) {
-case _MusicCue():
-return $default(_that.audioId,_that.end,_that.loop,_that.fadeOutMs,_that.pauseWithVideo);case _:
+case _MusicTrack():
+return $default(_that.id,_that.name,_that.audioId,_that.volume,_that.loop,_that.fadeInMs,_that.fadeOutMs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.audioId,_that.end,_that.loop,_that.fadeOutMs,_that.pauseWi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String audioId,  FmvMusicEnd end,  bool loop,  int fadeOutMs,  bool pauseWithVideo)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String audioId,  double volume,  bool loop,  int fadeInMs,  int fadeOutMs)?  $default,) {final _that = this;
 switch (_that) {
-case _MusicCue() when $default != null:
-return $default(_that.audioId,_that.end,_that.loop,_that.fadeOutMs,_that.pauseWithVideo);case _:
+case _MusicTrack() when $default != null:
+return $default(_that.id,_that.name,_that.audioId,_that.volume,_that.loop,_that.fadeInMs,_that.fadeOutMs);case _:
   return null;
 
 }
@@ -219,53 +220,54 @@ return $default(_that.audioId,_that.end,_that.loop,_that.fadeOutMs,_that.pauseWi
 /// @nodoc
 @JsonSerializable()
 
-class _MusicCue implements MusicCue {
-  const _MusicCue({required this.audioId, this.end = FmvMusicEnd.videoEnds, this.loop = false, this.fadeOutMs = 1000, this.pauseWithVideo = true});
-  factory _MusicCue.fromJson(Map<String, dynamic> json) => _$MusicCueFromJson(json);
+class _MusicTrack implements MusicTrack {
+  const _MusicTrack({required this.id, required this.name, this.audioId = '', this.volume = 1.0, this.loop = true, this.fadeInMs = 1000, this.fadeOutMs = 1000});
+  factory _MusicTrack.fromJson(Map<String, dynamic> json) => _$MusicTrackFromJson(json);
 
-@override final  String audioId;
-@override@JsonKey() final  FmvMusicEnd end;
+@override final  String id;
+@override final  String name;
+@override@JsonKey() final  String audioId;
+@override@JsonKey() final  double volume;
 @override@JsonKey() final  bool loop;
+@override@JsonKey() final  int fadeInMs;
 @override@JsonKey() final  int fadeOutMs;
-/// Pauses while the video is paused at its end ("pause on end").
-@override@JsonKey() final  bool pauseWithVideo;
 
-/// Create a copy of MusicCue
+/// Create a copy of MusicTrack
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$MusicCueCopyWith<_MusicCue> get copyWith => __$MusicCueCopyWithImpl<_MusicCue>(this, _$identity);
+_$MusicTrackCopyWith<_MusicTrack> get copyWith => __$MusicTrackCopyWithImpl<_MusicTrack>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$MusicCueToJson(this, );
+  return _$MusicTrackToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MusicCue&&(identical(other.audioId, audioId) || other.audioId == audioId)&&(identical(other.end, end) || other.end == end)&&(identical(other.loop, loop) || other.loop == loop)&&(identical(other.fadeOutMs, fadeOutMs) || other.fadeOutMs == fadeOutMs)&&(identical(other.pauseWithVideo, pauseWithVideo) || other.pauseWithVideo == pauseWithVideo));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MusicTrack&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.audioId, audioId) || other.audioId == audioId)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.loop, loop) || other.loop == loop)&&(identical(other.fadeInMs, fadeInMs) || other.fadeInMs == fadeInMs)&&(identical(other.fadeOutMs, fadeOutMs) || other.fadeOutMs == fadeOutMs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,audioId,end,loop,fadeOutMs,pauseWithVideo);
+    return Object.hash(runtimeType,id,name,audioId,volume,loop,fadeInMs,fadeOutMs);
 }
 
 @override
 String toString() {
-    return 'MusicCue(audioId: $audioId, end: $end, loop: $loop, fadeOutMs: $fadeOutMs, pauseWithVideo: $pauseWithVideo)';
+    return 'MusicTrack(id: $id, name: $name, audioId: $audioId, volume: $volume, loop: $loop, fadeInMs: $fadeInMs, fadeOutMs: $fadeOutMs)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$MusicCueCopyWith<$Res> implements $MusicCueCopyWith<$Res> {
-  factory _$MusicCueCopyWith(_MusicCue value, $Res Function(_MusicCue) _then) = __$MusicCueCopyWithImpl;
+abstract mixin class _$MusicTrackCopyWith<$Res> implements $MusicTrackCopyWith<$Res> {
+  factory _$MusicTrackCopyWith(_MusicTrack value, $Res Function(_MusicTrack) _then) = __$MusicTrackCopyWithImpl;
 @override @useResult
 $Res call({
- String audioId, FmvMusicEnd end, bool loop, int fadeOutMs, bool pauseWithVideo
+ String id, String name, String audioId, double volume, bool loop, int fadeInMs, int fadeOutMs
 });
 
 
@@ -273,23 +275,307 @@ $Res call({
 
 }
 /// @nodoc
-class __$MusicCueCopyWithImpl<$Res>
-    implements _$MusicCueCopyWith<$Res> {
-  __$MusicCueCopyWithImpl(this._self, this._then);
+class __$MusicTrackCopyWithImpl<$Res>
+    implements _$MusicTrackCopyWith<$Res> {
+  __$MusicTrackCopyWithImpl(this._self, this._then);
 
-  final _MusicCue _self;
-  final $Res Function(_MusicCue) _then;
+  final _MusicTrack _self;
+  final $Res Function(_MusicTrack) _then;
 
-/// Create a copy of MusicCue
+/// Create a copy of MusicTrack
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? audioId = null,Object? end = null,Object? loop = null,Object? fadeOutMs = null,Object? pauseWithVideo = null,}) {
-  return _then(_MusicCue(
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? audioId = null,Object? volume = null,Object? loop = null,Object? fadeInMs = null,Object? fadeOutMs = null,}) {
+  return _then(_MusicTrack(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,audioId: null == audioId ? _self.audioId : audioId // ignore: cast_nullable_to_non_nullable
+as String,volume: null == volume ? _self.volume : volume // ignore: cast_nullable_to_non_nullable
+as double,loop: null == loop ? _self.loop : loop // ignore: cast_nullable_to_non_nullable
+as bool,fadeInMs: null == fadeInMs ? _self.fadeInMs : fadeInMs // ignore: cast_nullable_to_non_nullable
+as int,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ScreenMusic {
+
+ String get audioId; double get volume; bool get loop; int get fadeInMs; int get fadeOutMs;
+/// Create a copy of ScreenMusic
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ScreenMusicCopyWith<ScreenMusic> get copyWith => _$ScreenMusicCopyWithImpl<ScreenMusic>(this as ScreenMusic, _$identity);
+
+  /// Serializes this ScreenMusic to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ScreenMusic;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenMusic&&(identical(other.audioId, _this.audioId) || other.audioId == _this.audioId)&&(identical(other.volume, _this.volume) || other.volume == _this.volume)&&(identical(other.loop, _this.loop) || other.loop == _this.loop)&&(identical(other.fadeInMs, _this.fadeInMs) || other.fadeInMs == _this.fadeInMs)&&(identical(other.fadeOutMs, _this.fadeOutMs) || other.fadeOutMs == _this.fadeOutMs));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ScreenMusic;
+  return Object.hash(runtimeType,_this.audioId,_this.volume,_this.loop,_this.fadeInMs,_this.fadeOutMs);
+}
+
+@override
+String toString() {
+  final _this = this as ScreenMusic;
+  return 'ScreenMusic(audioId: ${_this.audioId}, volume: ${_this.volume}, loop: ${_this.loop}, fadeInMs: ${_this.fadeInMs}, fadeOutMs: ${_this.fadeOutMs})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ScreenMusicCopyWith<$Res>  {
+  factory $ScreenMusicCopyWith(ScreenMusic value, $Res Function(ScreenMusic) _then) = _$ScreenMusicCopyWithImpl;
+@useResult
+$Res call({
+ String audioId, double volume, bool loop, int fadeInMs, int fadeOutMs
+});
+
+
+
+
+}
+/// @nodoc
+class _$ScreenMusicCopyWithImpl<$Res>
+    implements $ScreenMusicCopyWith<$Res> {
+  _$ScreenMusicCopyWithImpl(this._self, this._then);
+
+  final ScreenMusic _self;
+  final $Res Function(ScreenMusic) _then;
+
+/// Create a copy of ScreenMusic
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? audioId = null,Object? volume = null,Object? loop = null,Object? fadeInMs = null,Object? fadeOutMs = null,}) {
+  return _then(ScreenMusic(
 audioId: null == audioId ? _self.audioId : audioId // ignore: cast_nullable_to_non_nullable
-as String,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as FmvMusicEnd,loop: null == loop ? _self.loop : loop // ignore: cast_nullable_to_non_nullable
-as bool,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
-as int,pauseWithVideo: null == pauseWithVideo ? _self.pauseWithVideo : pauseWithVideo // ignore: cast_nullable_to_non_nullable
-as bool,
+as String,volume: null == volume ? _self.volume : volume // ignore: cast_nullable_to_non_nullable
+as double,loop: null == loop ? _self.loop : loop // ignore: cast_nullable_to_non_nullable
+as bool,fadeInMs: null == fadeInMs ? _self.fadeInMs : fadeInMs // ignore: cast_nullable_to_non_nullable
+as int,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ScreenMusic].
+extension ScreenMusicPatterns on ScreenMusic {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ScreenMusic value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ScreenMusic() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ScreenMusic value)  $default,){
+final _that = this;
+switch (_that) {
+case _ScreenMusic():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ScreenMusic value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ScreenMusic() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String audioId,  double volume,  bool loop,  int fadeInMs,  int fadeOutMs)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ScreenMusic() when $default != null:
+return $default(_that.audioId,_that.volume,_that.loop,_that.fadeInMs,_that.fadeOutMs);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String audioId,  double volume,  bool loop,  int fadeInMs,  int fadeOutMs)  $default,) {final _that = this;
+switch (_that) {
+case _ScreenMusic():
+return $default(_that.audioId,_that.volume,_that.loop,_that.fadeInMs,_that.fadeOutMs);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String audioId,  double volume,  bool loop,  int fadeInMs,  int fadeOutMs)?  $default,) {final _that = this;
+switch (_that) {
+case _ScreenMusic() when $default != null:
+return $default(_that.audioId,_that.volume,_that.loop,_that.fadeInMs,_that.fadeOutMs);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ScreenMusic implements ScreenMusic {
+  const _ScreenMusic({required this.audioId, this.volume = 1.0, this.loop = true, this.fadeInMs = 500, this.fadeOutMs = 1000});
+  factory _ScreenMusic.fromJson(Map<String, dynamic> json) => _$ScreenMusicFromJson(json);
+
+@override final  String audioId;
+@override@JsonKey() final  double volume;
+@override@JsonKey() final  bool loop;
+@override@JsonKey() final  int fadeInMs;
+@override@JsonKey() final  int fadeOutMs;
+
+/// Create a copy of ScreenMusic
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ScreenMusicCopyWith<_ScreenMusic> get copyWith => __$ScreenMusicCopyWithImpl<_ScreenMusic>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ScreenMusicToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenMusic&&(identical(other.audioId, audioId) || other.audioId == audioId)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.loop, loop) || other.loop == loop)&&(identical(other.fadeInMs, fadeInMs) || other.fadeInMs == fadeInMs)&&(identical(other.fadeOutMs, fadeOutMs) || other.fadeOutMs == fadeOutMs));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,audioId,volume,loop,fadeInMs,fadeOutMs);
+}
+
+@override
+String toString() {
+    return 'ScreenMusic(audioId: $audioId, volume: $volume, loop: $loop, fadeInMs: $fadeInMs, fadeOutMs: $fadeOutMs)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ScreenMusicCopyWith<$Res> implements $ScreenMusicCopyWith<$Res> {
+  factory _$ScreenMusicCopyWith(_ScreenMusic value, $Res Function(_ScreenMusic) _then) = __$ScreenMusicCopyWithImpl;
+@override @useResult
+$Res call({
+ String audioId, double volume, bool loop, int fadeInMs, int fadeOutMs
+});
+
+
+
+
+}
+/// @nodoc
+class __$ScreenMusicCopyWithImpl<$Res>
+    implements _$ScreenMusicCopyWith<$Res> {
+  __$ScreenMusicCopyWithImpl(this._self, this._then);
+
+  final _ScreenMusic _self;
+  final $Res Function(_ScreenMusic) _then;
+
+/// Create a copy of ScreenMusic
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? audioId = null,Object? volume = null,Object? loop = null,Object? fadeInMs = null,Object? fadeOutMs = null,}) {
+  return _then(_ScreenMusic(
+audioId: null == audioId ? _self.audioId : audioId // ignore: cast_nullable_to_non_nullable
+as String,volume: null == volume ? _self.volume : volume // ignore: cast_nullable_to_non_nullable
+as double,loop: null == loop ? _self.loop : loop // ignore: cast_nullable_to_non_nullable
+as bool,fadeInMs: null == fadeInMs ? _self.fadeInMs : fadeInMs // ignore: cast_nullable_to_non_nullable
+as int,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

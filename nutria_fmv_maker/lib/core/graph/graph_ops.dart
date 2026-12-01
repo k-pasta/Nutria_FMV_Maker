@@ -1,6 +1,7 @@
 // Pure edit operations on a ProjectDocument. Every edit in the app goes through here.
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
@@ -105,17 +106,59 @@ extension GraphOps on ProjectDocument {
   /// Sets the color swatch index shown on a node.
   // ------------------------------------------------------------------ music
 
-  /// Sets (or with `null` removes) the main menu music.
-  ProjectDocument setMenuMusic(String? audioId) => updateNode(
-    origin.id,
-    (n) => n is OriginNode ? n.copyWith(menuMusicId: audioId) : n,
+  /// Adds music track [id] named [name], playing imported audio [audioId].
+  ProjectDocument addMusicTrack(String id, String name, String audioId) =>
+      copyWith(
+        musicTracks: [
+          ...musicTracks,
+          MusicTrack(id: id, name: name, audioId: audioId),
+        ],
+      );
+
+  /// Edits music track [id].
+  ProjectDocument editMusicTrack(
+    String id,
+    MusicTrack Function(MusicTrack t) edit,
+  ) => copyWith(
+    musicTracks: [for (final t in musicTracks) t.id == id ? edit(t) : t],
   );
 
-  /// Sets (or with `null` removes) the pause menu music.
-  ProjectDocument setPauseMenuMusic(String? audioId) => updateNode(
-    origin.id,
-    (n) => n is OriginNode ? n.copyWith(pauseMenuMusicId: audioId) : n,
-  );
+  /// Deletes music track [id]; nodes and defaults that picked it keep
+  /// whatever plays instead.
+  ProjectDocument removeMusicTrack(String id) {
+    VideoSettings settingsWithout(VideoSettings s) =>
+        s.musicTrackId == id ? s.copyWith(musicTrackId: kKeepMusic) : s;
+    return copyWith(
+      musicTracks: [
+        for (final t in musicTracks)
+          if (t.id != id) t,
+      ],
+      settings: settingsWithout(settings),
+      colorDefaults: {
+        for (final MapEntry(:key, :value) in colorDefaults.entries)
+          key: settingsWithout(value),
+      },
+      nodes: {
+        for (final MapEntry(:key, :value) in nodes.entries)
+          key: switch (value.overridesOrNull) {
+            final o? when o.musicTrackId == id => switch (value) {
+              SimpleVideoNode() => value.copyWith(
+                overrides: o.copyWith(musicTrackId: null),
+              ),
+              BranchedVideoNode() => value.copyWith(
+                overrides: o.copyWith(musicTrackId: null),
+              ),
+              _ => value,
+            },
+            _ => value,
+          },
+      },
+    );
+  }
+
+  /// The music track [id], or `null`.
+  MusicTrack? musicTrackById(String? id) =>
+      musicTracks.where((t) => t.id == id).firstOrNull;
 
   // ------------------------------------------------------------------ logic
 

@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
+import 'package:nutria_fmv_maker/features/music/widgets/music_tracks_panel.dart';
 import 'package:nutria_fmv_maker/features/preferences/widgets/preferences_panel.dart';
 import 'package:nutria_fmv_maker/features/project_info/widgets/project_panel.dart';
 import 'package:nutria_fmv_maker/features/project_settings/widgets/project_settings_panel.dart';
@@ -55,6 +56,10 @@ class LeftPanel extends ConsumerWidget {
                       icon: Icons.data_object,
                       text: t.boardVariables,
                     ),
+                    LeftPanelSection.music => NutriaDropdownOption(
+                      icon: Icons.music_note,
+                      text: t.boardMusic,
+                    ),
                     LeftPanelSection.screen => NutriaDropdownOption(
                       icon: Icons.palette,
                       text: t.screenDesign,
@@ -90,6 +95,7 @@ class LeftPanel extends ConsumerWidget {
                 child: switch (section) {
                   LeftPanelSection.media => const MediaLibraryPanel(),
                   LeftPanelSection.variables => const VariablesPanel(),
+                  LeftPanelSection.music => const MusicTracksPanel(),
                   LeftPanelSection.screen => const ScreenPanel(),
                   LeftPanelSection.project => const ProjectPanel(),
                   LeftPanelSection.projectSettings =>

@@ -445,6 +445,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicTrack => 'Music';
 
   @override
+  String get boardMusic => 'Music';
+
+  @override
+  String get musicKeep => 'Keep what plays';
+
+  @override
+  String get musicVolume => 'Volume (%)';
+
+  @override
+  String get musicFadeIn => 'Fade in (s)';
+
+  @override
+  String get musicScreen => 'Music';
+
+  @override
+  String get musicFile => 'File';
+
+  @override
+  String get musicTrackName => 'Track name';
+
+  @override
+  String get musicTrackDelete =>
+      'Delete the track (nodes that played it keep what plays)';
+
+  @override
+  String get tooltipAddMusicTrack => 'New music track';
+
+  @override
+  String musicTrackDefaultName(Object n) {
+    return 'Track $n';
+  }
+
+  @override
+  String get musicTracksHint =>
+      'Background music for the story. Each video node picks a track in its settings (or through its color\'s defaults): the same track as the one playing goes on, another track crossfades, None fades the music out, and Keep lets whatever plays go on. Drop an audio file on a node to make and pick its track.';
+
+  @override
   String get musicEndsWhen => 'Ends When';
 
   @override

@@ -48,8 +48,6 @@ OriginNode _$OriginNodeFromJson(Map<String, dynamic> json) => OriginNode(
   name: json['name'] as String?,
   swatch: (json['swatch'] as num?)?.toInt() ?? 1,
   isExpanded: json['isExpanded'] as bool? ?? false,
-  menuMusicId: json['menuMusicId'] as String?,
-  pauseMenuMusicId: json['pauseMenuMusicId'] as String?,
   $type: json['type'] as String?,
 );
 
@@ -61,8 +59,6 @@ Map<String, dynamic> _$OriginNodeToJson(OriginNode instance) =>
       'name': instance.name,
       'swatch': instance.swatch,
       'isExpanded': instance.isExpanded,
-      'menuMusicId': instance.menuMusicId,
-      'pauseMenuMusicId': instance.pauseMenuMusicId,
       'type': instance.$type,
     };
 

@@ -72,13 +72,6 @@ sealed class Node with _$Node {
     String? name,
     @Default(1) int swatch,
     @Default(false) bool isExpanded,
-
-    /// Imported audio that loops in the main menu, if any.
-    String? menuMusicId,
-
-    /// Imported audio that loops in the pause menu (the viewer paused the
-    /// story), if any. Pause music at the end of a video is a setting.
-    String? pauseMenuMusicId,
   }) = OriginNode;
 
   /// Plays a video, then continues to a single next node.
@@ -177,15 +170,9 @@ sealed class Node with _$Node {
     _ => null,
   };
 
-  /// Every imported file this node uses itself (video and music). Music
-  /// from the project's or a color's defaults isn't counted here.
-  Iterable<String> get mediaIds => [
-    ?videoIdOrNull,
-    if (overridesOrNull?.music?.audioId case final id? when id.isNotEmpty) id,
-    if (overridesOrNull?.pauseMusicId case final id? when id.isNotEmpty) id,
-    if (this case OriginNode(:final menuMusicId?)) menuMusicId,
-    if (this case OriginNode(:final pauseMenuMusicId?)) pauseMenuMusicId,
-  ];
+  /// Every imported file this node uses itself (its video; music is in the
+  /// project's tracks).
+  Iterable<String> get mediaIds => [?videoIdOrNull];
 
   /// Whether this node changes or tests variables.
   bool get isLogicNode => this is ChangeVariableNode || this is CompareNode;

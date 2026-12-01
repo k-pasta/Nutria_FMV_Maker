@@ -7,7 +7,6 @@ import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_layout.dart';
-import 'package:nutria_fmv_maker/features/nodes/widgets/music_rows.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
@@ -96,7 +95,6 @@ class _OriginNodeBodyState extends ConsumerState<OriginNodeBody> {
             ),
           ),
         ),
-        const MenuMusicRow(),
       ],
     );
   }

@@ -1,10 +1,10 @@
-// The music settings of video nodes and the main menu music row.
+// Music rows: the track a video node (or its defaults) picks, a screen's
+// music, and a background track's own settings (the Music section).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
-import 'package:nutria_fmv_maker/core/document/video_setting_steps.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
@@ -16,45 +16,88 @@ import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_number_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_setting_row.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
-import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
 /// A fade length as the rows show it, e.g. "0.5 s".
 String fadeLabel(int ms) =>
     '${(ms / 1000).toStringAsFixed(ms % 1000 == 0 ? 0 : (ms % 100 == 0 ? 1 : 2))} s';
 
-String _musicEndLabel(FmvMusicEnd end, AppLocalizations t) => switch (end) {
-  FmvMusicEnd.trackEnds => t.musicEndTrack,
-  FmvMusicEnd.choicesAppear => t.musicEndChoices,
-  FmvMusicEnd.videoEnds => t.musicEndVideo,
-  FmvMusicEnd.laterNodeChanges => t.musicEndLater,
-};
+/// The name of music setting [id]: keep, none, or a track's name.
+String musicPickLabel(String id, List<MusicTrack> tracks, AppLocalizations t) =>
+    switch (id) {
+      kKeepMusic => t.musicKeep,
+      kNoMusicTrack => t.musicNone,
+      _ => tracks.where((x) => x.id == id).firstOrNull?.name ?? t.musicKeep,
+    };
 
-/// The next ([direction] 1) or previous of [values] after [current].
-T _step<T>(List<T> values, T current, int direction) {
-  final i = values.indexOf(current);
-  final next = (i == -1 ? 0 : i + direction) % values.length;
-  return values[next < 0 ? next + values.length : next];
+/// The music row of a video node's settings, or (without [onReset]) of a
+/// color's defaults: keep what plays, none, or one of the project's tracks.
+/// An override is accented, with (x) ([onReset]) to drop it.
+Widget musicPickRow(
+  BuildContext context,
+  WidgetRef ref, {
+  required String trackId,
+  required ValueChanged<String> onPicked,
+  bool isAccented = false,
+  VoidCallback? onReset,
+}) {
+  final t = AppLocalizations.of(context);
+  final tracks = ref.watch(
+    projectDocumentProvider.select((d) => d.musicTracks),
+  );
+  final ids = [kKeepMusic, kNoMusicTrack, for (final x in tracks) x.id];
+  return NutriaSettingRow(
+    label: t.musicTrack,
+    value: '',
+    isAccented: isAccented,
+    onReset: onReset,
+    resetTooltip: t.tooltipResetOverride,
+    field: NutriaSearchMenu(
+      label: musicPickLabel(trackId, tracks, t),
+      isPlaceholder: trackId == kKeepMusic,
+      isAccented: isAccented,
+      options: [for (final id in ids) musicPickLabel(id, tracks, t)],
+      searchHint: t.logicSearchVariables,
+      onSelected: (i) => onPicked(ids[i]),
+      onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
+    ),
+  );
 }
 
-/// The file name of imported file [id] ("?" if it's gone).
-String _name(WidgetRef ref, String id) =>
-    ref.watch(mediaAssetProvider(id).select((a) => a?.fileName)) ?? '?';
+/// The music rows of video node [node]: its track, from its defaults unless
+/// it overrides it.
+List<Widget> musicRows(BuildContext context, WidgetRef ref, Node node) {
+  final editor = ref.read(graphEditorProvider);
+  final settings = ref.watch(effectiveSettingsProvider(node.id));
+  final overridden =
+      node.overridesOrNull?.activeTypes.contains(VideoSettingType.music) ??
+      false;
+  return [
+    musicPickRow(
+      context,
+      ref,
+      trackId: settings.musicTrackId,
+      isAccented: overridden,
+      onReset: overridden
+          ? () => editor.disableOverride(node.id, VideoSettingType.music)
+          : null,
+      onPicked: (id) => editor.editOverrides(
+        node.id,
+        (o) => o.enable(
+          VideoSettingType.music,
+          settings.copyWith(musicTrackId: id),
+        ),
+      ),
+    ),
+  ];
+}
 
-/// A music setting row: a searchable list of the imported audio files,
-/// with (x) ([onRemoved]) to remove the track and, on right-click, playing
-/// it in the preview. With [onNone], the list starts with "None" (a node
-/// overriding its defaults' music with silence); [isAccented] shows an
-/// override.
-Widget _trackRow(
+/// A row picking imported audio (or none), with right-click to hear it.
+Widget audioRow(
   BuildContext context,
   WidgetRef ref, {
   required String label,
   required String? audioId,
-  required ValueChanged<String> onPicked,
-  required VoidCallback? onRemoved,
-  VoidCallback? onNone,
-  bool isAccented = false,
+  required ValueChanged<String?> onPicked,
 }) {
   final t = AppLocalizations.of(context);
   final menuOpen = ref.read(overlayProvider.notifier).setContextMenuOpen;
@@ -62,24 +105,21 @@ Widget _trackRow(
     for (final m in ref.watch(mediaAssetsProvider))
       if (m.kind == MediaKind.audio) m,
   ];
-  final none = onNone == null ? 0 : 1;
+  final name = ref.watch(
+    mediaAssetProvider(audioId ?? '').select((a) => a?.fileName),
+  );
   return NutriaSettingRow(
     label: label,
     value: '',
-    isAccented: isAccented,
-    onReset: onRemoved,
-    resetTooltip: isAccented ? t.tooltipResetOverride : t.musicRemove,
+    onReset: audioId == null ? null : () => onPicked(null),
+    resetTooltip: t.musicRemove,
     field: NutriaSearchMenu(
-      label: audioId == null ? t.musicNone : _name(ref, audioId),
-      isPlaceholder: audioId == null,
-      isAccented: isAccented,
-      options: [
-        if (onNone != null) t.musicNone,
-        for (final m in audio) m.fileName,
-      ],
+      label: name ?? t.musicNone,
+      isPlaceholder: name == null,
+      options: [for (final m in audio) m.fileName],
       searchHint: t.logicSearchVariables,
       emptyText: t.musicNoAudio,
-      onSelected: (i) => i < none ? onNone!() : onPicked(audio[i - none].id),
+      onSelected: (i) => onPicked(audio[i].id),
       onOpenChanged: menuOpen,
     ),
     options: audioId == null
@@ -96,317 +136,143 @@ Widget _trackRow(
   );
 }
 
-/// The music rows of a video node's settings: like every setting, its
-/// music and (for branched nodes) its pause music come from the defaults
-/// unless the node overrides them.
-List<Widget> musicRows(BuildContext context, WidgetRef ref, Node node) {
-  final editor = ref.read(graphEditorProvider);
-  final settings = ref.watch(effectiveSettingsProvider(node.id));
-  final overridden = node.overridesOrNull?.activeTypes.toSet() ?? const {};
-  void onChanged(
-    VideoSettingType type,
-    VideoSettings next, {
-    Object? mergeKey,
-  }) => editor.editOverrides(
-    node.id,
-    (o) => o.enable(type, next),
-    mergeKey: mergeKey,
-  );
-  void onReset(VideoSettingType type) => editor.disableOverride(node.id, type);
-  return [
-    ...videoMusicRows(
-      context,
-      ref,
-      settings: settings,
-      overridden: overridden,
-      onChanged: onChanged,
-      onReset: onReset,
-      fadeMergeKey: ('fade', node.id),
-    ),
-    if (node is BranchedVideoNode)
-      ...pauseMusicRows(
-        context,
-        ref,
-        settings: settings,
-        overridden: overridden,
-        onChanged: onChanged,
-        onReset: onReset,
-        fadeMergeKey: ('pause fade', node.id),
-      ),
-  ];
-}
-
-/// The music with a video: the track and, once there is one, when it ends,
-/// loop, fade out and pausing; all one setting ([VideoSettingType.music]),
-/// for a node's settings or a color's defaults. As in [pauseMusicRows], on
-/// a node [onReset] removes the override and an overridden music is
-/// accented; in the defaults the (x) removes the track.
-List<Widget> videoMusicRows(
+/// How a piece of music plays: volume, loop, fade in and out. [mergeKey]
+/// makes one typing session or drag a single undo step.
+List<Widget> musicPlayRows(
   BuildContext context,
   WidgetRef ref, {
-  required VideoSettings settings,
-  required void Function(
-    VideoSettingType type,
-    VideoSettings next, {
+  required double volume,
+  required bool loop,
+  required int fadeInMs,
+  required int fadeOutMs,
+  required void Function({
+    double? volume,
+    bool? loop,
+    int? fadeInMs,
+    int? fadeOutMs,
     Object? mergeKey,
   })
   onChanged,
-  required Object fadeMergeKey,
-  Set<VideoSettingType> overridden = const {},
-  void Function(VideoSettingType type)? onReset,
-}) {
-  final t = AppLocalizations.of(context);
-  final theme = context.appTheme;
-  final editor = ref.read(graphEditorProvider);
-  final menuOpen = ref.read(overlayProvider.notifier).setContextMenuOpen;
-  const type = VideoSettingType.music;
-  final accented = overridden.contains(type);
-  String yesNo(bool v) => v ? t.essentialsYes : t.essentialsNo;
-  void edit(MusicCue Function(MusicCue c) change, {Object? mergeKey}) =>
-      onChanged(
-        type,
-        settings.copyWith(music: change(settings.music)),
-        mergeKey: mergeKey,
-      );
-
-  List<NutriaContextMenuItem> options<T>(
-    List<T> values,
-    T current,
-    String Function(T) label,
-    ValueChanged<T> onSelected,
-  ) => [
-    for (final v in values)
-      NutriaContextMenuItem(
-        icon: v == current ? Icons.check : Icons.circle_outlined,
-        label: label(v),
-        onSelected: () => onSelected(v),
-      ),
-  ];
-
-  final cue = settings.musicOrNull;
-  final rows = <Widget>[
-    _trackRow(
-      context,
-      ref,
-      label: t.musicTrack,
-      audioId: cue?.audioId,
-      isAccented: accented,
-      onPicked: (audioId) => edit((c) => c.copyWith(audioId: audioId)),
-      onNone: onReset == null || cue == null
-          ? null
-          : () => edit((c) => c.copyWith(audioId: '')),
-      onRemoved: onReset != null
-          ? (accented ? () => onReset(type) : null)
-          : (cue == null ? null : () => edit((c) => c.copyWith(audioId: ''))),
-    ),
-  ];
-  if (cue == null) return rows;
-  final state = accented ? NutriaTextState.highlighted : null;
-  if (cue.loop && cue.end == FmvMusicEnd.trackEnds) {
-    rows.add(
-      Padding(
-        padding: EdgeInsets.symmetric(horizontal: theme.dTextfieldPadding),
-        child: NutriaText(
-          text: t.musicLoopNeverEnds,
-          state: NutriaTextState.inactive,
-          maxLines: 3,
-        ),
-      ),
-    );
-  }
-  rows.addAll([
-    NutriaSettingRow(
-      label: t.musicEndsWhen,
-      value: _musicEndLabel(cue.end, t),
-      isAccented: state != null,
-      onPrevious: () =>
-          edit((c) => c.copyWith(end: _step(FmvMusicEnd.values, c.end, -1))),
-      onNext: () =>
-          edit((c) => c.copyWith(end: _step(FmvMusicEnd.values, c.end, 1))),
-      options: options<FmvMusicEnd>(
-        FmvMusicEnd.values,
-        cue.end,
-        (e) => _musicEndLabel(e, t),
-        (e) => edit((c) => c.copyWith(end: e)),
-      ),
-      onOptionsOpenChanged: menuOpen,
-    ),
-    NutriaSettingRow(
-      label: t.musicLoop,
-      value: yesNo(cue.loop),
-      isAccented: state != null,
-      onTap: () => edit((c) => c.copyWith(loop: !c.loop)),
-    ),
-    NutriaSettingRow(
-      label: t.musicFadeOut,
-      value: '',
-      isAccented: state != null,
-      field: NutriaNumberField(
-        text: (cue.fadeOutMs / 1000).toStringAsFixed(2),
-        decimals: true,
-        isAccented: state != null,
-        onStep: (d) =>
-            edit((c) => c.copyWith(fadeOutMs: stepFade(c.fadeOutMs, d))),
-        onDragStart: editor.beginValueDrag,
-        onDragEnd: editor.endValueDrag,
-        onChanged: (text) {
-          final ms = fadeFromSeconds(NutriaNumberField.parse(text));
-          if (ms != null) {
-            edit((c) => c.copyWith(fadeOutMs: ms), mergeKey: fadeMergeKey);
-          }
-        },
-      ),
-      options: options<int>(
-        kMusicFadeSteps,
-        cue.fadeOutMs,
-        fadeLabel,
-        (ms) => edit((c) => c.copyWith(fadeOutMs: ms)),
-      ),
-      onOptionsOpenChanged: menuOpen,
-    ),
-    NutriaSettingRow(
-      label: t.musicPauseWithVideo,
-      value: yesNo(cue.pauseWithVideo),
-      isAccented: state != null,
-      onTap: () => edit((c) => c.copyWith(pauseWithVideo: !c.pauseWithVideo)),
-    ),
-  ]);
-  return rows;
-}
-
-/// The pause music rows (the track, and once there is one its fade-out),
-/// for a node's settings or a color's defaults. [settings] are the values
-/// shown. On a node, [onReset] removes an override: settings in
-/// [overridden] are accented and get an (x). In the defaults ([onReset]
-/// `null`), the (x) removes the track.
-List<Widget> pauseMusicRows(
-  BuildContext context,
-  WidgetRef ref, {
-  required VideoSettings settings,
-  required void Function(
-    VideoSettingType type,
-    VideoSettings next, {
-    Object? mergeKey,
-  })
-  onChanged,
-  required Object fadeMergeKey,
-  Set<VideoSettingType> overridden = const {},
-  void Function(VideoSettingType type)? onReset,
+  required Object mergeKey,
 }) {
   final t = AppLocalizations.of(context);
   final editor = ref.read(graphEditorProvider);
   final menuOpen = ref.read(overlayProvider.notifier).setContextMenuOpen;
-  const track = VideoSettingType.pauseMusic;
-  const fade = VideoSettingType.pauseMusicFadeOut;
-  final audioId = settings.pauseMusicOrNull;
-  void set(VideoSettingType type, VideoSettings next, {Object? mergeKey}) =>
-      onChanged(type, next, mergeKey: mergeKey);
-  return [
-    _trackRow(
-      context,
-      ref,
-      label: t.musicPause,
-      audioId: audioId,
-      isAccented: overridden.contains(track),
-      onPicked: (id) => set(track, settings.copyWith(pauseMusicId: id)),
-      onNone: onReset == null || audioId == null
-          ? null
-          : () => set(track, settings.copyWith(pauseMusicId: '')),
-      onRemoved: onReset != null
-          ? (overridden.contains(track) ? () => onReset(track) : null)
-          : (audioId == null
-                ? null
-                : () => set(track, settings.copyWith(pauseMusicId: ''))),
-    ),
-    if (audioId != null)
+  Widget fade(String label, int ms, void Function(int ms, Object? key) set) =>
       NutriaSettingRow(
-        label: t.musicPauseFadeOut,
+        label: label,
         value: '',
-        isAccented: overridden.contains(fade),
-        onReset: onReset != null && overridden.contains(fade)
-            ? () => onReset(fade)
-            : null,
-        resetTooltip: t.tooltipResetOverride,
         field: NutriaNumberField(
-          text: (settings.pauseMusicFadeOutMs / 1000).toStringAsFixed(2),
+          text: (ms / 1000).toStringAsFixed(2),
           decimals: true,
-          isAccented: overridden.contains(fade),
-          onStep: (d) => set(fade, settings.step(fade, d)),
+          onStep: (d) => set(stepFade(ms, d), null),
           onDragStart: editor.beginValueDrag,
           onDragEnd: editor.endValueDrag,
           onChanged: (text) {
-            final ms = fadeFromSeconds(NutriaNumberField.parse(text));
-            if (ms == null) return;
-            set(
-              fade,
-              settings.copyWith(pauseMusicFadeOutMs: ms),
-              mergeKey: fadeMergeKey,
-            );
+            final value = fadeFromSeconds(NutriaNumberField.parse(text));
+            if (value != null) set(value, (mergeKey, label));
           },
         ),
         options: [
-          for (final option in settings.optionsFor(fade))
+          for (final step in kMusicFadeSteps)
             NutriaContextMenuItem(
-              icon: settings.sameValue(option, fade)
-                  ? Icons.check
-                  : Icons.circle_outlined,
-              label: fadeLabel(option.pauseMusicFadeOutMs),
-              onSelected: () => set(fade, option),
+              icon: step == ms ? Icons.check : Icons.circle_outlined,
+              label: fadeLabel(step),
+              onSelected: () => set(step, null),
             ),
         ],
         onOptionsOpenChanged: menuOpen,
+      );
+  return [
+    NutriaSettingRow(
+      label: t.musicVolume,
+      value: '',
+      field: NutriaNumberField(
+        text: '${(volume * 100).round()}',
+        onStep: (d) => onChanged(volume: (volume + d * 0.05).clamp(0.0, 1.0)),
+        onDragStart: editor.beginValueDrag,
+        onDragEnd: editor.endValueDrag,
+        onChanged: (text) {
+          if (NutriaNumberField.parse(text) case final v?) {
+            onChanged(
+              volume: (v / 100).clamp(0.0, 1.0),
+              mergeKey: (mergeKey, 'volume'),
+            );
+          }
+        },
       ),
+    ),
+    NutriaSettingRow(
+      label: t.musicLoop,
+      value: loop ? t.essentialsYes : t.essentialsNo,
+      onTap: () => onChanged(loop: !loop),
+    ),
+    fade(
+      t.musicFadeIn,
+      fadeInMs,
+      (ms, key) => onChanged(fadeInMs: ms, mergeKey: key),
+    ),
+    fade(
+      t.musicFadeOut,
+      fadeOutMs,
+      (ms, key) => onChanged(fadeOutMs: ms, mergeKey: key),
+    ),
   ];
 }
 
-/// The pause menu music (when the viewer pauses the story), for the
-/// Defaults section.
-class PauseMenuMusicRow extends ConsumerWidget {
-  const PauseMenuMusicRow({super.key});
+/// The music of screen [screenId] (main menu, pause menu, answer screen):
+/// the file, then how it plays.
+class ScreenMusicRows extends ConsumerWidget {
+  const ScreenMusicRows({super.key, required this.screenId});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final editor = ref.read(graphEditorProvider);
-    final id = ref.watch(
-      projectDocumentProvider.select((d) => d.origin.pauseMenuMusicId),
-    );
-    return _trackRow(
-      context,
-      ref,
-      label: AppLocalizations.of(context).musicPauseMenu,
-      audioId: id,
-      onPicked: editor.setPauseMenuMusic,
-      onRemoved: id == null ? null : () => editor.setPauseMenuMusic(null),
-    );
-  }
-}
-
-/// The main menu music on the origin node, picked from the imported audio.
-class MenuMusicRow extends ConsumerWidget {
-  const MenuMusicRow({super.key});
+  final String screenId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final editor = ref.read(graphEditorProvider);
-    final id = ref.watch(
-      projectDocumentProvider.select((d) => d.origin.menuMusicId),
+    final music = ref.watch(
+      projectDocumentProvider.select(
+        (d) => d.screens.where((s) => s.id == screenId).firstOrNull?.music,
+      ),
     );
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        context.appTheme.dPanelPadding,
-        0,
-        context.appTheme.dPanelPadding,
-        context.appTheme.dPanelPadding,
-      ),
-      child: _trackRow(
-        context,
-        ref,
-        label: t.musicMenu,
-        audioId: id,
-        onPicked: editor.setMenuMusic,
-        onRemoved: id == null ? null : () => editor.setMenuMusic(null),
-      ),
+    void set(ScreenMusic? next, {Object? mergeKey}) =>
+        editor.setScreenMusic(screenId, next, mergeKey: mergeKey);
+    final gap = SizedBox(height: context.appTheme.dPanelPadding);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        audioRow(
+          context,
+          ref,
+          label: t.musicScreen,
+          audioId: music?.audioId,
+          onPicked: (id) => set(
+            id == null
+                ? null
+                : (music ?? ScreenMusic(audioId: id)).copyWith(audioId: id),
+          ),
+        ),
+        if (music != null)
+          for (final row in musicPlayRows(
+            context,
+            ref,
+            volume: music.volume,
+            loop: music.loop,
+            fadeInMs: music.fadeInMs,
+            fadeOutMs: music.fadeOutMs,
+            mergeKey: ('screen music', screenId),
+            onChanged: ({volume, loop, fadeInMs, fadeOutMs, mergeKey}) => set(
+              music.copyWith(
+                volume: volume ?? music.volume,
+                loop: loop ?? music.loop,
+                fadeInMs: fadeInMs ?? music.fadeInMs,
+                fadeOutMs: fadeOutMs ?? music.fadeOutMs,
+              ),
+              mergeKey: mergeKey,
+            ),
+          )) ...[gap, row],
+      ],
     );
   }
 }

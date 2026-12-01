@@ -146,6 +146,9 @@ _ScreenDesign _$ScreenDesignFromJson(Map<String, dynamic> json) =>
     _ScreenDesign(
       id: json['id'] as String,
       kind: $enumDecode(_$ScreenKindEnumMap, json['kind']),
+      music: json['music'] == null
+          ? null
+          : ScreenMusic.fromJson(json['music'] as Map<String, dynamic>),
       name: json['name'] as String?,
       backgroundId: json['backgroundId'] as String?,
       elements:
@@ -169,6 +172,7 @@ Map<String, dynamic> _$ScreenDesignToJson(_ScreenDesign instance) =>
     <String, dynamic>{
       'id': instance.id,
       'kind': _$ScreenKindEnumMap[instance.kind]!,
+      'music': instance.music?.toJson(),
       'name': instance.name,
       'backgroundId': instance.backgroundId,
       'elements': instance.elements.map((e) => e.toJson()).toList(),

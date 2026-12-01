@@ -450,6 +450,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get musicTrack => 'Musique';
 
   @override
+  String get boardMusic => 'Musique';
+
+  @override
+  String get musicKeep => 'Garder ce qui joue';
+
+  @override
+  String get musicVolume => 'Volume (%)';
+
+  @override
+  String get musicFadeIn => 'Fondu d\'entrée (s)';
+
+  @override
+  String get musicScreen => 'Musique';
+
+  @override
+  String get musicFile => 'Fichier';
+
+  @override
+  String get musicTrackName => 'Nom du morceau';
+
+  @override
+  String get musicTrackDelete =>
+      'Supprimer le morceau (les nœuds qui le jouaient gardent ce qui joue)';
+
+  @override
+  String get tooltipAddMusicTrack => 'Nouveau morceau';
+
+  @override
+  String musicTrackDefaultName(Object n) {
+    return 'Morceau $n';
+  }
+
+  @override
+  String get musicTracksHint =>
+      'La musique de fond de l\'histoire. Chaque nœud vidéo choisit un morceau dans ses réglages (ou par les valeurs par défaut de sa couleur) : le même morceau que celui qui joue continue, un autre morceau se fond, Aucun éteint la musique, et Garder laisse continuer ce qui joue. Déposez un fichier audio sur un nœud pour créer et choisir son morceau.';
+
+  @override
   String get musicEndsWhen => 'Se termine';
 
   @override

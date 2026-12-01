@@ -35,24 +35,26 @@ List<String> _nextOf(ProjectDocument document, String nodeId) => [
       next,
 ];
 
-/// The imported files an export of [document] uses: the videos, subtitles
-/// and music of reachable nodes (pause music from their defaults too), the
-/// menu music, and the backgrounds and fonts of the designed screens.
+/// The imported files an export of [document] uses: the videos and
+/// subtitles of reachable nodes, the music tracks they pick (also through
+/// their defaults), and the backgrounds, fonts and music of the screens.
 Set<String> usedMediaIds(ProjectDocument document) {
   final ids = <String>{};
   for (final nodeId in reachableNodeIds(document)) {
     final node = document.node(nodeId);
     ids.addAll(node.mediaIds);
     ids.addAll(document.subtitlesOf(node.videoIdOrNull).values);
-    // Music from the defaults counts too.
+    // Music, also from the defaults.
     if (node.overridesOrNull case final overrides?) {
       final settings = overrides.applyTo(document.defaultsFor(node.swatch));
-      ids.add(settings.music.audioId);
-      if (node is BranchedVideoNode) ids.add(settings.pauseMusicId);
+      if (document.musicTrackById(settings.musicTrackId) case final track?) {
+        ids.add(track.audioId);
+      }
     }
   }
   for (final screen in document.screens) {
     if (screen.backgroundId case final id?) ids.add(id);
+    if (screen.music?.audioId case final id?) ids.add(id);
     for (final element in screen.elements) {
       if (document.styleOf(element).fontId case final id?) ids.add(id);
     }

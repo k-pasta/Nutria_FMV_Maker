@@ -2,6 +2,7 @@
 // saved games): elements placed on a background in fractions of the
 // screen, so they fit any resolution, and the styles they share.
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
 part 'screen.freezed.dart';
@@ -321,6 +322,10 @@ abstract class ScreenDesign with _$ScreenDesign {
   const factory ScreenDesign({
     required String id,
     required ScreenKind kind,
+
+    /// Music while it shows (main menu, pause menu, answer screens), or
+    /// `null` for none.
+    ScreenMusic? music,
 
     /// The author's name for it; `null` shows the kind's name.
     String? name,

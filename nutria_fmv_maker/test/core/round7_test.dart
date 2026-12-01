@@ -3,7 +3,6 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
@@ -77,7 +76,10 @@ void main() {
     final node = read.nodes[branched['id']]! as BranchedVideoNode;
     expect(node.question, 'Left or right?');
     expect(node.overrides.showQuestion, isTrue);
-    expect(node.overrides.music, const MusicCue(audioId: 'song', loop: true));
+    // Version 8: the music cue became a track the node picks.
+    expect(node.overrides.musicTrackId, read.musicTracks.single.id);
+    expect(read.musicTracks.single.audioId, 'song');
+    expect(read.musicTracks.single.loop, isTrue);
     expect(read.formatVersion, kNfmvFormatVersion);
   });
 

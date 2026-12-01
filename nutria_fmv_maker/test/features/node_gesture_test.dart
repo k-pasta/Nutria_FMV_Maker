@@ -69,10 +69,7 @@ void main() {
       // C off the grid by 7 in x, relative to B.
       h.container
           .read(documentProvider.notifier)
-          .apply(
-            'Place',
-            (d) => d.moveNodes({'C': const Position(707, 400)}),
-          );
+          .apply('Place', (d) => d.moveNodes({'C': const Position(707, 400)}));
       gestures().tap('B', additive: false);
       gestures().tap('C', additive: true);
       gestures().beginMove('B', additive: false);

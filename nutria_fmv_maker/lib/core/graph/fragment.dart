@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
@@ -146,19 +147,17 @@ extension FragmentOps on ProjectDocument {
       ...fragment.nodes.where((n) => n is! CommentNode),
       ...fragment.nodes.whereType<CommentNode>(),
     ];
-    // A node's own music, pointing at the pasted copies of its audio.
-    VideoSettingsOverride remapMusic(VideoSettingsOverride o) => o.copyWith(
-      music: switch (o.music) {
-        final cue? => cue.copyWith(
-          audioId: videoIds[cue.audioId] ?? cue.audioId,
-        ),
-        null => null,
-      },
-      pauseMusicId: switch (o.pauseMusicId) {
-        final id? => videoIds[id] ?? id,
-        null => null,
-      },
-    );
+    // A node's music track: kept when this project has it, else the music
+    // that plays goes on.
+    VideoSettingsOverride remapMusic(VideoSettingsOverride o) =>
+        switch (o.musicTrackId) {
+          final id?
+              when id != kKeepMusic &&
+                  id != kNoMusicTrack &&
+                  !musicTracks.any((t) => t.id == id) =>
+            o.copyWith(musicTrackId: null),
+          _ => o,
+        };
     for (final node in ordered) {
       if (node is OriginNode) continue;
       final id = newId();

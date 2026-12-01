@@ -1,5 +1,5 @@
-// Music: the main menu's, the music that goes with a video, and the music
-// while the viewer chooses.
+// Music: background tracks that video nodes pick, the music of screens, and
+// (read from older files) per-video music and pause music.
 import 'package:nutria_fmv_protocol/src/enums.dart';
 
 /// When a video's music stops.
@@ -84,6 +84,56 @@ class FmvLoopMusic {
     return FmvLoopMusic(
       track: track,
       fadeOutMs: fadeOut is num ? fadeOut.round() : 1000,
+    );
+  }
+}
+
+/// A node's [FmvNode.musicTrack] that fades the music out.
+const kFmvNoMusic = 'none';
+
+/// A piece of music: a background track ("MusicTracks"), or a screen's
+/// music. [volume] 0 to 1; it fades in over [fadeInMs] and out over
+/// [fadeOutMs]. (Added after the first music.)
+///
+/// The rule for background tracks: a video node whose `musicTrack` is the
+/// track playing lets it go on; another track crossfades to it; "none"
+/// fades it out; a node without one keeps what plays.
+class FmvMusicTrack {
+  const FmvMusicTrack({
+    required this.track,
+    this.volume = 1,
+    this.loop = true,
+    this.fadeInMs = 0,
+    this.fadeOutMs = 1000,
+  });
+
+  /// Path of the audio file.
+  final String track;
+  final double volume;
+  final bool loop;
+  final int fadeInMs;
+  final int fadeOutMs;
+
+  Map<String, Object?> toJson() => {
+        'track': track,
+        if (volume != 1) 'volume': volume,
+        if (!loop) 'loop': false,
+        if (fadeInMs > 0) 'fadeIn': fadeInMs,
+        'fadeOut': fadeOutMs,
+      };
+
+  /// Reads a track; `null` without a file.
+  static FmvMusicTrack? fromJson(Map<String, Object?> json) {
+    final track = json['track'];
+    if (track is! String) return null;
+    int ms(Object? v, int fallback) => v is num ? v.round() : fallback;
+    final volume = json['volume'];
+    return FmvMusicTrack(
+      track: track,
+      volume: volume is num ? volume.toDouble().clamp(0, 1) : 1,
+      loop: json['loop'] != false,
+      fadeInMs: ms(json['fadeIn'], 0),
+      fadeOutMs: ms(json['fadeOut'], 1000),
     );
   }
 }

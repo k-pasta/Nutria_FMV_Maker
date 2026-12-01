@@ -2,6 +2,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
@@ -14,7 +15,7 @@ part 'project_document.g.dart';
 
 /// Version of the `.nfmv` format written by this code. Bump it when the
 /// format changes and add an upgrade step in `nfmv_codec.dart`.
-const int kNfmvFormatVersion = 7;
+const int kNfmvFormatVersion = 8;
 
 /// Id of the origin node in a new project.
 const String kOriginNodeId = 'origin';
@@ -70,6 +71,9 @@ abstract class ProjectDocument with _$ProjectDocument {
 
     /// Named values for the story. Missing in older files, hence empty.
     @Default(<Variable>[]) List<Variable> variables,
+
+    /// The background music tracks video nodes pick (the Music section).
+    @Default(<MusicTrack>[]) List<MusicTrack> musicTracks,
 
     /// The designed screens: one main menu, pause menu, settings and saves
     /// screen, and any number of answer screens (see `screen_ops.dart`,

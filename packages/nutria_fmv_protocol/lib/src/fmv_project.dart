@@ -52,6 +52,7 @@ class FmvProject {
     this.savesScreen = const FmvMenuScreen(),
     this.subtitlesScreen = const FmvMenuScreen(),
     this.screens = const {},
+    this.musicTracks = const {},
   });
 
   final FmvProjectInfo info;
@@ -92,6 +93,10 @@ class FmvProject {
   FmvMenuScreen choiceScreenOf(FmvNode node) =>
       screens[node.screen] ?? choiceScreen;
 
+  /// The background music tracks by id ("MusicTracks"), which video nodes
+  /// pick (`musicTrack`). (Added after the first music.)
+  final Map<String, FmvMusicTrack> musicTracks;
+
   /// The id of the node playback starts at, or `null` for an empty project.
   String? get startNodeId => nodes.isEmpty ? null : nodes.keys.first;
 
@@ -126,6 +131,11 @@ class FmvProject {
             for (final entry in variables.entries)
               entry.key: entry.value.toJson(),
           },
+        if (musicTracks.isNotEmpty)
+          'MusicTracks': {
+            for (final entry in musicTracks.entries)
+              entry.key: entry.value.toJson(),
+          },
       };
 
   /// Reads the JSON object of a .fmv file. Missing parts get their defaults.
@@ -158,6 +168,11 @@ class FmvProject {
         for (final entry in _map(json['Variables']).entries)
           if (FmvVariable.fromJson(_map(entry.value)) case final variable?)
             entry.key: variable,
+      },
+      musicTracks: {
+        for (final entry in _map(json['MusicTracks']).entries)
+          if (FmvMusicTrack.fromJson(_map(entry.value)) case final track?)
+            entry.key: track,
       },
     );
   }
@@ -360,6 +375,7 @@ class FmvNode {
     this.music,
     this.pauseMusic,
     this.screen,
+    this.musicTrack,
     this.variable,
     this.operation,
     this.value,
@@ -383,6 +399,10 @@ class FmvNode {
   /// [FmvProject.screens] they use; `null` for the project's choice screen.
   /// (Added after the first screens.)
   final String? screen;
+
+  /// Video nodes: the background track ("MusicTracks" id), or
+  /// [kFmvNoMusic]; `null` keeps what plays. (Added after the first music.)
+  final String? musicTrack;
 
   /// Change nodes: the variable changed.
   final String? variable;
@@ -465,6 +485,7 @@ class FmvNode {
         if (music != null) 'music': music!.toJson(),
         if (pauseMusic != null) 'pauseMusic': pauseMusic!.toJson(),
         if (screen != null) 'screen': screen,
+        if (musicTrack != null) 'musicTrack': musicTrack,
       };
 
   factory FmvNode.fromJson(Map<String, Object?> json) {
@@ -510,6 +531,7 @@ class FmvNode {
       },
       question: _string(json['question']),
       screen: _string(json['screen']),
+      musicTrack: _string(json['musicTrack']),
       target: _string(json['target']),
       choices: choices is List
           ? [for (final choice in choices) FmvChoice.fromJson(_map(choice))]

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
@@ -19,6 +20,7 @@ ProjectDocument _story() {
       MediaAsset(id: 'd', path: 'd.mp4'),
       MediaAsset(id: 'song', path: 'song.mp3'),
     ],
+    musicTracks: const [MusicTrack(id: 't', name: 'Song', audioId: 'song')],
   );
   doc = doc
       .putNode(
@@ -30,7 +32,7 @@ ProjectDocument _story() {
             Choice(id: 'x'),
             Choice(id: 'y'),
           ],
-          overrides: VideoSettingsOverride(pauseMusicId: 'song'),
+          overrides: VideoSettingsOverride(musicTrackId: 't'),
         ),
       )
       .putNode(

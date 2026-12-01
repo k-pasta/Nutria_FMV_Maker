@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/app/app_commands.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
+import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/connection_rules.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
@@ -312,27 +314,13 @@ class _NodeBodyState extends ConsumerState<_NodeBody> {
           context,
           ref,
         ).linkSubtitle(node.videoIdOrNull!, asset.id, at: details.offset);
+      // On the origin: the main menu's music.
       case MediaKind.audio when node is OriginNode:
-        editor.setMenuMusic(asset.id);
-      case MediaKind.audio when node is BranchedVideoNode:
-        final t = AppLocalizations.of(context);
-        showNutriaMenu(
-          context,
-          details.offset,
-          [
-            NutriaContextMenuItem(
-              icon: Icons.music_note,
-              label: t.musicDropAsMusic,
-              onSelected: () => editor.setMusic(node.id, asset.id),
-            ),
-            NutriaContextMenuItem(
-              icon: Icons.hourglass_bottom,
-              label: t.musicDropAsPause,
-              onSelected: () => editor.setPauseMusic(node.id, asset.id),
-            ),
-          ],
-          onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
+        editor.setScreenMusic(
+          ScreenKind.menu.defaultId,
+          ScreenMusic(audioId: asset.id),
         );
+      // On a video: the track that plays it (made if needed).
       case MediaKind.audio:
         editor.setMusic(node.id, asset.id);
       case MediaKind.image || MediaKind.font:

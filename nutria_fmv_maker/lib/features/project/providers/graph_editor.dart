@@ -1,6 +1,7 @@
 // Named, undoable editing commands for the node graph and project.
 import 'package:flutter/painting.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
@@ -75,37 +76,66 @@ class GraphEditor {
   /// Ends the drag started with [beginValueDrag].
   void endValueDrag() => _document.commit();
 
-  /// The settings video node [id] uses: its own, its color's, the
-  /// project's.
-  VideoSettings _settingsOf(String id) {
-    final node = _current.node(id);
-    return node.overridesOrNull!.applyTo(_current.defaultsFor(node.swatch));
+  /// Video node [id] plays imported audio [audioId] as its music: the
+  /// track that plays it (made, named after the file, if there's none
+  /// yet). One undo step.
+  void setMusic(String id, String audioId) {
+    final existing = _current.musicTracks
+        .where((t) => t.audioId == audioId)
+        .firstOrNull;
+    final trackId = existing?.id ?? _newId();
+    final name = _current.mediaById(audioId)?.fileName ?? audioId;
+    _document.apply('Set music', (d) {
+      var doc = existing == null
+          ? d.addMusicTrack(trackId, _withoutExtension(name), audioId)
+          : d;
+      final node = doc.node(id);
+      final overrides = node.overridesOrNull;
+      if (overrides == null) return doc;
+      doc = doc.setOverrides(id, overrides.copyWith(musicTrackId: trackId));
+      return doc;
+    });
   }
 
-  /// Gives video node [id] its own music [audioId] (overriding its
-  /// defaults' music, keeping how it ends, loops, …).
-  void setMusic(String id, String audioId) => _updateOverrides(
-    'Set music',
-    id,
-    (o) => o.copyWith(music: _settingsOf(id).music.copyWith(audioId: audioId)),
+  static String _withoutExtension(String name) {
+    final dot = name.lastIndexOf('.');
+    return dot > 0 ? name.substring(0, dot) : name;
+  }
+
+  /// Adds a music track (playing [audioId], if given) and returns its id.
+  String addMusicTrack(String name, {String audioId = ''}) {
+    final id = _newId();
+    _document.apply(
+      'New music track',
+      (d) => d.addMusicTrack(id, name, audioId),
+    );
+    return id;
+  }
+
+  /// Edits music track [id]; with a [mergeKey], one typing session or drag
+  /// is one undo step.
+  void editMusicTrack(
+    String id,
+    MusicTrack Function(MusicTrack t) edit, {
+    Object? mergeKey,
+  }) => _document.apply(
+    'Change music track',
+    (d) => d.editMusicTrack(id, edit),
+    mergeKey: mergeKey,
   );
 
-  /// Gives branched node [id] its own pause music ([audioId]; `''` for
-  /// none), overriding its color's and the project's.
-  void setPauseMusic(String id, String audioId) => _updateOverrides(
-    'Set pause music',
-    id,
-    (o) => o.copyWith(pauseMusicId: audioId),
-  );
+  void removeMusicTrack(String id) =>
+      _document.apply('Delete music track', (d) => d.removeMusicTrack(id));
 
-  /// Sets (or with `null` removes) the main menu music.
-  void setMenuMusic(String? audioId) =>
-      _document.apply('Set menu music', (d) => d.setMenuMusic(audioId));
-
-  /// Sets (or with `null` removes) the pause menu music.
-  void setPauseMenuMusic(String? audioId) => _document.apply(
-    'Set pause menu music',
-    (d) => d.setPauseMenuMusic(audioId),
+  /// Sets (or with `null` removes) the music of screen [screenId].
+  void setScreenMusic(
+    String screenId,
+    ScreenMusic? music, {
+    Object? mergeKey,
+  }) => _document.apply(
+    'Screen music',
+    (d) => d.setScreenMusic(screenId, music),
+    mergeKey: mergeKey,
   );
 
   // ---------------------------------------------------------------- screens

@@ -49,9 +49,9 @@ void main() {
       const MediaAsset(id: 'v', path: 'C:/films/credits.mp4'),
     );
     final doc = imported.setScreenElementLink('cred', videoId);
-    final button = exportFmv(doc).project.menuScreen.elements.firstWhere(
-      (e) => e.kind == 'credits',
-    );
+    final button = exportFmv(
+      doc,
+    ).project.menuScreen.elements.firstWhere((e) => e.kind == 'credits');
     expect(button.video, 'C:/films/credits.mp4');
     // The video removed: nothing again.
     expect(

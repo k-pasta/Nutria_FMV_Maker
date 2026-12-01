@@ -79,6 +79,26 @@ FmvExport exportFmv(
     return id;
   }
 
+  // The background tracks the exported nodes pick.
+  final usedTracks = <String, FmvMusicTrack>{};
+  String? pickMusic(Node node) {
+    final id = _settingsOf(document, node).musicTrackId;
+    if (id == kKeepMusic) return null;
+    if (id == kNoMusicTrack) return kFmvNoMusic;
+    final track = document.musicTrackById(id);
+    final audio = document.mediaById(track?.audioId);
+    // A track that's gone (or has no file) keeps what plays.
+    if (track == null || audio == null) return null;
+    usedTracks[id] = FmvMusicTrack(
+      track: audio.path,
+      volume: track.volume,
+      loop: track.loop,
+      fadeInMs: track.fadeInMs,
+      fadeOutMs: track.fadeOutMs,
+    );
+    return id;
+  }
+
   for (final nodeId in order) {
     final node = document.node(nodeId);
     switch (node) {
@@ -125,7 +145,7 @@ FmvExport exportFmv(
           subtitleTracks: _moreTracks(document, node),
           target: targetOf(PortRef(nodeId: nodeId, port: kNextPortKey)),
           overrides: _overrides(document, node, kSimpleNodeSettings),
-          music: _music(document, _settingsOf(document, node).musicOrNull),
+          musicTrack: pickMusic(node),
         );
       case BranchedVideoNode():
         final choices = <FmvChoice>[];
@@ -155,8 +175,7 @@ FmvExport exportFmv(
               : null,
           choices: choices.isEmpty ? null : choices,
           overrides: _overrides(document, node, kBranchedNodeSettings),
-          music: _music(document, _settingsOf(document, node).musicOrNull),
-          pauseMusic: _pauseMusic(document, node),
+          musicTrack: pickMusic(node),
           screen: useScreen(_choiceScreen(document, node)),
         );
     }
@@ -169,16 +188,6 @@ FmvExport exportFmv(
         title: document.info.title,
         description: document.info.description,
         languages: document.info.languages,
-        menuMusic: switch (document.mediaById(document.origin.menuMusicId)) {
-          final audio? => FmvLoopMusic(track: audio.path),
-          null => null,
-        },
-        pauseMenuMusic: switch (document.mediaById(
-          document.origin.pauseMenuMusicId,
-        )) {
-          final audio? => FmvLoopMusic(track: audio.path),
-          null => null,
-        },
       ),
       settings: FmvSettings(
         selectionTimeMs: settings.selectionTimeMs,
@@ -202,6 +211,7 @@ FmvExport exportFmv(
       savesScreen: document.hasSavesScreen
           ? fmvScreenOf(document, document.screenOf(ScreenKind.saves))
           : const FmvMenuScreen(),
+      musicTracks: usedTracks,
       screens: {
         for (final id in {...usedScreens, ..._creditsScreens(document, issues)})
           id: fmvScreenOf(document, document.screenById(id)!),
@@ -270,6 +280,16 @@ FmvMenuScreen fmvScreenOf(ProjectDocument document, ScreenDesign screen) {
     fadeInMs: answers ? screen.fadeInMs : 0,
     fadeOutMs: answers ? screen.fadeOutMs : 0,
     entrance: answers ? screen.entrance : FmvScreenEntrance.fade,
+    music: switch ((screen.music, document.mediaById(screen.music?.audioId))) {
+      (final music?, final audio?) => FmvMusicTrack(
+        track: audio.path,
+        volume: music.volume,
+        loop: music.loop,
+        fadeInMs: music.fadeInMs,
+        fadeOutMs: music.fadeOutMs,
+      ),
+      _ => null,
+    },
     // One of each type (the first: projects from when effects were a stack
     // may have more), in the order they're drawn.
     effects: [
@@ -355,17 +375,6 @@ FmvVariable _variable(Variable v) => switch (v) {
 
 /// [cue] as the Player reads it; `null` without one or if its audio is
 /// gone.
-FmvMusic? _music(ProjectDocument document, MusicCue? cue) {
-  final audio = document.mediaById(cue?.audioId);
-  if (cue == null || audio == null) return null;
-  return FmvMusic(
-    track: audio.path,
-    end: cue.end,
-    loop: cue.loop,
-    fadeOutMs: cue.fadeOutMs,
-    pauseWithVideo: cue.pauseWithVideo,
-  );
-}
 
 /// The paths of the subtitles linked to [node]'s video, by language: only
 /// the story's languages (links for a language since removed are kept in
@@ -394,22 +403,8 @@ Map<String, String> _moreTracks(ProjectDocument document, Node node) {
   return tracks.length > 1 ? tracks : const {};
 }
 
-/// The pause music of branched node [node]: its own, else its color's, else
-/// the project's. The Player gets it on the node, already resolved.
-FmvLoopMusic? _pauseMusic(ProjectDocument document, BranchedVideoNode node) {
-  final settings = node.overrides.applyTo(document.defaultsFor(node.swatch));
-  return switch (document.mediaById(settings.pauseMusicOrNull)) {
-    final audio? => FmvLoopMusic(
-      track: audio.path,
-      fadeOutMs: settings.pauseMusicFadeOutMs,
-    ),
-    null => null,
-  };
-}
-
 /// The node's own overrides plus its color's defaults, as overrides of the
-/// project defaults: the Player knows nothing about colors. (Pause music is
-/// resolved separately, see [_pauseMusic].)
+/// project defaults: the Player knows nothing about colors.
 FmvOverrides _overrides(
   ProjectDocument document,
   Node node,

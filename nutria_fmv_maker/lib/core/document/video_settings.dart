@@ -24,21 +24,14 @@ enum VideoSettingType {
   videoFit,
   defaultSelection,
 
-  /// The music that goes with the video (track, when it ends, …).
+  /// The background music track: keep what plays, none, or a track.
   music,
-
-  /// The music that loops while the viewer chooses at the end of a video.
-  pauseMusic,
-
-  /// How long that music fades out once an answer is picked.
-  pauseMusicFadeOut,
 
   /// The answer screen the node uses.
   choiceScreen;
 
   /// Music settings, which have their own rows (a track picker).
-  bool get isMusic =>
-      this == music || this == pauseMusic || this == pauseMusicFadeOut;
+  bool get isMusic => this == music;
 
   /// Screen settings, which have their own rows (a list of the screens).
   bool get isScreen => this == choiceScreen;
@@ -63,9 +56,6 @@ const kFmvSettingTypes = [
   VideoSettingType.defaultSelection,
 ];
 
-/// No music: the [MusicCue] of settings without any.
-const kNoMusic = MusicCue(audioId: '');
-
 /// The full set of playback settings. Used as the project defaults, and as the
 /// result of merging a node's [VideoSettingsOverride] onto those defaults.
 @freezed
@@ -88,25 +78,14 @@ abstract class VideoSettings with _$VideoSettings {
     @Default(DefaultSelectionMethod.first)
     DefaultSelectionMethod defaultSelection,
 
-    /// The music with the video; [kNoMusic] (an empty track) for none, so a
-    /// node can override its defaults' music with silence.
-    @Default(kNoMusic) MusicCue music,
-
-    /// Imported audio that loops while the viewer chooses; `''` for none
-    /// (so a node can override it to "no music").
-    @Default('') String pauseMusicId,
-    @Default(1000) int pauseMusicFadeOutMs,
+    /// The background music: a track's id, [kKeepMusic] (what plays goes
+    /// on) or [kNoMusicTrack] (it fades out).
+    @Default(kKeepMusic) String musicTrackId,
 
     /// The id of the answer screen. A screen that's gone falls back to the
     /// first one.
     @Default('choice') String choiceScreenId,
   }) = _VideoSettings;
-
-  /// [music], or `null` when there is none.
-  MusicCue? get musicOrNull => music.audioId.isEmpty ? null : music;
-
-  /// [pauseMusicId], or `null` when there is no pause music.
-  String? get pauseMusicOrNull => pauseMusicId.isEmpty ? null : pauseMusicId;
 
   factory VideoSettings.fromJson(Map<String, dynamic> json) =>
       _$VideoSettingsFromJson(json);
@@ -119,9 +98,7 @@ abstract class VideoSettings with _$VideoSettings {
     VideoSettingType.showQuestion => showQuestion,
     VideoSettingType.videoFit => videoFit,
     VideoSettingType.defaultSelection => defaultSelection,
-    VideoSettingType.music => music,
-    VideoSettingType.pauseMusic => pauseMusicId,
-    VideoSettingType.pauseMusicFadeOut => pauseMusicFadeOutMs,
+    VideoSettingType.music => musicTrackId,
     VideoSettingType.choiceScreen => choiceScreenId,
   };
 }
@@ -139,9 +116,7 @@ abstract class VideoSettingsOverride with _$VideoSettingsOverride {
     bool? showQuestion,
     VideoFit? videoFit,
     DefaultSelectionMethod? defaultSelection,
-    MusicCue? music,
-    String? pauseMusicId,
-    int? pauseMusicFadeOutMs,
+    String? musicTrackId,
     String? choiceScreenId,
   }) = _VideoSettingsOverride;
 
@@ -156,9 +131,7 @@ abstract class VideoSettingsOverride with _$VideoSettingsOverride {
     if (showQuestion != null) VideoSettingType.showQuestion,
     if (videoFit != null) VideoSettingType.videoFit,
     if (defaultSelection != null) VideoSettingType.defaultSelection,
-    if (music != null) VideoSettingType.music,
-    if (pauseMusicId != null) VideoSettingType.pauseMusic,
-    if (pauseMusicFadeOutMs != null) VideoSettingType.pauseMusicFadeOut,
+    if (musicTrackId != null) VideoSettingType.music,
     if (choiceScreenId != null) VideoSettingType.choiceScreen,
   ];
 
@@ -172,37 +145,31 @@ abstract class VideoSettingsOverride with _$VideoSettingsOverride {
     showQuestion: showQuestion ?? base.showQuestion,
     videoFit: videoFit ?? base.videoFit,
     defaultSelection: defaultSelection ?? base.defaultSelection,
-    music: music ?? base.music,
-    pauseMusicId: pauseMusicId ?? base.pauseMusicId,
-    pauseMusicFadeOutMs: pauseMusicFadeOutMs ?? base.pauseMusicFadeOutMs,
+    musicTrackId: musicTrackId ?? base.musicTrackId,
     choiceScreenId: choiceScreenId ?? base.choiceScreenId,
   );
 
   /// Starts overriding [type], copying its current value from [base] so the
   /// effective behavior doesn't change until the user edits it.
-  VideoSettingsOverride enable(
-    VideoSettingType type,
-    VideoSettings base,
-  ) => switch (type) {
-    VideoSettingType.selectionTime => copyWith(
-      selectionTimeMs: base.selectionTimeMs,
-    ),
-    VideoSettingType.pauseOnEnd => copyWith(pauseOnEnd: base.pauseOnEnd),
-    VideoSettingType.showTimer => copyWith(showTimer: base.showTimer),
-    VideoSettingType.showQuestion => copyWith(showQuestion: base.showQuestion),
-    VideoSettingType.videoFit => copyWith(videoFit: base.videoFit),
-    VideoSettingType.defaultSelection => copyWith(
-      defaultSelection: base.defaultSelection,
-    ),
-    VideoSettingType.music => copyWith(music: base.music),
-    VideoSettingType.pauseMusic => copyWith(pauseMusicId: base.pauseMusicId),
-    VideoSettingType.pauseMusicFadeOut => copyWith(
-      pauseMusicFadeOutMs: base.pauseMusicFadeOutMs,
-    ),
-    VideoSettingType.choiceScreen => copyWith(
-      choiceScreenId: base.choiceScreenId,
-    ),
-  };
+  VideoSettingsOverride enable(VideoSettingType type, VideoSettings base) =>
+      switch (type) {
+        VideoSettingType.selectionTime => copyWith(
+          selectionTimeMs: base.selectionTimeMs,
+        ),
+        VideoSettingType.pauseOnEnd => copyWith(pauseOnEnd: base.pauseOnEnd),
+        VideoSettingType.showTimer => copyWith(showTimer: base.showTimer),
+        VideoSettingType.showQuestion => copyWith(
+          showQuestion: base.showQuestion,
+        ),
+        VideoSettingType.videoFit => copyWith(videoFit: base.videoFit),
+        VideoSettingType.defaultSelection => copyWith(
+          defaultSelection: base.defaultSelection,
+        ),
+        VideoSettingType.music => copyWith(musicTrackId: base.musicTrackId),
+        VideoSettingType.choiceScreen => copyWith(
+          choiceScreenId: base.choiceScreenId,
+        ),
+      };
 
   /// This override, plus every setting of [types] it leaves alone in which
   /// [layer] differs from [base]. Used to export a node whose color has its
@@ -230,9 +197,7 @@ abstract class VideoSettingsOverride with _$VideoSettingsOverride {
     VideoSettingType.showQuestion => copyWith(showQuestion: null),
     VideoSettingType.videoFit => copyWith(videoFit: null),
     VideoSettingType.defaultSelection => copyWith(defaultSelection: null),
-    VideoSettingType.music => copyWith(music: null),
-    VideoSettingType.pauseMusic => copyWith(pauseMusicId: null),
-    VideoSettingType.pauseMusicFadeOut => copyWith(pauseMusicFadeOutMs: null),
+    VideoSettingType.music => copyWith(musicTrackId: null),
     VideoSettingType.choiceScreen => copyWith(choiceScreenId: null),
   };
 }

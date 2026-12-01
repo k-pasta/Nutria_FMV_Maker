@@ -874,6 +874,72 @@ abstract class AppLocalizations {
   /// **'Music'**
   String get musicTrack;
 
+  /// No description provided for @boardMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get boardMusic;
+
+  /// No description provided for @musicKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what plays'**
+  String get musicKeep;
+
+  /// No description provided for @musicVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume (%)'**
+  String get musicVolume;
+
+  /// No description provided for @musicFadeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade in (s)'**
+  String get musicFadeIn;
+
+  /// No description provided for @musicScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get musicScreen;
+
+  /// No description provided for @musicFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get musicFile;
+
+  /// No description provided for @musicTrackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Track name'**
+  String get musicTrackName;
+
+  /// No description provided for @musicTrackDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the track (nodes that played it keep what plays)'**
+  String get musicTrackDelete;
+
+  /// No description provided for @tooltipAddMusicTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'New music track'**
+  String get tooltipAddMusicTrack;
+
+  /// No description provided for @musicTrackDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {n}'**
+  String musicTrackDefaultName(Object n);
+
+  /// No description provided for @musicTracksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Background music for the story. Each video node picks a track in its settings (or through its color\'s defaults): the same track as the one playing goes on, another track crossfades, None fades the music out, and Keep lets whatever plays go on. Drop an audio file on a node to make and pick its track.'**
+  String get musicTracksHint;
+
   /// No description provided for @musicEndsWhen.
   ///
   /// In en, this message translates to:

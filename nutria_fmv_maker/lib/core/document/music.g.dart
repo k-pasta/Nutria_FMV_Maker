@@ -6,27 +6,40 @@ part of 'music.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_MusicCue _$MusicCueFromJson(Map<String, dynamic> json) => _MusicCue(
-  audioId: json['audioId'] as String,
-  end:
-      $enumDecodeNullable(_$FmvMusicEndEnumMap, json['end']) ??
-      FmvMusicEnd.videoEnds,
-  loop: json['loop'] as bool? ?? false,
+_MusicTrack _$MusicTrackFromJson(Map<String, dynamic> json) => _MusicTrack(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  audioId: json['audioId'] as String? ?? '',
+  volume: (json['volume'] as num?)?.toDouble() ?? 1.0,
+  loop: json['loop'] as bool? ?? true,
+  fadeInMs: (json['fadeInMs'] as num?)?.toInt() ?? 1000,
   fadeOutMs: (json['fadeOutMs'] as num?)?.toInt() ?? 1000,
-  pauseWithVideo: json['pauseWithVideo'] as bool? ?? true,
 );
 
-Map<String, dynamic> _$MusicCueToJson(_MusicCue instance) => <String, dynamic>{
-  'audioId': instance.audioId,
-  'end': _$FmvMusicEndEnumMap[instance.end]!,
-  'loop': instance.loop,
-  'fadeOutMs': instance.fadeOutMs,
-  'pauseWithVideo': instance.pauseWithVideo,
-};
+Map<String, dynamic> _$MusicTrackToJson(_MusicTrack instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'audioId': instance.audioId,
+      'volume': instance.volume,
+      'loop': instance.loop,
+      'fadeInMs': instance.fadeInMs,
+      'fadeOutMs': instance.fadeOutMs,
+    };
 
-const _$FmvMusicEndEnumMap = {
-  FmvMusicEnd.trackEnds: 'trackEnds',
-  FmvMusicEnd.choicesAppear: 'choicesAppear',
-  FmvMusicEnd.videoEnds: 'videoEnds',
-  FmvMusicEnd.laterNodeChanges: 'laterNodeChanges',
-};
+_ScreenMusic _$ScreenMusicFromJson(Map<String, dynamic> json) => _ScreenMusic(
+  audioId: json['audioId'] as String,
+  volume: (json['volume'] as num?)?.toDouble() ?? 1.0,
+  loop: json['loop'] as bool? ?? true,
+  fadeInMs: (json['fadeInMs'] as num?)?.toInt() ?? 500,
+  fadeOutMs: (json['fadeOutMs'] as num?)?.toInt() ?? 1000,
+);
+
+Map<String, dynamic> _$ScreenMusicToJson(_ScreenMusic instance) =>
+    <String, dynamic>{
+      'audioId': instance.audioId,
+      'volume': instance.volume,
+      'loop': instance.loop,
+      'fadeInMs': instance.fadeInMs,
+      'fadeOutMs': instance.fadeOutMs,
+    };
