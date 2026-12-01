@@ -883,6 +883,13 @@ class AppLocalizationsEl extends AppLocalizations {
       'Προεπισκόπηση στο παράθυρο (Esc για κλείσιμο)';
 
   @override
+  String get screenPlayback =>
+      'Αναπαραγωγή των απαντήσεων όπως τις βλέπει ο θεατής, από τη στιγμή που εμφανίζονται (επιλογή με το ποντίκι, τα βέλη και το Enter, ή 1 έως 9)';
+
+  @override
+  String get screenStopPlayback => 'Διακοπή αναπαραγωγής';
+
+  @override
   String get screenRealFullScreenPreview =>
       'Προεπισκόπηση σε πλήρη οθόνη (Esc για κλείσιμο)';
 

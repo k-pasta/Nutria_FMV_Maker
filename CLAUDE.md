@@ -13,7 +13,7 @@ The Flutter project lives in `nutria_fmv_maker/`, not at the repo root. Run ever
 
 The `.fmv` format itself is the pure-Dart package `packages/nutria_fmv_protocol/` (no dependencies, SDK `^3.5` so the Player can use it), which the Maker depends on by path.
 
-How designed screens are drawn is the Flutter package `packages/nutria_fmv_screens/` (`ScreenView` with a `ScreenContent`, answer layouts, timers, blur), shared with the Player so the designer shows exactly what viewers see. It also ships the five built-in fonts (SIL OFL, with their licences; `builtInFontStyle`, `registerScreenFontLicences`). The Player gets both packages from GitHub (`git:` with `path:`).
+How designed screens are drawn is the Flutter package `packages/nutria_fmv_screens/` (`ScreenView` with a `ScreenContent`, answer layouts, timers, blur), shared with the Player so the designer shows exactly what viewers see. Answer input is shared too: `ChoiceInput` (arrows by layout, Enter/Space, 1 to 9; an `actions` stream for a future gamepad) and the fixed looks for hovered, focused, pressed and picked answers. It also ships the five built-in fonts (SIL OFL, with their licences; `builtInFontStyle`, `registerScreenFontLicences`). The Player gets both packages from GitHub (`git:` with `path:`).
 
 ## Commands
 

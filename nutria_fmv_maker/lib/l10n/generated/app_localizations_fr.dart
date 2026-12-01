@@ -884,6 +884,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aperçu dans la fenêtre (Échap pour fermer)';
 
   @override
+  String get screenPlayback =>
+      'Lire les réponses comme le spectateur les voit, dès leur apparition (choisir à la souris, avec les flèches et Entrée, ou de 1 à 9)';
+
+  @override
+  String get screenStopPlayback => 'Arrêter la lecture';
+
+  @override
   String get screenRealFullScreenPreview =>
       'Aperçu en plein écran (Échap pour fermer)';
 

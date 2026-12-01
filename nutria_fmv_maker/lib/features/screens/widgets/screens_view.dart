@@ -17,6 +17,7 @@ import 'package:nutria_fmv_maker/features/project/providers/document_selectors.d
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
+import 'package:nutria_fmv_maker/features/screens/widgets/choice_playback.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -290,6 +291,10 @@ class _LivePreview extends ConsumerWidget {
       setup: ref.watch(previewSetupProvider),
     );
     final fonts = loadedFonts(ref, doc);
+    if (screen.kind == ScreenKind.choice &&
+        ref.watch(designerPlaybackProvider)) {
+      return const ChoicePlayback(backdrop: _Backdrop());
+    }
     return Stack(
       children: [
         if (screen.kind.overVideo) const Positioned.fill(child: _Backdrop()),
@@ -371,8 +376,8 @@ class _PreviewBar extends ConsumerWidget {
         // The two buttons at the right take this much.
         final room =
             constraints.maxWidth -
-            theme.dButtonHeight * 2 -
-            theme.dPanelPadding * 3;
+            theme.dButtonHeight * 3 -
+            theme.dPanelPadding * 4;
         double cell(double width) => width.clamp(0, room.clamp(0, width));
         return _bar(context, ref, cell);
       },
@@ -391,6 +396,7 @@ class _PreviewBar extends ConsumerWidget {
     final scenario = ref.watch(choiceScenarioProvider);
     final notifier = ref.read(choiceScenarioProvider.notifier);
     final setup = ref.watch(previewSetupProvider);
+    final playing = ref.watch(designerPlaybackProvider);
     final usesNodeAnswers =
         setup.node?.choices.any((c) => c.text.trim().isNotEmpty) ?? false;
     Widget toggle(String label, bool on, VoidCallback onTap) => NutriaButton(
@@ -454,6 +460,13 @@ class _PreviewBar extends ConsumerWidget {
           spacing: theme.dPanelPadding,
           runSpacing: theme.dPanelPadding,
           children: [
+            if (answering)
+              NutriaButton.icon(
+                icon: playing ? Icons.stop : Icons.play_arrow,
+                isAccented: playing,
+                tooltip: playing ? t.screenStopPlayback : t.screenPlayback,
+                onTap: ref.read(designerPlaybackProvider.notifier).toggle,
+              ),
             NutriaButton.icon(
               icon: Icons.fit_screen,
               tooltip: t.screenFullScreenPreview,
@@ -596,6 +609,19 @@ class _Stage extends ConsumerWidget {
     final editor = ref.read(graphEditorProvider);
     final drag = ref.read(screenDragProvider.notifier);
     final select = ref.read(selectedScreenElementProvider.notifier).select;
+    if (screen.kind == ScreenKind.choice &&
+        ref.watch(designerPlaybackProvider)) {
+      return Container(
+        decoration: BoxDecoration(
+          color: theme.cScreenStage,
+          border: Border.all(
+            color: theme.cAccent,
+            width: theme.dSelectionWidth,
+          ),
+        ),
+        child: const ClipRect(child: ChoicePlayback(backdrop: _Backdrop())),
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;

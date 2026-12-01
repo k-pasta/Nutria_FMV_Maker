@@ -10,6 +10,7 @@ import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
+import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'screens_provider.g.dart';
@@ -253,3 +254,22 @@ class ScreenDragNotifier extends _$ScreenDragNotifier {
     _document.commit();
   }
 }
+
+/// Whether the designer plays the answer screen (from when the answers
+/// appear, with the preview's settings) instead of showing it still.
+/// Editor-only.
+@Riverpod(keepAlive: true)
+class DesignerPlayback extends _$DesignerPlayback {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+
+  void stop() => state = false;
+}
+
+/// Makes the player the designer's playback plays the preview node's video
+/// with; it returns `null` for none (tests, which have no native video).
+@Riverpod(keepAlive: true)
+PreviewPlayer? Function() playbackPlayerFactory(Ref ref) =>
+    MediaKitPreviewPlayer.new;

@@ -263,6 +263,8 @@
   "screenBuiltInFonts": "Γραμματοσειρές του Nutria FMV",
   "screenImportedFonts": "Εισαγόμενες γραμματοσειρές",
   "screenFullScreenPreview": "Προεπισκόπηση στο παράθυρο (Esc για κλείσιμο)",
+  "screenPlayback": "Αναπαραγωγή των απαντήσεων όπως τις βλέπει ο θεατής, από τη στιγμή που εμφανίζονται (επιλογή με το ποντίκι, τα βέλη και το Enter, ή 1 έως 9)",
+  "screenStopPlayback": "Διακοπή αναπαραγωγής",
   "screenRealFullScreenPreview": "Προεπισκόπηση σε πλήρη οθόνη (Esc για κλείσιμο)",
   "screenBackdropNode": "Επιλεγμένος κόμβος",
   "screenPreviewSettings": "Ρυθμίσεις από",

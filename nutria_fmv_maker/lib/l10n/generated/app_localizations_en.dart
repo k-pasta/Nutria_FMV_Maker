@@ -878,6 +878,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenFullScreenPreview => 'Preview in the window (Esc closes it)';
 
   @override
+  String get screenPlayback =>
+      'Play the answers as the viewer sees them, from when they appear (pick with the mouse, the arrows and Enter, or 1 to 9)';
+
+  @override
+  String get screenStopPlayback => 'Stop playing';
+
+  @override
   String get screenRealFullScreenPreview =>
       'Preview in full screen (Esc closes it)';
 

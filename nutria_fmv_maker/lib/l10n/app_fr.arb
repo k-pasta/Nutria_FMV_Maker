@@ -263,6 +263,8 @@
   "screenBuiltInFonts": "Polices fournies avec Nutria FMV",
   "screenImportedFonts": "Polices importées",
   "screenFullScreenPreview": "Aperçu dans la fenêtre (Échap pour fermer)",
+  "screenPlayback": "Lire les réponses comme le spectateur les voit, dès leur apparition (choisir à la souris, avec les flèches et Entrée, ou de 1 à 9)",
+  "screenStopPlayback": "Arrêter la lecture",
   "screenRealFullScreenPreview": "Aperçu en plein écran (Échap pour fermer)",
   "screenBackdropNode": "Nœud sélectionné",
   "screenPreviewSettings": "Réglages de",

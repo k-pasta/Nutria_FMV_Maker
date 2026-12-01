@@ -852,3 +852,129 @@ what the Maker checks.
 Everything changed in this round, and feedback on the plans for bundles,
 Twine and audience voting, is in
 [changes-2026-11-20.md](changes-2026-11-20.md).
+
+## Eighth round (your list, 2026-12-01)
+
+### Fixes
+- **Arrows while typing:** the canvas pan and the player's seek and volume
+  keys now check for *any* focused text editor (also ones inside other
+  widgets), so arrows in a text box only move the cursor.
+- **Light logo:** the part of the mascot below the menu bar now follows
+  the theme as well.
+- **Defaults:** the remove button is a bin, like everywhere else.
+- **"Video Player" section** is now the **Inspector**.
+- **Metadata** is selectable text.
+- **Images** show their size and channels (gray, gray + alpha, RGB, RGBA,
+  indexed, CMYK). These are read from the file header for PNG, JPEG, GIF,
+  BMP and WebP, with no new dependency.
+- **Audio** no longer shows resolution or frame rate.
+- **Import filters:** the Windows file dialog now offers All files,
+  Supported files (the default), Videos, Audio, Images, Subtitles and
+  Fonts.
+  - I wrote my own dialog call (win32 COM) because the `file_picker`
+    plugin offers only one filter on Windows.
+  - The dialog runs on one long-lived background isolate, so it also opens
+    faster.
+- **Grid snapping while dragging several nodes:** only the node under the
+  pointer snaps; the others move by the same amount, so their spacing
+  stays as it was.
+- **Number fields:** a press in the middle always starts a drag, and a
+  click selects all the text to type over.
+
+### Screen designer
+- **Layout:** the screen lists and the screen's own settings (background,
+  motion, effects) are on the left; the selected element or style is on
+  the right, with the hint when nothing is selected.
+- **Presets:** "Layouts" is now "Layout Presets".
+- **Collapsible groups,** with a triangle.
+- **Question hint:** it now reads "Preview text (else the default)".
+- **Bar below the stage:**
+  - Toggles for Long answers and Question.
+  - Preview background: Nothing, the video player's frame, or the
+    selected node.
+  - Settings from: the selected node, or one of the Defaults groups.
+- **Previews** (bottom right): play ▶, preview in the window, and real
+  full screen.
+- **Effects are a stack**, like Blender modifiers. Each effect can be
+  switched off, given its own strength, moved or removed. `.fmv` writes
+  an `effects` list; the old single `effect` is still read. Project
+  format 7.
+
+### Playback preview and the shared input
+- **▶ plays the answer screen as the viewer sees it,** from the moment the
+  answers appear, and repeats until stopped.
+  - It uses the settings source picked in the bar: the node's or a
+    Defaults group's choosing time, timer, pause on end and default
+    answer, plus the screen's fade in and out.
+  - With "Selected node" as the background, the node's own video plays
+    from that moment, in a player of its own, so the inspector's file
+    doesn't change.
+  - It also runs in both full-screen previews.
+- **Shared input** lives in `nutria_fmv_screens` (`ChoiceInput`,
+  `choiceStep`) and is used by both the Player and the Maker:
+  - Arrows move a highlight the way the answers are laid out: up and down
+    in vertical lists and rows; left and right side by side and in
+    columns; in a pie, the slice in the arrow's direction.
+  - Enter or Space picks the highlighted answer (on release, so the
+    press shows); 1 to 9 pick directly.
+  - Keys a layout doesn't use go on to the app, so in the Player, left
+    and right still do what they did, and Space still pauses when nothing
+    is highlighted.
+- **Fixed looks** (not part of the style):
+  - Mouse over: brighter.
+  - Highlighted by keys: brighter, with a thin outline.
+  - Held down (mouse, key): brighter still, and slightly smaller.
+  - Picked by the viewer: outlined, with the others dimmed.
+  - Picked by the timer: the same, but it blinks twice.
+- **Default answer rule:** it moved to the protocol (`fmvDefaultChoice`),
+  so the preview and the Player choose alike.
+- **Gamepad: not yet.** Flutter has no gamepad API on desktop.
+  `ChoiceInput` already takes an `actions` stream (up, down, left, right,
+  confirm), so a gamepad source plugs in without other changes.
+  - The `gamepads` package (Windows, macOS, Linux) is the likely source.
+  - It's a native plugin in a shared package, so I'd rather add it with
+    your OK.
+- **Ask: should the Player hold a timer pick?** In the Player, a timer
+  pick moves straight on to the next video, as before, so the story's
+  pacing doesn't change. The preview holds it for 0.7 s so you can see
+  which answer was taken. Should the Player hold it briefly too? That
+  would freeze the last frame for that long.
+
+### Subtitles
+- **Customizable? Yes:** the Player draws subtitles itself, so we aren't
+  bound by the video player.
+- **Subtitles screen:** they're now a designable screen.
+  - It's shown over the video, like answers, and has one Subtitles
+    element: where they go, how wide, and in which style (a new
+    "Subtitles" style: white on a dark band).
+  - It's exported as `Screens.subtitles`.
+  - Older stories, and Players without it, keep the Player's own look.
+
+### Music: feedback only (nothing changed yet)
+- **Agreed:** take music off branched nodes.
+  - The menu, answer and pause screens get their music in the designer,
+    as a screen setting (track, loop, fade in and out), next to their
+    look.
+  - This also makes pause music per answer screen when wanted, not per
+    node.
+- **Background music as tracks** (like Defaults):
+  - A **Music** editor in the properties section makes named tracks:
+    file, volume, loop, fade in and out.
+  - A node picks one from a dropdown (a setting, so a color's Defaults can
+    pick it for a whole group).
+  - **The rule that makes it work across nodes:**
+    - A node with the same track as the previous one keeps it playing,
+      seamlessly.
+    - A node with a different track crossfades.
+    - "None" fades out.
+    - "Inherit" (the default) keeps whatever plays.
+  - This covers scene music over many clips without any end conditions.
+- **Against music nodes stuck to nodes:**
+  - They would break "a line is time".
+  - They'd need their own way of saying where music stops, which is
+    exactly what the per-node track rule above already says.
+- **Make it visible instead:** a thin band in the track's color under each
+  node that plays it. Then the canvas shows where each piece of music
+  runs, which is what music nodes would have given.
+- **If you agree,** the current `MusicCue` settings become the track
+  pick, and old projects convert their cues into tracks.

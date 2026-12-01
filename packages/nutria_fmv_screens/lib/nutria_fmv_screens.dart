@@ -3,5 +3,6 @@
 /// [ScreenContent], and the fonts both apps ship ([builtInFontStyle]).
 library;
 
+export 'src/choice_input.dart';
 export 'src/fonts.dart';
 export 'src/screen_view.dart';

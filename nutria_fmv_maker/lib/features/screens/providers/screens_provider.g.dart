@@ -688,3 +688,125 @@ abstract class _$ScreenDragNotifier extends $Notifier<ScreenGuides?> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Whether the designer plays the answer screen (from when the answers
+/// appear, with the preview's settings) instead of showing it still.
+/// Editor-only.
+
+@ProviderFor(DesignerPlayback)
+final designerPlaybackProvider = DesignerPlaybackProvider._();
+
+/// Whether the designer plays the answer screen (from when the answers
+/// appear, with the preview's settings) instead of showing it still.
+/// Editor-only.
+final class DesignerPlaybackProvider
+    extends $NotifierProvider<DesignerPlayback, bool> {
+  /// Whether the designer plays the answer screen (from when the answers
+  /// appear, with the preview's settings) instead of showing it still.
+  /// Editor-only.
+  DesignerPlaybackProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'designerPlaybackProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$designerPlaybackHash();
+
+  @$internal
+  @override
+  DesignerPlayback create() => DesignerPlayback();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$designerPlaybackHash() => r'3bd76256bec4b3d9ce914be952773be97176fcdf';
+
+/// Whether the designer plays the answer screen (from when the answers
+/// appear, with the preview's settings) instead of showing it still.
+/// Editor-only.
+
+abstract class _$DesignerPlayback extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Makes the player the designer's playback plays the preview node's video
+/// with; it returns `null` for none (tests, which have no native video).
+
+@ProviderFor(playbackPlayerFactory)
+final playbackPlayerFactoryProvider = PlaybackPlayerFactoryProvider._();
+
+/// Makes the player the designer's playback plays the preview node's video
+/// with; it returns `null` for none (tests, which have no native video).
+
+final class PlaybackPlayerFactoryProvider
+    extends
+        $FunctionalProvider<
+          PreviewPlayer? Function(),
+          PreviewPlayer? Function(),
+          PreviewPlayer? Function()
+        >
+    with $Provider<PreviewPlayer? Function()> {
+  /// Makes the player the designer's playback plays the preview node's video
+  /// with; it returns `null` for none (tests, which have no native video).
+  PlaybackPlayerFactoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'playbackPlayerFactoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$playbackPlayerFactoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<PreviewPlayer? Function()> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PreviewPlayer? Function() create(Ref ref) {
+    return playbackPlayerFactory(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PreviewPlayer? Function() value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PreviewPlayer? Function()>(value),
+    );
+  }
+}
+
+String _$playbackPlayerFactoryHash() =>
+    r'6410cb23e94dcd185e2a1bfc75a35e9957f99ee9';

@@ -438,6 +438,8 @@
   "screenBuiltInFonts": "Fonts that come with Nutria FMV",
   "screenImportedFonts": "Imported fonts",
   "screenFullScreenPreview": "Preview in the window (Esc closes it)",
+  "screenPlayback": "Play the answers as the viewer sees them, from when they appear (pick with the mouse, the arrows and Enter, or 1 to 9)",
+  "screenStopPlayback": "Stop playing",
   "screenRealFullScreenPreview": "Preview in full screen (Esc closes it)",
   "screenBackdropNode": "Selected node",
   "screenPreviewSettings": "Settings from",

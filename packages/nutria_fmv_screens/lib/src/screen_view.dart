@@ -77,6 +77,9 @@ class ScreenContent {
     this.question,
     this.answers = const [],
     this.picked,
+    this.pickedByDefault = false,
+    this.focused,
+    this.pressed,
     this.timeLeft,
     this.onButton,
     this.onAnswer,
@@ -101,6 +104,16 @@ class ScreenContent {
 
   /// The answer picked, drawn highlighted.
   final int? picked;
+
+  /// Whether [picked] was taken for the viewer when time ran out (drawn
+  /// blinking, so it shows the story chose).
+  final bool pickedByDefault;
+
+  /// The answer highlighted by the keys or a gamepad (see `ChoiceInput`).
+  final int? focused;
+
+  /// The answer held down by a key or button.
+  final int? pressed;
 
   /// For the timer: how much of the choosing time is left (1 to 0), or
   /// `null` to hide it.
@@ -620,6 +633,9 @@ class _AnswerList extends StatelessWidget {
             style: element.style,
             screenHeight: h,
             highlighted: content.picked == i,
+            byDefault: content.pickedByDefault,
+            focused: content.focused == i && content.picked == null,
+            pressed: content.pressed == i,
             dimmed: content.picked != null && content.picked != i,
             onTap: content.onAnswer == null ? null : () => content.onAnswer!(i),
             child: text(answer),
@@ -678,6 +694,7 @@ class _FullScreenAnswers extends StatefulWidget {
 
 class _FullScreenAnswersState extends State<_FullScreenAnswers> {
   int? _hovered;
+  int? _held;
 
   int? _indexAt(Offset local, List<FmvChoiceRegion> regions) {
     final size = widget.screen;
@@ -717,7 +734,13 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
       aspect: size.width / size.height,
       rotation: element.rotation,
     );
-    final lit = content.picked ?? _hovered;
+    final lit =
+        content.picked ??
+        content.pressed ??
+        _held ??
+        content.focused ??
+        _hovered;
+    final pressed = content.picked == null ? content.pressed ?? _held : null;
     final onAnswer = content.onAnswer;
     final labelWidth = switch (element.layout) {
       FmvChoiceLayout.columns => size.width / answers.length * 0.85,
@@ -732,9 +755,14 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
         fill: Color(style.backgroundColor),
         opacity: style.backgroundOpacity,
         lit: lit,
+        boost: pressed != null ? 0.4 : 0.25,
+        outline: content.picked == null ? content.focused : null,
         line: Color(style.textColor).withValues(alpha: 0.35),
       ),
     );
+    if (content.picked != null && content.pickedByDefault) {
+      painted = _Blink(child: painted);
+    }
     if (style.blur > 0) {
       painted = BackdropFilter(
         filter: ui.ImageFilter.blur(
@@ -783,7 +811,11 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
       onExit: (_) => setState(() => _hovered = null),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onTapDown: (d) =>
+            setState(() => _held = _indexAt(d.localPosition, regions)),
+        onTapCancel: () => setState(() => _held = null),
         onTapUp: (d) {
+          setState(() => _held = null);
           if (_indexAt(d.localPosition, regions) case final i?) onAnswer(i);
         },
         child: stack,
@@ -800,6 +832,8 @@ class _RegionsPainter extends CustomPainter {
     required this.opacity,
     required this.lit,
     required this.line,
+    this.boost = 0.25,
+    this.outline,
   });
 
   final List<FmvChoiceRegion> regions;
@@ -808,6 +842,12 @@ class _RegionsPainter extends CustomPainter {
   final double opacity;
   final int? lit;
   final Color line;
+
+  /// How much more opaque the lit part is.
+  final double boost;
+
+  /// The part outlined (highlighted by the keys).
+  final int? outline;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -821,8 +861,12 @@ class _RegionsPainter extends CustomPainter {
     for (final (i, r) in regions.indexed) {
       final paint = Paint()
         ..color = fill.withValues(
-          alpha: (opacity + (i == lit ? 0.25 : 0)).clamp(0.0, 1.0),
+          alpha: (opacity + (i == lit ? boost : 0)).clamp(0.0, 1.0),
         );
+      final edge = Paint()
+        ..color = line.withValues(alpha: 1)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(2, size.height / 200);
       if (radial) {
         final path = Path()..moveTo(center.dx, center.dy);
         if (regions.length == 1) {
@@ -840,6 +884,7 @@ class _RegionsPainter extends CustomPainter {
         canvas.save();
         canvas.clipRect(Offset.zero & size);
         canvas.drawPath(path, paint);
+        if (i == outline) canvas.drawPath(path, edge);
         if (regions.length > 1) {
           final a = r.startAngle! - math.pi / 2;
           canvas.drawLine(
@@ -857,6 +902,9 @@ class _RegionsPainter extends CustomPainter {
           r.height * size.height,
         );
         canvas.drawRect(rect, paint);
+        if (i == outline) {
+          canvas.drawRect(rect.deflate(edge.strokeWidth / 2), edge);
+        }
         if (i > 0) {
           if (r.top == 0) {
             canvas.drawLine(rect.topLeft, rect.bottomLeft, stroke);
@@ -872,6 +920,8 @@ class _RegionsPainter extends CustomPainter {
   bool shouldRepaint(_RegionsPainter old) =>
       old.regions != regions ||
       old.lit != lit ||
+      old.boost != boost ||
+      old.outline != outline ||
       old.fill != fill ||
       old.opacity != opacity ||
       old.line != line ||
@@ -880,7 +930,10 @@ class _RegionsPainter extends CustomPainter {
 
 /// A box in [style]: its background (blurring what's behind, if the style
 /// says so), rounded corners and padding. Clickable boxes brighten under the
-/// mouse; [highlighted] ones (the picked answer) are outlined.
+/// mouse; [highlighted] ones (the picked answer) are outlined, and blink
+/// when picked [byDefault]. A [focused] box (highlighted by the keys) gets a
+/// thin outline; a [pressed] one (or one held down by the mouse) brightens
+/// more and shrinks a little. These looks are fixed, not part of the style.
 class ScreenBox extends StatefulWidget {
   const ScreenBox({
     super.key,
@@ -889,6 +942,9 @@ class ScreenBox extends StatefulWidget {
     required this.child,
     this.onTap,
     this.highlighted = false,
+    this.byDefault = false,
+    this.focused = false,
+    this.pressed = false,
     this.dimmed = false,
   });
 
@@ -897,6 +953,9 @@ class ScreenBox extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final bool highlighted;
+  final bool byDefault;
+  final bool focused;
+  final bool pressed;
   final bool dimmed;
 
   @override
@@ -905,16 +964,25 @@ class ScreenBox extends StatefulWidget {
 
 class _ScreenBoxState extends State<ScreenBox> {
   bool _hovered = false;
+  bool _held = false;
 
   @override
   Widget build(BuildContext context) {
     final style = widget.style;
     final h = widget.screenHeight;
-    final lit = widget.highlighted || (_hovered && widget.onTap != null);
-    final opacity = (style.backgroundOpacity + (lit ? 0.25 : 0)).clamp(
-      0.0,
-      1.0,
-    );
+    final clickable = widget.onTap != null;
+    final pressed = widget.pressed || (_held && clickable);
+    final lit =
+        widget.highlighted ||
+        widget.focused ||
+        pressed ||
+        (_hovered && clickable);
+    final opacity =
+        (style.backgroundOpacity + (pressed ? 0.4 : (lit ? 0.25 : 0))).clamp(
+          0.0,
+          1.0,
+        );
+    final text = Color(style.textColor);
     final radius = BorderRadius.circular(style.radius * h);
     Widget box = AnimatedContainer(
       duration: const Duration(milliseconds: 120),
@@ -923,7 +991,9 @@ class _ScreenBoxState extends State<ScreenBox> {
         color: Color(style.backgroundColor).withValues(alpha: opacity),
         borderRadius: radius,
         border: widget.highlighted
-            ? Border.all(color: Color(style.textColor), width: 2)
+            ? Border.all(color: text, width: 2)
+            : widget.focused
+            ? Border.all(color: text.withValues(alpha: 0.6))
             : null,
       ),
       child: widget.child,
@@ -940,17 +1010,28 @@ class _ScreenBoxState extends State<ScreenBox> {
         ),
       );
     }
-    box = AnimatedOpacity(
-      duration: const Duration(milliseconds: 150),
-      opacity: widget.dimmed ? 0.45 : 1,
-      child: box,
+    if (widget.highlighted && widget.byDefault) box = _Blink(child: box);
+    box = AnimatedScale(
+      duration: const Duration(milliseconds: 80),
+      scale: pressed ? 0.96 : 1,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 150),
+        opacity: widget.dimmed ? 0.45 : 1,
+        child: box,
+      ),
     );
-    if (widget.onTap == null) return box;
+    if (!clickable) return box;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(onTap: widget.onTap, child: box),
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _held = true),
+        onTapCancel: () => setState(() => _held = false),
+        onTapUp: (_) => setState(() => _held = false),
+        onTap: widget.onTap,
+        child: box,
+      ),
     );
   }
 }
@@ -1060,5 +1141,24 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
       child: child,
     ),
     child: widget.child,
+  );
+}
+
+/// Blinks [child] twice: an answer the story picked for the viewer.
+class _Blink extends StatelessWidget {
+  const _Blink({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 700),
+    builder: (context, t, child) => Opacity(
+      // Two dips to half, then steady.
+      opacity: 0.75 + 0.25 * math.cos(t * 4 * math.pi),
+      child: child,
+    ),
+    child: child,
   );
 }

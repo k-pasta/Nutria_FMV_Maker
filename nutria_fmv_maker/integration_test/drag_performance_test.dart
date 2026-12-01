@@ -18,6 +18,7 @@ import 'package:nutria_fmv_maker/features/nodes/widgets/knot.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/video_node_parts.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/services/file_dialogs.dart';
@@ -120,6 +121,8 @@ Future<ProviderContainer> _openLargeProject(WidgetTester tester) async {
         _OneProject(buildLargeDocument()),
       ),
       previewPlayerProvider.overrideWithValue(_SilentPlayer()),
+      // No native video for the designer's playback.
+      playbackPlayerFactoryProvider.overrideWithValue(() => null),
       thumbnailServiceProvider.overrideWithValue(
         _GeneratedThumbnails(await _thumbnailPng()),
       ),

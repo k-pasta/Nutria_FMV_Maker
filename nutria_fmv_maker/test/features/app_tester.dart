@@ -9,6 +9,7 @@ import 'package:nutria_fmv_maker/app/app.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_layout.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/services/media_files_service.dart';
 import 'package:nutria_fmv_maker/services/media_info_service.dart';
@@ -51,6 +52,8 @@ Future<ProviderContainer> pumpApp(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       previewPlayerProvider.overrideWithValue(player ?? FakePlayer()),
+      // No native video for the designer's playback.
+      playbackPlayerFactoryProvider.overrideWithValue(() => null),
       thumbnailServiceProvider.overrideWithValue(const _NoThumbnails()),
       mediaInfoServiceProvider.overrideWithValue(
         mediaInfo ?? const _NoMediaInfo(),

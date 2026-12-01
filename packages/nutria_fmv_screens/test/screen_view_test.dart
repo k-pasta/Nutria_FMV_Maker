@@ -114,7 +114,10 @@ void main() {
       const ScreenContent(timeLeft: 0.5),
     );
     final bars = find.byWidgetPredicate(
-      (w) => w is Container && w.decoration is BoxDecoration && w.constraints?.maxHeight == 18,
+      (w) =>
+          w is Container &&
+          w.decoration is BoxDecoration &&
+          w.constraints?.maxHeight == 18,
     );
     expect(bars, findsNWidgets(2), reason: 'two halves');
     final left = tester.getRect(bars.first);

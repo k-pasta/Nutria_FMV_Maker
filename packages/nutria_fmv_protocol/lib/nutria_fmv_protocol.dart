@@ -6,6 +6,7 @@
 /// protocol for both apps.
 library;
 
+export 'src/choosing.dart';
 export 'src/enums.dart';
 export 'src/expression.dart';
 export 'src/fmv_project.dart';

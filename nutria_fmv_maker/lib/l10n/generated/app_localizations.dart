@@ -1684,6 +1684,18 @@ abstract class AppLocalizations {
   /// **'Preview in the window (Esc closes it)'**
   String get screenFullScreenPreview;
 
+  /// No description provided for @screenPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the answers as the viewer sees them, from when they appear (pick with the mouse, the arrows and Enter, or 1 to 9)'**
+  String get screenPlayback;
+
+  /// No description provided for @screenStopPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop playing'**
+  String get screenStopPlayback;
+
   /// No description provided for @screenRealFullScreenPreview.
   ///
   /// In en, this message translates to:
