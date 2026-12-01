@@ -1288,6 +1288,30 @@ abstract class AppLocalizations {
   /// **'With a Question'**
   String get screenPreviewQuestion;
 
+  /// No description provided for @screenAnswersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get screenAnswersShort;
+
+  /// No description provided for @screenAnswersLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long'**
+  String get screenAnswersLong;
+
+  /// No description provided for @screenWithQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get screenWithQuestion;
+
+  /// No description provided for @screenNoQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'No Question'**
+  String get screenNoQuestion;
+
   /// No description provided for @screenSampleAnswer.
   ///
   /// In en, this message translates to:
@@ -1813,7 +1837,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenPreviewSettings.
   ///
   /// In en, this message translates to:
-  /// **'Settings from'**
+  /// **'Preview Settings'**
   String get screenPreviewSettings;
 
   /// No description provided for @screenPercentNote.

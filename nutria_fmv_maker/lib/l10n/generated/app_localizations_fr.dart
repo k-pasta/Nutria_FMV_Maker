@@ -676,6 +676,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenPreviewQuestion => 'Avec une question';
 
   @override
+  String get screenAnswersShort => 'Courtes';
+
+  @override
+  String get screenAnswersLong => 'Longues';
+
+  @override
+  String get screenWithQuestion => 'Question';
+
+  @override
+  String get screenNoQuestion => 'Sans question';
+
+  @override
   String screenSampleAnswer(int number) {
     return 'Réponse $number';
   }
@@ -955,7 +967,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenBackdropNode => 'Nœud sélectionné';
 
   @override
-  String get screenPreviewSettings => 'Réglages de';
+  String get screenPreviewSettings => 'Réglages de l’aperçu';
 
   @override
   String get screenPercentNote =>

@@ -18,14 +18,12 @@ import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/choice_playback.dart';
-import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/services/window_service.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_number_field.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:nutria_fmv_screens/nutria_fmv_screens.dart';
@@ -237,41 +235,86 @@ class ScreensView extends ConsumerWidget {
 /// it (answers light up under the mouse), with the bar's preview choices.
 /// With [realFullScreen], the window fills the whole screen meanwhile.
 /// Escape or a click closes it.
+///
+/// While the window changes size, Windows stretches the last frame drawn:
+/// so the (black) preview is shown before going full screen, and stays
+/// until the window is back to its size, and no part of the editor
+/// flashes by.
 Future<void> showScreenPreview(
   BuildContext context,
   WidgetRef ref, {
   bool realFullScreen = false,
 }) async {
   final window = ref.read(windowControlsProvider);
-  if (realFullScreen) await window.setFullScreen(true);
-  if (!context.mounted) return;
-  await Navigator.of(context).push(
+  var closing = false;
+  await Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       opaque: true,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
       pageBuilder: (context, _, _) {
-        void close() => Navigator.of(context).pop();
-        return CallbackShortcuts(
-          bindings: {const SingleActivator(LogicalKeyboardKey.escape): close},
-          child: Focus(
-            autofocus: true,
-            child: ColoredBox(
-              color: const Color(0xFF000000),
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: GestureDetector(
-                    onTap: close,
-                    child: const _LivePreview(),
-                  ),
-                ),
-              ),
-            ),
-          ),
+        Future<void> close() async {
+          if (closing) return;
+          closing = true;
+          if (realFullScreen) {
+            await window.setFullScreen(false);
+            // A few frames for the window to settle at its size.
+            await Future<void>.delayed(const Duration(milliseconds: 150));
+          }
+          if (context.mounted) Navigator.of(context).pop();
+        }
+
+        return _PreviewPage(
+          onShown: realFullScreen ? () => window.setFullScreen(true) : null,
+          onClose: close,
         );
       },
     ),
   );
-  if (realFullScreen) await window.setFullScreen(false);
+}
+
+/// The preview page: black around a 16:9 [_LivePreview]; [onShown] runs
+/// once it has been drawn, [onClose] on Escape or a click.
+class _PreviewPage extends StatefulWidget {
+  const _PreviewPage({required this.onClose, this.onShown});
+
+  final Future<void> Function() onClose;
+  final Future<void> Function()? onShown;
+
+  @override
+  State<_PreviewPage> createState() => _PreviewPageState();
+}
+
+class _PreviewPageState extends State<_PreviewPage> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.onShown case final shown?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => shown());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {
+      const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
+    },
+    child: Focus(
+      autofocus: true,
+      child: ColoredBox(
+        color: const Color(0xFF000000),
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: GestureDetector(
+              onTap: widget.onClose,
+              child: const _LivePreview(),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The screen being designed as the viewer sees it, over the backdrop.
@@ -361,10 +404,10 @@ class _TrayButton extends StatelessWidget {
   }
 }
 
-/// Below the stage, in one row (wrapping in a narrow window): play, and
-/// what answer screens are previewed with (the number of answers, long
-/// answers, the question, what's behind, where the settings come from) on
-/// the left; the full-screen previews on the right.
+/// Below the stage, in one row (wrapping in a narrow window), each group
+/// under its caption: play; the answers (how many, short or long, with a
+/// question or not); what's behind; where the preview's settings come
+/// from; and, at the right, the full-screen previews.
 class _PreviewBar extends ConsumerWidget {
   const _PreviewBar();
 
@@ -380,41 +423,50 @@ class _PreviewBar extends ConsumerWidget {
     final playing = ref.watch(designerPlaybackProvider);
     final usesNodeAnswers =
         setup.node?.choices.any((c) => c.text.trim().isNotEmpty) ?? false;
-    final gap = SizedBox(width: theme.dPanelPadding);
-    Widget label(String text) => Padding(
-      padding: EdgeInsets.only(right: theme.dPanelPadding),
-      child: NutriaText(text: text, state: NutriaTextState.inactive),
-    );
-    Widget toggle(String text, bool on, VoidCallback onTap) => NutriaButton(
-      isAccented: on,
+    final gap = SizedBox(width: theme.dPanelPadding / 2);
+    // A button whose text says what it shows now (Short / Long, …).
+    Widget flip(String text, VoidCallback onTap) => NutriaButton(
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: theme.dTextfieldPadding),
-        child: NutriaText(
-          text: text,
-          state: on ? NutriaTextState.onAccent : NutriaTextState.normal,
+        child: NutriaText(text: text),
+      ),
+    );
+    // A group of controls under its caption.
+    Widget group(String caption, List<Widget> children) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        NutriaText(
+          text: caption,
+          state: NutriaTextState.inactive,
+          sizeMultiplier: 0.85,
         ),
-      ),
+        SizedBox(height: theme.dPanelPadding / 2),
+        Wrap(
+          spacing: theme.dPanelPadding / 2,
+          runSpacing: theme.dPanelPadding / 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: children,
+        ),
+      ],
     );
-    // Each group keeps together while it fits, and wraps when it doesn't.
-    Widget group(List<Widget> children) => Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: theme.dPanelPadding,
-      children: children,
+    final previews = Wrap(
+      spacing: theme.dPanelPadding / 2,
+      runSpacing: theme.dPanelPadding / 2,
+      children: [
+        NutriaButton.icon(
+          icon: Icons.fit_screen,
+          tooltip: t.screenFullScreenPreview,
+          onTap: () => showScreenPreview(context, ref),
+        ),
+        NutriaButton.icon(
+          icon: Icons.fullscreen,
+          tooltip: t.screenRealFullScreenPreview,
+          onTap: () => showScreenPreview(context, ref, realFullScreen: true),
+        ),
+      ],
     );
-    final previews = group([
-      NutriaButton.icon(
-        icon: Icons.fit_screen,
-        tooltip: t.screenFullScreenPreview,
-        onTap: () => showScreenPreview(context, ref),
-      ),
-      gap,
-      NutriaButton.icon(
-        icon: Icons.fullscreen,
-        tooltip: t.screenRealFullScreenPreview,
-        onTap: () => showScreenPreview(context, ref, realFullScreen: true),
-      ),
-    ]);
     return Container(
       padding: EdgeInsets.all(theme.dPanelPadding),
       decoration: BoxDecoration(
@@ -428,7 +480,7 @@ class _PreviewBar extends ConsumerWidget {
           final settings = Wrap(
             spacing: theme.dSectionPadding * 2,
             runSpacing: theme.dPanelPadding,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               if (answering) ...[
                 NutriaButton.icon(
@@ -437,11 +489,10 @@ class _PreviewBar extends ConsumerWidget {
                   tooltip: playing ? t.screenStopPlayback : t.screenPlayback,
                   onTap: ref.read(designerPlaybackProvider.notifier).toggle,
                 ),
-                group([
+                group(t.screenPreviewAnswers, [
                   if (!usesNodeAnswers) ...[
-                    label(t.screenPreviewAnswers),
                     SizedBox(
-                      width: theme.dButtonHeight * 3,
+                      width: theme.dButtonHeight * 2.4,
                       child: NutriaNumberField(
                         text: '${scenario.answers}',
                         onStep: (d) =>
@@ -453,32 +504,29 @@ class _PreviewBar extends ConsumerWidget {
                         },
                       ),
                     ),
-                    gap,
-                    toggle(
-                      t.screenPreviewLong,
-                      scenario.longText,
+                    flip(
+                      scenario.longText
+                          ? t.screenAnswersLong
+                          : t.screenAnswersShort,
                       notifier.toggleLongText,
                     ),
-                    gap,
                   ],
-                  toggle(
-                    t.screenPreviewQuestion,
-                    scenario.question,
+                  flip(
+                    scenario.question
+                        ? t.screenWithQuestion
+                        : t.screenNoQuestion,
                     notifier.toggleQuestion,
                   ),
                 ]),
-                group([label(t.screenBackdrop), const _BackdropPicker()]),
-                group([
-                  label(t.screenPreviewSettings),
-                  const SizedBox(width: 200, child: _SettingsSourcePicker()),
-                ]),
+                group(t.screenBackdrop, const [_BackdropPicker()]),
+                group(t.screenPreviewSettings, const [_SettingsSourcePicker()]),
               ],
               if (narrow) previews,
             ],
           );
           if (narrow) return settings;
           return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(child: settings),
               gap,
@@ -549,35 +597,65 @@ class _BackdropPicker extends ConsumerWidget {
   }
 }
 
-/// Picks where the preview's settings come from: the preview node (the
-/// last branched node selected), or a Defaults group.
+/// Picks where the preview's settings come from: a square per Defaults
+/// group (in its color), and the preview node (the last branched node
+/// selected), whose settings, question and answers are then used.
 class _SettingsSourcePicker extends ConsumerWidget {
   const _SettingsSourcePicker();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.appTheme;
     final t = AppLocalizations.of(context);
     final doc = ref.watch(projectDocumentProvider);
     final source = ref.watch(previewSettingsSourceProvider);
     final notifier = ref.read(previewSettingsSourceProvider.notifier);
     final node = doc.nodes[ref.watch(previewNodeProvider)];
     final swatches = [0, ...doc.colorDefaults.keys.toList()..sort()];
-    String groupName(int swatch) =>
-        swatch == 0 ? t.defaultsFirstColor : t.defaultsColor(swatch + 1);
-    final options = <(String, VoidCallback)>[
-      if (node != null) (nodeLabel(doc, node, t), notifier.useNode),
-      for (final swatch in swatches)
-        (groupName(swatch), () => notifier.useDefaults(swatch)),
-    ];
-    final label = source.useNode && node != null
-        ? nodeLabel(doc, node, t)
-        : groupName(swatches.contains(source.swatch) ? source.swatch : 0);
-    return NutriaSearchMenu(
-      label: label,
-      options: [for (final (name, _) in options) name],
-      searchHint: t.logicSearchVariables,
-      onSelected: (i) => options[i].$2(),
-      onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
+    final usingNode = source.useNode && node != null;
+    final current = swatches.contains(source.swatch) ? source.swatch : 0;
+    final size = theme.dButtonHeight;
+    return Wrap(
+      spacing: theme.dPanelPadding / 2,
+      runSpacing: theme.dPanelPadding / 2,
+      children: [
+        for (final swatch in swatches)
+          Tooltip(
+            message: swatch == 0
+                ? t.defaultsFirstColor
+                : t.defaultsColor(swatch + 1),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => notifier.useDefaults(swatch),
+                child: Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    color: theme.swatch(swatch),
+                    borderRadius: BorderRadius.circular(
+                      theme.dButtonBorderRadius,
+                    ),
+                    border: Border.all(
+                      color: !usingNode && swatch == current
+                          ? theme.cText
+                          : theme.cDivider,
+                      width: !usingNode && swatch == current ? 2 : 1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        NutriaButton.icon(
+          icon: Icons.account_tree_outlined,
+          isAccented: usingNode,
+          tooltip: node == null
+              ? '${t.screenBackdropNode}: ${t.screenBackdropNodeMissing}'
+              : nodeLabel(doc, node, t),
+          onTap: node == null ? () {} : notifier.useNode,
+        ),
+      ],
     );
   }
 }
@@ -637,7 +715,7 @@ class _Stage extends ConsumerWidget {
         decoration: BoxDecoration(
           color: theme.cScreenStage,
           border: Border.all(
-            color: theme.cAccent,
+            color: theme.cDivider,
             width: theme.dSelectionWidth,
           ),
         ),

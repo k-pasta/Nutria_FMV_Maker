@@ -674,6 +674,18 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenPreviewQuestion => 'Με Ερώτηση';
 
   @override
+  String get screenAnswersShort => 'Σύντομες';
+
+  @override
+  String get screenAnswersLong => 'Μεγάλες';
+
+  @override
+  String get screenWithQuestion => 'Ερώτηση';
+
+  @override
+  String get screenNoQuestion => 'Χωρίς ερώτηση';
+
+  @override
   String screenSampleAnswer(int number) {
     return 'Απάντηση $number';
   }
@@ -954,7 +966,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenBackdropNode => 'Επιλεγμένος κόμβος';
 
   @override
-  String get screenPreviewSettings => 'Ρυθμίσεις από';
+  String get screenPreviewSettings => 'Ρυθμίσεις προεπισκόπησης';
 
   @override
   String get screenPercentNote =>

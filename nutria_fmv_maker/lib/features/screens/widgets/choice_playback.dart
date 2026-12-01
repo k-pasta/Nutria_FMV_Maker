@@ -45,8 +45,9 @@ typedef PlaybackFrame = ({
 /// The timeline of one playback, as the Player runs it: the answers appear
 /// [selectionMs] before the video ends (or, for a video that waits with no
 /// choosing time, the fade-in before), fade in over [fadeInMs], and fade
-/// out over [fadeOutMs] after the pick (at the end of the video at the
-/// earliest; a pick by the timer stays [kDefaultPickShownMs] first).
+/// out over [fadeOutMs] as soon as the viewer picks (a pick by the timer
+/// stays [kDefaultPickShownMs] first). The run is over once the video has
+/// ended and the screen has gone.
 PlaybackFrame playbackFrame({
   required int t,
   required int selectionMs,
@@ -64,7 +65,7 @@ PlaybackFrame playbackFrame({
   );
   final leaveAt = pickedAt == null
       ? null
-      : math.max(videoEnd, pickedAt) + (byDefault ? kDefaultPickShownMs : 0);
+      : pickedAt + (byDefault ? kDefaultPickShownMs : 0);
   final double visibility;
   if (leaveAt != null && t >= leaveAt) {
     visibility = fadeOutMs > 0 ? 1 - (t - leaveAt) / fadeOutMs : 0;
@@ -79,7 +80,9 @@ PlaybackFrame playbackFrame({
     waiting: pickedAt == null && pauseOnEnd && t >= videoEnd,
     done:
         leaveAt != null &&
-        t >= leaveAt + math.max(0, fadeOutMs) + kPlaybackRestartMs,
+        t >=
+            math.max(videoEnd, leaveAt + math.max(0, fadeOutMs)) +
+                kPlaybackRestartMs,
   );
 }
 

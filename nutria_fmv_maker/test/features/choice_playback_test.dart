@@ -34,12 +34,13 @@ void main() {
       expect(at(1000).timeLeft, 0.75);
     });
 
-    test('a pick stays until the video ends, then the screen fades out and '
-        'the playback starts again', () {
-      expect(at(3000, pickedAt: 1000).visibility, 1);
-      expect(at(3000, pickedAt: 1000).timeLeft, isNull);
-      expect(at(4200, pickedAt: 1000).visibility, closeTo(0.5, 0.01));
-      expect(at(4400 + kPlaybackRestartMs, pickedAt: 1000).done, isTrue);
+    test('a pick fades the screen out at once; the playback starts again '
+        'once the video has ended', () {
+      expect(at(1200, pickedAt: 1000).visibility, closeTo(0.5, 0.01));
+      expect(at(1200, pickedAt: 1000).timeLeft, isNull);
+      expect(at(1400, pickedAt: 1000).visibility, 0);
+      expect(at(3000 + kPlaybackRestartMs, pickedAt: 1000).done, isFalse);
+      expect(at(4000 + kPlaybackRestartMs, pickedAt: 1000).done, isTrue);
     });
 
     test('a pick by the timer is shown before the screen goes', () {
