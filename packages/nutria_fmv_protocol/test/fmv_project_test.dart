@@ -48,9 +48,15 @@ void main() {
 
   test('reads the older spellings of setting values', () {
     final project = FmvProject.fromJson({
-      'ProjectSettings': {'videoFit': 'fill width', 'defaultSelection': 'LastSelected'},
+      'ProjectSettings': {
+        'videoFit': 'fill width',
+        'defaultSelection': 'LastSelected'
+      },
       'Nodes': {
-        '001': {'video': 'a.mp4', 'overrides': {'videoFit': 'Fit_Height'}},
+        '001': {
+          'video': 'a.mp4',
+          'overrides': {'videoFit': 'Fit_Height'}
+        },
       },
     });
     expect(project.settings.videoFit, FmvVideoFit.fillWidth);
@@ -126,7 +132,8 @@ void main() {
       'Nodes': <String, Object?>{},
     });
     expect(project.settings.videoFit, FmvVideoFit.fit);
-    expect(project.settings.selectionTimeMs, FmvSettings.defaultSelectionTimeMs);
+    expect(
+        project.settings.selectionTimeMs, FmvSettings.defaultSelectionTimeMs);
     expect(project.info.title, isNull);
     expect(project.startNodeId, isNull);
   });
@@ -134,8 +141,8 @@ void main() {
   test('text that is not a .fmv project is rejected clearly', () {
     expect(() => FmvProject.decode('not json'),
         throwsA(isA<FmvFormatException>()));
-    expect(() => FmvProject.decode('[1, 2]'),
-        throwsA(isA<FmvFormatException>()));
+    expect(
+        () => FmvProject.decode('[1, 2]'), throwsA(isA<FmvFormatException>()));
     expect(() => FmvProject.decode('{"ProjectInfo": {}}'),
         throwsA(isA<FmvFormatException>()));
   });

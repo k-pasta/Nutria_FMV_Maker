@@ -29,8 +29,8 @@ void main() {
     expect(cues[0].end, const Duration(milliseconds: 2250));
     expect(cues[1].start,
         const Duration(hours: 1, minutes: 2, seconds: 3, milliseconds: 4));
-    expect(subtitlesEnd(cues),
-        const Duration(hours: 1, minutes: 2, seconds: 4));
+    expect(
+        subtitlesEnd(cues), const Duration(hours: 1, minutes: 2, seconds: 4));
     expect(parseSrt('not subtitles at all'), isEmpty);
     expect(subtitlesEnd(const []), Duration.zero);
   });

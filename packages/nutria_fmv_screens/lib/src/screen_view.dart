@@ -189,36 +189,46 @@ class ScreenView extends StatelessWidget {
       final h = size.height;
       final v = visibility.clamp(0.0, 1.0);
       final layers = <Widget>[
-        // The effect on what's behind (the video, under answers).
-        switch (screen.effect) {
-          FmvScreenEffect.darken => Positioned.fill(
-            child: ColoredBox(color: Color.fromRGBO(0, 0, 0, 0.45 * v)),
-          ),
-          FmvScreenEffect.blur => Positioned.fill(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(
-                sigmaX: 0.012 * h * v,
-                sigmaY: 0.012 * h * v,
+        // The effects on what's behind (the video, under answers), in the
+        // stack's order. At an amount of 0.5 each looks as it did when a
+        // screen had a single effect.
+        for (final effect in screen.effects)
+          switch (effect.type) {
+            FmvScreenEffect.darken => Positioned.fill(
+              child: ColoredBox(
+                color: Color.fromRGBO(0, 0, 0, 0.9 * effect.amount * v),
               ),
-              child: const SizedBox.expand(),
             ),
-          ),
-          FmvScreenEffect.vignette => Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  radius: 0.9,
-                  colors: [
-                    const Color(0x00000000),
-                    Color.fromRGBO(0, 0, 0, 0.75 * v),
-                  ],
+            FmvScreenEffect.blur => Positioned.fill(
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: 0.024 * h * effect.amount * v,
+                  sigmaY: 0.024 * h * effect.amount * v,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            FmvScreenEffect.vignette => Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 0.9,
+                    colors: [
+                      const Color(0x00000000),
+                      Color.fromRGBO(
+                        0,
+                        0,
+                        0,
+                        (1.5 * effect.amount * v).clamp(0.0, 1.0),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          FmvScreenEffect.none ||
-          FmvScreenEffect.pulse => const SizedBox.shrink(),
-        },
+            FmvScreenEffect.none ||
+            FmvScreenEffect.pulse => const SizedBox.shrink(),
+          },
         if (background case final background?)
           Positioned.fill(
             child: Opacity(opacity: v, child: background),
@@ -261,8 +271,10 @@ class ScreenView extends StatelessWidget {
         }
       }
       Widget elements = Stack(children: children);
-      if (screen.effect == FmvScreenEffect.pulse && animate) {
-        elements = _Pulse(child: elements);
+      for (final effect in screen.effects) {
+        if (effect.type == FmvScreenEffect.pulse && animate) {
+          elements = _Pulse(amount: effect.amount, child: elements);
+        }
       }
       // The entrance: fading, and rising or growing, as the screen comes in.
       elements = Opacity(
@@ -1004,8 +1016,10 @@ class _Arrow extends StatelessWidget {
 
 /// Makes [child] breathe: a slow, slight growing and shrinking.
 class _Pulse extends StatefulWidget {
-  const _Pulse({required this.child});
+  const _Pulse({required this.amount, required this.child});
 
+  /// How much it grows (0 to 1).
+  final double amount;
   final Widget child;
 
   @override
@@ -1028,7 +1042,9 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _controller,
     builder: (context, child) => Transform.scale(
-      scale: 1 + 0.015 * Curves.easeInOut.transform(_controller.value),
+      scale:
+          1 +
+          0.03 * widget.amount * Curves.easeInOut.transform(_controller.value),
       child: child,
     ),
     child: widget.child,

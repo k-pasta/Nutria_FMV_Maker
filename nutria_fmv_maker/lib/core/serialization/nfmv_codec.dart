@@ -92,6 +92,7 @@ abstract final class NfmvCodec {
     if (version < 4) upgraded = _v3ToV4(upgraded);
     if (version < 5) upgraded = _v4ToV5(upgraded);
     if (version < 6) upgraded = _v5ToV6(upgraded);
+    if (version < 7) upgraded = _v6ToV7(upgraded);
 
     ProjectDocument document;
     try {
@@ -273,6 +274,27 @@ abstract final class NfmvCodec {
       'formatVersion': 6,
     };
   }
+
+  /// Version 6 gave answer screens one effect (`effect`); version 7 a stack
+  /// of them (`effects`).
+  static Map<String, dynamic> _v6ToV7(Map<String, dynamic> json) => {
+    ...json,
+    'screens': [
+      for (final screen in (json['screens'] as List?) ?? const [])
+        if (screen is Map<String, dynamic>)
+          <String, dynamic>{
+            for (final MapEntry(:key, :value) in screen.entries)
+              if (key != 'effect') key: value,
+            if (screen['effect'] case final String type when type != 'none')
+              'effects': [
+                {'id': '${screen['id']}-effect', 'type': type},
+              ],
+          }
+        else
+          screen,
+    ],
+    'formatVersion': 7,
+  };
 
   static String _resolvePath({
     required String absolute,

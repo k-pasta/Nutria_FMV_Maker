@@ -14,7 +14,13 @@ void main() {
     expect(runs('*i*'), ['*:m', 'i:i', '*:m']);
     expect(runs('***x***'), ['***:m', 'x:bi', '***:m']);
     expect(runs('**bold *both* bold**'), [
-      '**:m', 'bold :b', '*:m', 'both:bi', '*:m', ' bold:b', '**:m',
+      '**:m',
+      'bold :b',
+      '*:m',
+      'both:bi',
+      '*:m',
+      ' bold:b',
+      '**:m',
     ]);
   });
 

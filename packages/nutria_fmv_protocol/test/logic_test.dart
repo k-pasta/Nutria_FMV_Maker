@@ -4,7 +4,8 @@ import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:test/test.dart';
 
 const _variables = {
-  'coins': FmvVariable(type: FmvVariableType.integer, initial: 5, min: 0, max: 10),
+  'coins':
+      FmvVariable(type: FmvVariableType.integer, initial: 5, min: 0, max: 10),
   'speed': FmvVariable(type: FmvVariableType.decimal, initial: 1.5),
   'has_key': FmvVariable(type: FmvVariableType.boolean, initial: false),
 };
@@ -93,11 +94,14 @@ void main() {
 
     test('compare nodes test all, any, or an expression', () {
       const atLeast3 = FmvCondition(
-          variable: 'coins', comparison: FmvComparison.greaterOrEqual, value: '3');
+          variable: 'coins',
+          comparison: FmvComparison.greaterOrEqual,
+          value: '3');
       const hasKey = FmvCondition(
           variable: 'has_key', comparison: FmvComparison.equal, value: 'true');
       expect(state.test(conditions: [atLeast3, hasKey]), isFalse);
-      expect(state.test(conditions: [atLeast3, hasKey], matchAny: true), isTrue);
+      expect(
+          state.test(conditions: [atLeast3, hasKey], matchAny: true), isTrue);
       expect(state.test(expression: 'coins = 5 and not has_key'), isTrue);
       expect(state.test(expression: 'coins +'), isFalse,
           reason: 'invalid counts as false');
@@ -128,14 +132,14 @@ void main() {
     expect(read.encode(), project.encode());
     expect(read.info.menuMusic!.track, 'menu.mp3');
     expect(read.info.pauseMenuMusic!.track, 'paused.mp3');
-    expect(const FmvProjectInfo().toJson().containsKey('pauseMenuMusic'),
-        isFalse);
+    expect(
+        const FmvProjectInfo().toJson().containsKey('pauseMenuMusic'), isFalse);
     final node = read.nodes['001']!;
     expect(node.music!.end, FmvMusicEnd.laterNodeChanges);
     expect(node.music!.fadeOutMs, 2000);
     expect(node.pauseMusic!.fadeOutMs, 500);
-    expect(const FmvNode(video: 'b.mp4').toJson().containsKey('music'),
-        isFalse);
+    expect(
+        const FmvNode(video: 'b.mp4').toJson().containsKey('music'), isFalse);
   });
 
   test('the menu screen is written only when designed', () {
@@ -155,8 +159,9 @@ void main() {
       ),
     );
     final json = project.toJson();
-    final style = ((((json['Screens'] as Map)['menu'] as Map)['elements']
-        as List).single as Map)['style'] as Map;
+    final style =
+        ((((json['Screens'] as Map)['menu'] as Map)['elements'] as List).single
+            as Map)['style'] as Map;
     expect(style['textColor'], '#FFFF0000');
     final read = FmvProject.decode(project.encode());
     expect(read.encode(), project.encode());

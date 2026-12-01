@@ -926,6 +926,27 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenEffect => 'Εφέ';
 
   @override
+  String get screenEffects => 'Εφέ (από πάνω προς τα κάτω)';
+
+  @override
+  String get screenAddEffect => 'Προσθήκη Εφέ';
+
+  @override
+  String get screenEffectAmount => 'Ένταση';
+
+  @override
+  String get screenEffectToggle => 'Ενεργοποίηση ή απενεργοποίηση';
+
+  @override
+  String get screenEffectUp => 'Μετακίνηση πάνω';
+
+  @override
+  String get screenEffectDown => 'Μετακίνηση κάτω';
+
+  @override
+  String get screenEffectRemove => 'Αφαίρεση εφέ';
+
+  @override
   String get screenEffectNone => 'Κανένα';
 
   @override

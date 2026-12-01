@@ -1762,6 +1762,48 @@ abstract class AppLocalizations {
   /// **'Effect'**
   String get screenEffect;
 
+  /// No description provided for @screenEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Effects (applied from the top)'**
+  String get screenEffects;
+
+  /// No description provided for @screenAddEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Effect'**
+  String get screenAddEffect;
+
+  /// No description provided for @screenEffectAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get screenEffectAmount;
+
+  /// No description provided for @screenEffectToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on or off'**
+  String get screenEffectToggle;
+
+  /// No description provided for @screenEffectUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get screenEffectUp;
+
+  /// No description provided for @screenEffectDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get screenEffectDown;
+
+  /// No description provided for @screenEffectRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove effect'**
+  String get screenEffectRemove;
+
   /// No description provided for @screenEffectNone.
   ///
   /// In en, this message translates to:

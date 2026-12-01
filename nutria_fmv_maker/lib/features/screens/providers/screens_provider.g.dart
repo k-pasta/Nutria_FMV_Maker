@@ -444,7 +444,7 @@ final class PreviewNodeProvider
   }
 }
 
-String _$previewNodeHash() => r'1e0c72841b65680a9ad47ce82f8e741912940ec3';
+String _$previewNodeHash() => r'608960fa694125b421cf7979237c915a52ed88c7';
 
 /// The branched video node the designer previews with: the last one
 /// selected on the story graph (alone), while it exists. Its video plays

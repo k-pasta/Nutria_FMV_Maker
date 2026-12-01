@@ -579,6 +579,51 @@ extension ScreenOps on ProjectDocument {
     );
   }
 
+  ProjectDocument _effects(
+    String screenId,
+    List<ScreenEffect> Function(List<ScreenEffect> e) edit,
+  ) => _editScreen(screenId, (s) => s.copyWith(effects: edit(s.effects)));
+
+  /// Adds effect [type] with id [id] at the end of screen [screenId]'s
+  /// stack.
+  ProjectDocument addScreenEffect(
+    String screenId,
+    String id,
+    FmvScreenEffect type,
+  ) => _effects(screenId, (e) => [...e, ScreenEffect(id: id, type: type)]);
+
+  /// Edits effect [effectId] of screen [screenId].
+  ProjectDocument editScreenEffect(
+    String screenId,
+    String effectId,
+    ScreenEffect Function(ScreenEffect e) edit,
+  ) => _effects(
+    screenId,
+    (e) => [
+      for (final effect in e) effect.id == effectId ? edit(effect) : effect,
+    ],
+  );
+
+  ProjectDocument removeScreenEffect(String screenId, String effectId) =>
+      _effects(
+        screenId,
+        (e) => [
+          for (final effect in e)
+            if (effect.id != effectId) effect,
+        ],
+      );
+
+  /// Moves effect [effectId] [by] places in the stack (-1 up, 1 down).
+  ProjectDocument moveScreenEffect(String screenId, String effectId, int by) =>
+      _effects(screenId, (e) {
+        final list = [...e];
+        final from = list.indexWhere((x) => x.id == effectId);
+        if (from < 0) return e;
+        final to = (from + by).clamp(0, list.length - 1);
+        list.insert(to, list.removeAt(from));
+        return list;
+      });
+
   /// Edits style [id].
   ProjectDocument editScreenStyle(
     String id,

@@ -658,14 +658,293 @@ as double,
 
 
 /// @nodoc
+mixin _$ScreenEffect {
+
+ String get id; FmvScreenEffect get type; double get amount; bool get enabled;
+/// Create a copy of ScreenEffect
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ScreenEffectCopyWith<ScreenEffect> get copyWith => _$ScreenEffectCopyWithImpl<ScreenEffect>(this as ScreenEffect, _$identity);
+
+  /// Serializes this ScreenEffect to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ScreenEffect;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenEffect&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ScreenEffect;
+  return Object.hash(runtimeType,_this.id,_this.type,_this.amount,_this.enabled);
+}
+
+@override
+String toString() {
+  final _this = this as ScreenEffect;
+  return 'ScreenEffect(id: ${_this.id}, type: ${_this.type}, amount: ${_this.amount}, enabled: ${_this.enabled})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ScreenEffectCopyWith<$Res>  {
+  factory $ScreenEffectCopyWith(ScreenEffect value, $Res Function(ScreenEffect) _then) = _$ScreenEffectCopyWithImpl;
+@useResult
+$Res call({
+ String id, FmvScreenEffect type, double amount, bool enabled
+});
+
+
+
+
+}
+/// @nodoc
+class _$ScreenEffectCopyWithImpl<$Res>
+    implements $ScreenEffectCopyWith<$Res> {
+  _$ScreenEffectCopyWithImpl(this._self, this._then);
+
+  final ScreenEffect _self;
+  final $Res Function(ScreenEffect) _then;
+
+/// Create a copy of ScreenEffect
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? amount = null,Object? enabled = null,}) {
+  return _then(ScreenEffect(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as FmvScreenEffect,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as double,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ScreenEffect].
+extension ScreenEffectPatterns on ScreenEffect {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ScreenEffect value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ScreenEffect() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ScreenEffect value)  $default,){
+final _that = this;
+switch (_that) {
+case _ScreenEffect():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ScreenEffect value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ScreenEffect() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  FmvScreenEffect type,  double amount,  bool enabled)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ScreenEffect() when $default != null:
+return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  FmvScreenEffect type,  double amount,  bool enabled)  $default,) {final _that = this;
+switch (_that) {
+case _ScreenEffect():
+return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  FmvScreenEffect type,  double amount,  bool enabled)?  $default,) {final _that = this;
+switch (_that) {
+case _ScreenEffect() when $default != null:
+return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ScreenEffect implements ScreenEffect {
+  const _ScreenEffect({required this.id, required this.type, this.amount = 0.5, this.enabled = true});
+  factory _ScreenEffect.fromJson(Map<String, dynamic> json) => _$ScreenEffectFromJson(json);
+
+@override final  String id;
+@override final  FmvScreenEffect type;
+@override@JsonKey() final  double amount;
+@override@JsonKey() final  bool enabled;
+
+/// Create a copy of ScreenEffect
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ScreenEffectCopyWith<_ScreenEffect> get copyWith => __$ScreenEffectCopyWithImpl<_ScreenEffect>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ScreenEffectToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenEffect&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,type,amount,enabled);
+}
+
+@override
+String toString() {
+    return 'ScreenEffect(id: $id, type: $type, amount: $amount, enabled: $enabled)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ScreenEffectCopyWith<$Res> implements $ScreenEffectCopyWith<$Res> {
+  factory _$ScreenEffectCopyWith(_ScreenEffect value, $Res Function(_ScreenEffect) _then) = __$ScreenEffectCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, FmvScreenEffect type, double amount, bool enabled
+});
+
+
+
+
+}
+/// @nodoc
+class __$ScreenEffectCopyWithImpl<$Res>
+    implements _$ScreenEffectCopyWith<$Res> {
+  __$ScreenEffectCopyWithImpl(this._self, this._then);
+
+  final _ScreenEffect _self;
+  final $Res Function(_ScreenEffect) _then;
+
+/// Create a copy of ScreenEffect
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? amount = null,Object? enabled = null,}) {
+  return _then(_ScreenEffect(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as FmvScreenEffect,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as double,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ScreenDesign {
 
  String get id; ScreenKind get kind;/// The author's name for it; `null` shows the kind's name.
  String? get name; String? get backgroundId; List<ScreenElement> get elements;/// Answer screens: how they come in ([entrance] over [fadeInMs]; for a
 /// video that waits with no time to choose, starting that long before
 /// its end), fade out after a pick ([fadeOutMs]), and what they do to
-/// the video behind ([effect]).
- int get fadeInMs; int get fadeOutMs; FmvScreenEntrance get entrance; FmvScreenEffect get effect;
+/// the video behind ([effects], applied in order).
+ int get fadeInMs; int get fadeOutMs; FmvScreenEntrance get entrance; List<ScreenEffect> get effects;
 /// Create a copy of ScreenDesign
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -679,20 +958,20 @@ $ScreenDesignCopyWith<ScreenDesign> get copyWith => _$ScreenDesignCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as ScreenDesign;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenDesign&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.backgroundId, _this.backgroundId) || other.backgroundId == _this.backgroundId)&&const DeepCollectionEquality().equals(other.elements, _this.elements)&&(identical(other.fadeInMs, _this.fadeInMs) || other.fadeInMs == _this.fadeInMs)&&(identical(other.fadeOutMs, _this.fadeOutMs) || other.fadeOutMs == _this.fadeOutMs)&&(identical(other.entrance, _this.entrance) || other.entrance == _this.entrance)&&(identical(other.effect, _this.effect) || other.effect == _this.effect));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenDesign&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.backgroundId, _this.backgroundId) || other.backgroundId == _this.backgroundId)&&const DeepCollectionEquality().equals(other.elements, _this.elements)&&(identical(other.fadeInMs, _this.fadeInMs) || other.fadeInMs == _this.fadeInMs)&&(identical(other.fadeOutMs, _this.fadeOutMs) || other.fadeOutMs == _this.fadeOutMs)&&(identical(other.entrance, _this.entrance) || other.entrance == _this.entrance)&&const DeepCollectionEquality().equals(other.effects, _this.effects));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ScreenDesign;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.name,_this.backgroundId,const DeepCollectionEquality().hash(_this.elements),_this.fadeInMs,_this.fadeOutMs,_this.entrance,_this.effect);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.name,_this.backgroundId,const DeepCollectionEquality().hash(_this.elements),_this.fadeInMs,_this.fadeOutMs,_this.entrance,const DeepCollectionEquality().hash(_this.effects));
 }
 
 @override
 String toString() {
   final _this = this as ScreenDesign;
-  return 'ScreenDesign(id: ${_this.id}, kind: ${_this.kind}, name: ${_this.name}, backgroundId: ${_this.backgroundId}, elements: ${_this.elements}, fadeInMs: ${_this.fadeInMs}, fadeOutMs: ${_this.fadeOutMs}, entrance: ${_this.entrance}, effect: ${_this.effect})';
+  return 'ScreenDesign(id: ${_this.id}, kind: ${_this.kind}, name: ${_this.name}, backgroundId: ${_this.backgroundId}, elements: ${_this.elements}, fadeInMs: ${_this.fadeInMs}, fadeOutMs: ${_this.fadeOutMs}, entrance: ${_this.entrance}, effects: ${_this.effects})';
 }
 
 
@@ -703,7 +982,7 @@ abstract mixin class $ScreenDesignCopyWith<$Res>  {
   factory $ScreenDesignCopyWith(ScreenDesign value, $Res Function(ScreenDesign) _then) = _$ScreenDesignCopyWithImpl;
 @useResult
 $Res call({
- String id, ScreenKind kind, String? name, String? backgroundId, List<ScreenElement> elements, int fadeInMs, int fadeOutMs, FmvScreenEntrance entrance, FmvScreenEffect effect
+ String id, ScreenKind kind, String? name, String? backgroundId, List<ScreenElement> elements, int fadeInMs, int fadeOutMs, FmvScreenEntrance entrance, List<ScreenEffect> effects
 });
 
 
@@ -720,7 +999,7 @@ class _$ScreenDesignCopyWithImpl<$Res>
 
 /// Create a copy of ScreenDesign
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? name = freezed,Object? backgroundId = freezed,Object? elements = null,Object? fadeInMs = null,Object? fadeOutMs = null,Object? entrance = null,Object? effect = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? name = freezed,Object? backgroundId = freezed,Object? elements = null,Object? fadeInMs = null,Object? fadeOutMs = null,Object? entrance = null,Object? effects = null,}) {
   return _then(ScreenDesign(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -730,8 +1009,8 @@ as String?,elements: null == elements ? _self.elements : elements // ignore: cas
 as List<ScreenElement>,fadeInMs: null == fadeInMs ? _self.fadeInMs : fadeInMs // ignore: cast_nullable_to_non_nullable
 as int,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
 as int,entrance: null == entrance ? _self.entrance : entrance // ignore: cast_nullable_to_non_nullable
-as FmvScreenEntrance,effect: null == effect ? _self.effect : effect // ignore: cast_nullable_to_non_nullable
-as FmvScreenEffect,
+as FmvScreenEntrance,effects: null == effects ? _self.effects : effects // ignore: cast_nullable_to_non_nullable
+as List<ScreenEffect>,
   ));
 }
 
@@ -816,10 +1095,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ScreenKind kind,  String? name,  String? backgroundId,  List<ScreenElement> elements,  int fadeInMs,  int fadeOutMs,  FmvScreenEntrance entrance,  FmvScreenEffect effect)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ScreenKind kind,  String? name,  String? backgroundId,  List<ScreenElement> elements,  int fadeInMs,  int fadeOutMs,  FmvScreenEntrance entrance,  List<ScreenEffect> effects)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScreenDesign() when $default != null:
-return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements,_that.fadeInMs,_that.fadeOutMs,_that.entrance,_that.effect);case _:
+return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements,_that.fadeInMs,_that.fadeOutMs,_that.entrance,_that.effects);case _:
   return orElse();
 
 }
@@ -837,10 +1116,10 @@ return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ScreenKind kind,  String? name,  String? backgroundId,  List<ScreenElement> elements,  int fadeInMs,  int fadeOutMs,  FmvScreenEntrance entrance,  FmvScreenEffect effect)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ScreenKind kind,  String? name,  String? backgroundId,  List<ScreenElement> elements,  int fadeInMs,  int fadeOutMs,  FmvScreenEntrance entrance,  List<ScreenEffect> effects)  $default,) {final _that = this;
 switch (_that) {
 case _ScreenDesign():
-return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements,_that.fadeInMs,_that.fadeOutMs,_that.entrance,_that.effect);case _:
+return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements,_that.fadeInMs,_that.fadeOutMs,_that.entrance,_that.effects);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -857,10 +1136,10 @@ return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ScreenKind kind,  String? name,  String? backgroundId,  List<ScreenElement> elements,  int fadeInMs,  int fadeOutMs,  FmvScreenEntrance entrance,  FmvScreenEffect effect)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ScreenKind kind,  String? name,  String? backgroundId,  List<ScreenElement> elements,  int fadeInMs,  int fadeOutMs,  FmvScreenEntrance entrance,  List<ScreenEffect> effects)?  $default,) {final _that = this;
 switch (_that) {
 case _ScreenDesign() when $default != null:
-return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements,_that.fadeInMs,_that.fadeOutMs,_that.entrance,_that.effect);case _:
+return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements,_that.fadeInMs,_that.fadeOutMs,_that.entrance,_that.effects);case _:
   return null;
 
 }
@@ -872,7 +1151,7 @@ return $default(_that.id,_that.kind,_that.name,_that.backgroundId,_that.elements
 @JsonSerializable()
 
 class _ScreenDesign implements ScreenDesign {
-  const _ScreenDesign({required this.id, required this.kind, this.name, this.backgroundId,  List<ScreenElement> elements = const <ScreenElement>[], this.fadeInMs = 400, this.fadeOutMs = 300, this.entrance = FmvScreenEntrance.fade, this.effect = FmvScreenEffect.none}): _elements = elements;
+  const _ScreenDesign({required this.id, required this.kind, this.name, this.backgroundId,  List<ScreenElement> elements = const <ScreenElement>[], this.fadeInMs = 400, this.fadeOutMs = 300, this.entrance = FmvScreenEntrance.fade,  List<ScreenEffect> effects = const <ScreenEffect>[]}): _elements = elements,_effects = effects;
   factory _ScreenDesign.fromJson(Map<String, dynamic> json) => _$ScreenDesignFromJson(json);
 
 @override final  String id;
@@ -890,11 +1169,17 @@ class _ScreenDesign implements ScreenDesign {
 /// Answer screens: how they come in ([entrance] over [fadeInMs]; for a
 /// video that waits with no time to choose, starting that long before
 /// its end), fade out after a pick ([fadeOutMs]), and what they do to
-/// the video behind ([effect]).
+/// the video behind ([effects], applied in order).
 @override@JsonKey() final  int fadeInMs;
 @override@JsonKey() final  int fadeOutMs;
 @override@JsonKey() final  FmvScreenEntrance entrance;
-@override@JsonKey() final  FmvScreenEffect effect;
+ final  List<ScreenEffect> _effects;
+@override@JsonKey() List<ScreenEffect> get effects {
+  if (_effects is EqualUnmodifiableListView) return _effects;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_effects);
+}
+
 
 /// Create a copy of ScreenDesign
 /// with the given fields replaced by the non-null parameter values.
@@ -909,18 +1194,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenDesign&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.name, name) || other.name == name)&&(identical(other.backgroundId, backgroundId) || other.backgroundId == backgroundId)&&const DeepCollectionEquality().equals(other.elements, _elements)&&(identical(other.fadeInMs, fadeInMs) || other.fadeInMs == fadeInMs)&&(identical(other.fadeOutMs, fadeOutMs) || other.fadeOutMs == fadeOutMs)&&(identical(other.entrance, entrance) || other.entrance == entrance)&&(identical(other.effect, effect) || other.effect == effect));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenDesign&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.name, name) || other.name == name)&&(identical(other.backgroundId, backgroundId) || other.backgroundId == backgroundId)&&const DeepCollectionEquality().equals(other.elements, _elements)&&(identical(other.fadeInMs, fadeInMs) || other.fadeInMs == fadeInMs)&&(identical(other.fadeOutMs, fadeOutMs) || other.fadeOutMs == fadeOutMs)&&(identical(other.entrance, entrance) || other.entrance == entrance)&&const DeepCollectionEquality().equals(other.effects, _effects));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,name,backgroundId,const DeepCollectionEquality().hash(_elements),fadeInMs,fadeOutMs,entrance,effect);
+    return Object.hash(runtimeType,id,kind,name,backgroundId,const DeepCollectionEquality().hash(_elements),fadeInMs,fadeOutMs,entrance,const DeepCollectionEquality().hash(_effects));
 }
 
 @override
 String toString() {
-    return 'ScreenDesign(id: $id, kind: $kind, name: $name, backgroundId: $backgroundId, elements: $elements, fadeInMs: $fadeInMs, fadeOutMs: $fadeOutMs, entrance: $entrance, effect: $effect)';
+    return 'ScreenDesign(id: $id, kind: $kind, name: $name, backgroundId: $backgroundId, elements: $elements, fadeInMs: $fadeInMs, fadeOutMs: $fadeOutMs, entrance: $entrance, effects: $effects)';
 }
 
 
@@ -931,7 +1216,7 @@ abstract mixin class _$ScreenDesignCopyWith<$Res> implements $ScreenDesignCopyWi
   factory _$ScreenDesignCopyWith(_ScreenDesign value, $Res Function(_ScreenDesign) _then) = __$ScreenDesignCopyWithImpl;
 @override @useResult
 $Res call({
- String id, ScreenKind kind, String? name, String? backgroundId, List<ScreenElement> elements, int fadeInMs, int fadeOutMs, FmvScreenEntrance entrance, FmvScreenEffect effect
+ String id, ScreenKind kind, String? name, String? backgroundId, List<ScreenElement> elements, int fadeInMs, int fadeOutMs, FmvScreenEntrance entrance, List<ScreenEffect> effects
 });
 
 
@@ -948,7 +1233,7 @@ class __$ScreenDesignCopyWithImpl<$Res>
 
 /// Create a copy of ScreenDesign
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? name = freezed,Object? backgroundId = freezed,Object? elements = null,Object? fadeInMs = null,Object? fadeOutMs = null,Object? entrance = null,Object? effect = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? name = freezed,Object? backgroundId = freezed,Object? elements = null,Object? fadeInMs = null,Object? fadeOutMs = null,Object? entrance = null,Object? effects = null,}) {
   return _then(_ScreenDesign(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -958,8 +1243,8 @@ as String?,elements: null == elements ? _self._elements : elements // ignore: ca
 as List<ScreenElement>,fadeInMs: null == fadeInMs ? _self.fadeInMs : fadeInMs // ignore: cast_nullable_to_non_nullable
 as int,fadeOutMs: null == fadeOutMs ? _self.fadeOutMs : fadeOutMs // ignore: cast_nullable_to_non_nullable
 as int,entrance: null == entrance ? _self.entrance : entrance // ignore: cast_nullable_to_non_nullable
-as FmvScreenEntrance,effect: null == effect ? _self.effect : effect // ignore: cast_nullable_to_non_nullable
-as FmvScreenEffect,
+as FmvScreenEntrance,effects: null == effects ? _self._effects : effects // ignore: cast_nullable_to_non_nullable
+as List<ScreenEffect>,
   ));
 }
 

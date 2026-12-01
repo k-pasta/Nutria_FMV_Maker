@@ -225,7 +225,11 @@ FmvMenuScreen fmvScreenOf(ProjectDocument document, ScreenDesign screen) {
     fadeInMs: answers ? screen.fadeInMs : 0,
     fadeOutMs: answers ? screen.fadeOutMs : 0,
     entrance: answers ? screen.entrance : FmvScreenEntrance.fade,
-    effect: answers ? screen.effect : FmvScreenEffect.none,
+    effects: [
+      if (answers)
+        for (final e in screen.effects)
+          if (e.enabled) FmvEffect(e.type, amount: e.amount),
+    ],
     elements: [
       for (final e in screen.elements)
         if (document.styleOf(e) case final style)

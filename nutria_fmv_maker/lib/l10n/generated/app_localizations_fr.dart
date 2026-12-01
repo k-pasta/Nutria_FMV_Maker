@@ -927,6 +927,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenEffect => 'Effet';
 
   @override
+  String get screenEffects => 'Effets (appliqués de haut en bas)';
+
+  @override
+  String get screenAddEffect => 'Ajouter un effet';
+
+  @override
+  String get screenEffectAmount => 'Intensité';
+
+  @override
+  String get screenEffectToggle => 'Activer ou désactiver';
+
+  @override
+  String get screenEffectUp => 'Monter';
+
+  @override
+  String get screenEffectDown => 'Descendre';
+
+  @override
+  String get screenEffectRemove => 'Retirer l\'effet';
+
+  @override
   String get screenEffectNone => 'Aucun';
 
   @override

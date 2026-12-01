@@ -63,6 +63,29 @@ enum FmvScreenEffect {
   pulse,
 }
 
+/// One effect of an answer screen's stack ([FmvMenuScreen.effects]):
+/// [type] at [amount] (0 to 1).
+class FmvEffect {
+  const FmvEffect(this.type, {this.amount = 0.5});
+
+  final FmvScreenEffect type;
+  final double amount;
+
+  Map<String, Object?> toJson() => {'type': type.name, 'amount': amount};
+
+  static FmvEffect? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final type =
+        _enumOr(FmvScreenEffect.values, json['type'], FmvScreenEffect.none);
+    if (type == FmvScreenEffect.none) return null;
+    final amount = json['amount'];
+    return FmvEffect(
+      type,
+      amount: amount is num ? amount.toDouble().clamp(0, 1) : 0.5,
+    );
+  }
+}
+
 /// How the "timer" bar runs down.
 enum FmvTimerMode {
   /// From the right end to the left.
@@ -390,8 +413,9 @@ class FmvScreenElement {
 /// Answer screens also say how they come and go: [entrance] over [fadeInMs]
 /// (which, for a video that waits with no time to choose before its end,
 /// starts that long before the end), fading out over [fadeOutMs] after an
-/// answer is picked, and an [effect] on the video behind. (Added after the
-/// first screens.)
+/// answer is picked, and [effects] on the video behind, applied in order.
+/// (Added after the first screens; files that had a single "effect" are
+/// read as a stack of one.)
 class FmvMenuScreen {
   const FmvMenuScreen({
     this.background,
@@ -399,7 +423,7 @@ class FmvMenuScreen {
     this.fadeInMs = 0,
     this.fadeOutMs = 0,
     this.entrance = FmvScreenEntrance.fade,
-    this.effect = FmvScreenEffect.none,
+    this.effects = const [],
   });
 
   final String? background;
@@ -407,7 +431,7 @@ class FmvMenuScreen {
   final int fadeInMs;
   final int fadeOutMs;
   final FmvScreenEntrance entrance;
-  final FmvScreenEffect effect;
+  final List<FmvEffect> effects;
 
   bool get isEmpty => background == null && elements.isEmpty;
 
@@ -417,7 +441,8 @@ class FmvMenuScreen {
         if (fadeInMs > 0) 'fadeIn': fadeInMs,
         if (fadeOutMs > 0) 'fadeOut': fadeOutMs,
         if (entrance != FmvScreenEntrance.fade) 'entrance': entrance.name,
-        if (effect != FmvScreenEffect.none) 'effect': effect.name,
+        if (effects.isNotEmpty)
+          'effects': [for (final e in effects) e.toJson()],
       };
 
   factory FmvMenuScreen.fromJson(Map<String, Object?> json) {
@@ -432,11 +457,20 @@ class FmvMenuScreen {
         json['entrance'],
         FmvScreenEntrance.fade,
       ),
-      effect: _enumOr(
-        FmvScreenEffect.values,
-        json['effect'],
-        FmvScreenEffect.none,
-      ),
+      effects: switch (json['effects']) {
+        final List<Object?> list => [
+            for (final e in list)
+              if (FmvEffect.fromJson(e) case final effect?) effect,
+          ],
+        _ => switch (_enumOr(
+            FmvScreenEffect.values,
+            json['effect'],
+            FmvScreenEffect.none,
+          )) {
+            FmvScreenEffect.none => const [],
+            final type => [FmvEffect(type)],
+          },
+      },
       background: background is String ? background : null,
       elements: [
         if (elements is List)

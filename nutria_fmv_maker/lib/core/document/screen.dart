@@ -253,6 +253,21 @@ abstract class ScreenElement with _$ScreenElement {
       _$ScreenElementFromJson(json);
 }
 
+/// One effect of an answer screen's stack: [type] at [amount] (0 to 1),
+/// switched off without being removed when not [enabled].
+@freezed
+abstract class ScreenEffect with _$ScreenEffect {
+  const factory ScreenEffect({
+    required String id,
+    required FmvScreenEffect type,
+    @Default(0.5) double amount,
+    @Default(true) bool enabled,
+  }) = _ScreenEffect;
+
+  factory ScreenEffect.fromJson(Map<String, dynamic> json) =>
+      _$ScreenEffectFromJson(json);
+}
+
 /// A designed screen of [kind]: a background (an imported image or video)
 /// and elements. On answer screens the background goes over the video (an
 /// image with see-through parts can frame it). [id] is the kind's name for the screens every
@@ -271,11 +286,11 @@ abstract class ScreenDesign with _$ScreenDesign {
     /// Answer screens: how they come in ([entrance] over [fadeInMs]; for a
     /// video that waits with no time to choose, starting that long before
     /// its end), fade out after a pick ([fadeOutMs]), and what they do to
-    /// the video behind ([effect]).
+    /// the video behind ([effects], applied in order).
     @Default(400) int fadeInMs,
     @Default(300) int fadeOutMs,
     @Default(FmvScreenEntrance.fade) FmvScreenEntrance entrance,
-    @Default(FmvScreenEffect.none) FmvScreenEffect effect,
+    @Default(<ScreenEffect>[]) List<ScreenEffect> effects,
   }) = _ScreenDesign;
 
   factory ScreenDesign.fromJson(Map<String, dynamic> json) =>

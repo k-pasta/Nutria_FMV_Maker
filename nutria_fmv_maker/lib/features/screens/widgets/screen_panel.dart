@@ -303,12 +303,49 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
             (e) => _entranceLabel(e, t),
             (e) => editor.editScreenMotion((s) => s.copyWith(entrance: e)),
           ),
-          _choose(
-            t.screenEffect,
-            FmvScreenEffect.values,
-            screen.effect,
-            (e) => _effectLabel(e, t),
-            (e) => editor.editScreenMotion((s) => s.copyWith(effect: e)),
+          // The effects, as a stack like modifiers: each with its strength,
+          // switched off, moved or removed on its own.
+          NutriaText(text: t.screenEffects, state: NutriaTextState.inactive),
+          for (final (i, effect) in screen.effects.indexed)
+            _EffectCard(
+              effect: effect,
+              first: i == 0,
+              last: i == screen.effects.length - 1,
+              amount: _fraction(
+                t.screenEffectAmount,
+                effect.amount,
+                step: 0.05,
+                min: 0,
+                max: 1,
+                onChanged: (v, {mergeKey}) => editor.editScreenEffect(
+                  effect.id,
+                  (e) => e.copyWith(amount: v),
+                  mergeKey: mergeKey,
+                ),
+              ),
+            ),
+          Builder(
+            builder: (context) => NutriaButton(
+              // A menu of the effects, below the button.
+              onTap: () {
+                final box = context.findRenderObject()! as RenderBox;
+                showNutriaMenu(
+                  context,
+                  box.localToGlobal(Offset(0, box.size.height)),
+                  [
+                    for (final type in FmvScreenEffect.values)
+                      if (type != FmvScreenEffect.none)
+                        NutriaContextMenuItem(
+                          icon: Icons.add,
+                          label: _effectLabel(type, t),
+                          onSelected: () => editor.addScreenEffect(type),
+                        ),
+                  ],
+                  onOpenChanged: menuOpen,
+                );
+              },
+              child: NutriaText(text: '+ ${t.screenAddEffect}'),
+            ),
           ),
         ],
       ],
@@ -766,6 +803,86 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, row) in rows.indexed) ...[if (i > 0) gap, row],
+        ],
+      ),
+    );
+  }
+}
+
+/// One effect of the stack: its name with buttons to switch it off, move it
+/// and remove it, then its strength ([amount], a number row).
+class _EffectCard extends ConsumerWidget {
+  const _EffectCard({
+    required this.effect,
+    required this.first,
+    required this.last,
+    required this.amount,
+  });
+
+  final ScreenEffect effect;
+  final bool first;
+  final bool last;
+  final Widget amount;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.appTheme;
+    final t = AppLocalizations.of(context);
+    final editor = ref.read(graphEditorProvider);
+    Widget button(IconData icon, String tooltip, VoidCallback? onTap) =>
+        NutriaButton.icon(
+          icon: icon,
+          tooltip: tooltip,
+          isActive: onTap != null,
+          onTap: onTap ?? () {},
+        );
+    return Container(
+      padding: EdgeInsets.all(theme.dPanelPadding),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.cDivider),
+        borderRadius: BorderRadius.circular(theme.dPanelBorderRadius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              button(
+                effect.enabled ? Icons.visibility : Icons.visibility_off,
+                t.screenEffectToggle,
+                () => editor.editScreenEffect(
+                  effect.id,
+                  (e) => e.copyWith(enabled: !e.enabled),
+                ),
+              ),
+              SizedBox(width: theme.dPanelPadding),
+              Expanded(
+                child: NutriaText(
+                  text: _effectLabel(effect.type, t),
+                  state: effect.enabled
+                      ? NutriaTextState.accented
+                      : NutriaTextState.inactive,
+                ),
+              ),
+              button(
+                Icons.arrow_upward,
+                t.screenEffectUp,
+                first ? null : () => editor.moveScreenEffect(effect.id, -1),
+              ),
+              button(
+                Icons.arrow_downward,
+                t.screenEffectDown,
+                last ? null : () => editor.moveScreenEffect(effect.id, 1),
+              ),
+              button(
+                Icons.delete,
+                t.screenEffectRemove,
+                () => editor.removeScreenEffect(effect.id),
+              ),
+            ],
+          ),
+          SizedBox(height: theme.dPanelPadding),
+          amount,
         ],
       ),
     );

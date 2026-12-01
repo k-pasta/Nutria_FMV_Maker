@@ -109,6 +109,30 @@ const _$FmvTimerModeEnumMap = {
   FmvTimerMode.fromMiddle: 'fromMiddle',
 };
 
+_ScreenEffect _$ScreenEffectFromJson(Map<String, dynamic> json) =>
+    _ScreenEffect(
+      id: json['id'] as String,
+      type: $enumDecode(_$FmvScreenEffectEnumMap, json['type']),
+      amount: (json['amount'] as num?)?.toDouble() ?? 0.5,
+      enabled: json['enabled'] as bool? ?? true,
+    );
+
+Map<String, dynamic> _$ScreenEffectToJson(_ScreenEffect instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'type': _$FmvScreenEffectEnumMap[instance.type]!,
+      'amount': instance.amount,
+      'enabled': instance.enabled,
+    };
+
+const _$FmvScreenEffectEnumMap = {
+  FmvScreenEffect.none: 'none',
+  FmvScreenEffect.darken: 'darken',
+  FmvScreenEffect.blur: 'blur',
+  FmvScreenEffect.vignette: 'vignette',
+  FmvScreenEffect.pulse: 'pulse',
+};
+
 _ScreenDesign _$ScreenDesignFromJson(Map<String, dynamic> json) =>
     _ScreenDesign(
       id: json['id'] as String,
@@ -125,9 +149,11 @@ _ScreenDesign _$ScreenDesignFromJson(Map<String, dynamic> json) =>
       entrance:
           $enumDecodeNullable(_$FmvScreenEntranceEnumMap, json['entrance']) ??
           FmvScreenEntrance.fade,
-      effect:
-          $enumDecodeNullable(_$FmvScreenEffectEnumMap, json['effect']) ??
-          FmvScreenEffect.none,
+      effects:
+          (json['effects'] as List<dynamic>?)
+              ?.map((e) => ScreenEffect.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <ScreenEffect>[],
     );
 
 Map<String, dynamic> _$ScreenDesignToJson(_ScreenDesign instance) =>
@@ -140,7 +166,7 @@ Map<String, dynamic> _$ScreenDesignToJson(_ScreenDesign instance) =>
       'fadeInMs': instance.fadeInMs,
       'fadeOutMs': instance.fadeOutMs,
       'entrance': _$FmvScreenEntranceEnumMap[instance.entrance]!,
-      'effect': _$FmvScreenEffectEnumMap[instance.effect]!,
+      'effects': instance.effects.map((e) => e.toJson()).toList(),
     };
 
 const _$ScreenKindEnumMap = {
@@ -155,12 +181,4 @@ const _$FmvScreenEntranceEnumMap = {
   FmvScreenEntrance.fade: 'fade',
   FmvScreenEntrance.slideUp: 'slideUp',
   FmvScreenEntrance.zoom: 'zoom',
-};
-
-const _$FmvScreenEffectEnumMap = {
-  FmvScreenEffect.none: 'none',
-  FmvScreenEffect.darken: 'darken',
-  FmvScreenEffect.blur: 'blur',
-  FmvScreenEffect.vignette: 'vignette',
-  FmvScreenEffect.pulse: 'pulse',
 };

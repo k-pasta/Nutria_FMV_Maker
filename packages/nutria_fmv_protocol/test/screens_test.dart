@@ -150,7 +150,10 @@ void main() {
         fadeInMs: 800,
         fadeOutMs: 400,
         entrance: FmvScreenEntrance.zoom,
-        effect: FmvScreenEffect.vignette,
+        effects: [
+          FmvEffect(FmvScreenEffect.vignette, amount: 0.8),
+          FmvEffect(FmvScreenEffect.blur),
+        ],
         elements: [
           FmvScreenElement(
             kind: 'choices',
@@ -164,7 +167,18 @@ void main() {
       );
       final read = FmvMenuScreen.fromJson(screen.toJson());
       expect(read.toJson(), screen.toJson());
-      expect(read.effect, FmvScreenEffect.vignette);
+      expect([
+        for (final e in read.effects) e.type
+      ], [
+        FmvScreenEffect.vignette,
+        FmvScreenEffect.blur,
+      ]);
+      expect(read.effects.first.amount, 0.8);
+      expect(
+        FmvMenuScreen.fromJson({'effect': 'darken'}).effects.single.type,
+        FmvScreenEffect.darken,
+        reason: 'the single effect of earlier files',
+      );
       expect(read.elements.single.rotation, 45);
       expect(const FmvMenuScreen().toJson().keys, ['elements']);
     });

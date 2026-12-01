@@ -206,7 +206,45 @@ class GraphEditor {
     mergeKey: mergeKey,
   );
 
-  /// Edits how the screen being designed comes in and goes, and its effect.
+  /// Adds effect [type] to the end of the stack of the screen being
+  /// designed.
+  void addScreenEffect(FmvScreenEffect type) {
+    final screen = _screen;
+    final id = _newId();
+    _document.apply('Add effect', (d) => d.addScreenEffect(screen, id, type));
+  }
+
+  void editScreenEffect(
+    String effectId,
+    ScreenEffect Function(ScreenEffect e) edit, {
+    Object? mergeKey,
+  }) {
+    final screen = _screen;
+    _document.apply(
+      'Change effect',
+      (d) => d.editScreenEffect(screen, effectId, edit),
+      mergeKey: mergeKey,
+    );
+  }
+
+  void removeScreenEffect(String effectId) {
+    final screen = _screen;
+    _document.apply(
+      'Remove effect',
+      (d) => d.removeScreenEffect(screen, effectId),
+    );
+  }
+
+  /// Moves effect [effectId] [by] places (-1 up, 1 down).
+  void moveScreenEffect(String effectId, int by) {
+    final screen = _screen;
+    _document.apply(
+      'Move effect',
+      (d) => d.moveScreenEffect(screen, effectId, by),
+    );
+  }
+
+  /// Edits how the screen being designed comes in and goes.
   void editScreenMotion(
     ScreenDesign Function(ScreenDesign s) edit, {
     Object? mergeKey,
