@@ -64,6 +64,26 @@ void main() {
       expect(h.document.node('C').position, const Position(700, 420));
     });
 
+    test('snapping: the grabbed node lands on the grid, the others keep '
+        'their place relative to it', () {
+      // C off the grid by 7 in x, relative to B.
+      h.container
+          .read(documentProvider.notifier)
+          .apply(
+            'Place',
+            (d) => d.moveNodes({'C': const Position(707, 400)}),
+          );
+      gestures().tap('B', additive: false);
+      gestures().tap('C', additive: true);
+      gestures().beginMove('B', additive: false);
+      gestures().updateMove(const Offset(13, 9), snap: true);
+      gestures().end();
+      final b = h.document.node('B').position;
+      final c = h.document.node('C').position;
+      expect(c.x - b.x, 7, reason: 'C moved exactly as B did');
+      expect(c.y - b.y, 300);
+    });
+
     test('snapping lands the visible corner on the grid without drift', () {
       gestures().beginMove('B', additive: false);
       for (var i = 0; i < 4; i++) {

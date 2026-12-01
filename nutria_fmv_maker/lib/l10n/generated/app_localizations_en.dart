@@ -491,7 +491,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No audio imported yet. Import audio files in Imported Media.';
 
   @override
-  String get musicPlayPreview => 'Play in Preview';
+  String get musicPlayPreview => 'Play in the Inspector';
 
   @override
   String get musicLoopNeverEnds =>
@@ -1324,7 +1324,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewTheme => 'Theme';
 
   @override
-  String get viewVideoPlayer => 'Video Player Section';
+  String get viewVideoPlayer => 'Inspector Section';
+
+  @override
+  String get imageDimensions => 'Dimensions';
+
+  @override
+  String get imageChannels => 'Channels';
+
+  @override
+  String get imageChannelsGray => 'Grayscale';
+
+  @override
+  String get imageChannelsGrayAlpha => 'Grayscale + alpha';
+
+  @override
+  String get imageChannelsIndexed => 'Indexed (palette)';
+
+  @override
+  String get filterAllFiles => 'All files';
+
+  @override
+  String get filterSupportedFiles => 'Supported files';
+
+  @override
+  String get filterVideoFiles => 'Video files';
+
+  @override
+  String get filterAudioFiles => 'Audio files';
+
+  @override
+  String get filterImageFiles => 'Image files';
+
+  @override
+  String get filterSubtitleFiles => 'Subtitle files';
+
+  @override
+  String get filterFontFiles => 'Font files';
 
   @override
   String get editPlayPause => 'Play / Pause Video';
@@ -1357,7 +1393,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipShowLeftPanel => 'Show the side panel (T)';
 
   @override
-  String get tooltipShowRightPanel => 'Show the video player (N)';
+  String get tooltipShowRightPanel => 'Show the inspector (N)';
 
   @override
   String get tooltipResetOverride => 'Use the project setting';

@@ -494,7 +494,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν έχει εισαχθεί ήχος. Εισάγετε αρχεία ήχου στα Εισαγόμενα Πολυμέσα.';
 
   @override
-  String get musicPlayPreview => 'Αναπαραγωγή στην Προεπισκόπηση';
+  String get musicPlayPreview => 'Αναπαραγωγή στον Επιθεωρητή';
 
   @override
   String get musicLoopNeverEnds =>
@@ -1316,7 +1316,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get viewLightTheme => 'Ανοιχτό Θέμα';
 
   @override
-  String get viewProperties => 'Στήλη Προτιμήσεων';
+  String get viewProperties => 'Στήλη Ιδιοτήτων';
 
   @override
   String get viewFrameAll => 'Προβολή Όλων των Κόμβων';
@@ -1328,7 +1328,43 @@ class AppLocalizationsEl extends AppLocalizations {
   String get viewTheme => 'Θέμα';
 
   @override
-  String get viewVideoPlayer => 'Στήλη Βίντεο';
+  String get viewVideoPlayer => 'Στήλη Επιθεωρητή';
+
+  @override
+  String get imageDimensions => 'Διαστάσεις';
+
+  @override
+  String get imageChannels => 'Κανάλια';
+
+  @override
+  String get imageChannelsGray => 'Αποχρώσεις του γκρι';
+
+  @override
+  String get imageChannelsGrayAlpha => 'Αποχρώσεις του γκρι + διαφάνεια';
+
+  @override
+  String get imageChannelsIndexed => 'Με παλέτα';
+
+  @override
+  String get filterAllFiles => 'Όλα τα αρχεία';
+
+  @override
+  String get filterSupportedFiles => 'Υποστηριζόμενα αρχεία';
+
+  @override
+  String get filterVideoFiles => 'Αρχεία βίντεο';
+
+  @override
+  String get filterAudioFiles => 'Αρχεία ήχου';
+
+  @override
+  String get filterImageFiles => 'Αρχεία εικόνας';
+
+  @override
+  String get filterSubtitleFiles => 'Αρχεία υποτίτλων';
+
+  @override
+  String get filterFontFiles => 'Αρχεία γραμματοσειρών';
 
   @override
   String get editPlayPause => 'Αναπαραγωγή / Παύση Βίντεο';
@@ -1362,7 +1398,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get tooltipShowLeftPanel => 'Εμφάνιση πλαϊνής στήλης (T)';
 
   @override
-  String get tooltipShowRightPanel => 'Εμφάνιση προβολής βίντεο (N)';
+  String get tooltipShowRightPanel => 'Εμφάνιση επιθεωρητή (N)';
 
   @override
   String get tooltipResetOverride => 'Χρήση της ρύθμισης του έργου';

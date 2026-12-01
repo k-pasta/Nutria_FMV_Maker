@@ -48,10 +48,12 @@ ProjectDocument buildLargeDocument({int columns = 20, int rows = 15}) {
     for (var p = 0; p < ports.length; p++) {
       final target = i + 1 + p;
       if (target >= count) break;
-      edges.add(Edge(
-        from: PortRef(nodeId: node.id, port: ports[p]),
-        to: PortRef.input(idOf(target)),
-      ));
+      edges.add(
+        Edge(
+          from: PortRef(nodeId: node.id, port: ports[p]),
+          to: PortRef.input(idOf(target)),
+        ),
+      );
     }
   }
   return empty.copyWith(nodes: nodes, media: videos, edges: edges);

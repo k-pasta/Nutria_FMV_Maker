@@ -17,6 +17,7 @@ import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
+import 'package:nutria_fmv_maker/services/windows_open_dialog.dart';
 import 'package:nutria_fmv_maker/ui/painters/diagonal_stripes_painter.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
@@ -258,7 +259,12 @@ class MediaLibraryPanel extends ConsumerWidget {
             icon: Icons.add,
             isAccented: true,
             tooltip: t.tooltipImportVideos,
-            onTap: () => ref.read(graphEditorProvider).pickAndImportMedia(),
+            onTap: () => ref
+                .read(graphEditorProvider)
+                .pickAndImportMedia(
+                  filters: mediaFileFilters(AppLocalizations.of(context)),
+                  selected: kSupportedFilesFilter,
+                ),
           ),
         ),
       ],
@@ -598,3 +604,22 @@ class LibraryThumbnail extends ConsumerWidget {
     );
   }
 }
+
+/// Where "Supported files" is in [mediaFileFilters] (the dialog starts on
+/// it).
+const kSupportedFilesFilter = 1;
+
+/// The file types the import dialog offers: every file, every file the
+/// library takes, then one kind at a time.
+List<FileFilter> mediaFileFilters(AppLocalizations t) => [
+  (name: t.filterAllFiles, extensions: const []),
+  (name: t.filterSupportedFiles, extensions: kAllMediaExtensions),
+  for (final (kind, name) in [
+    (MediaKind.video, t.filterVideoFiles),
+    (MediaKind.audio, t.filterAudioFiles),
+    (MediaKind.image, t.filterImageFiles),
+    (MediaKind.subtitle, t.filterSubtitleFiles),
+    (MediaKind.font, t.filterFontFiles),
+  ])
+    (name: name, extensions: kMediaExtensions[kind]!),
+];

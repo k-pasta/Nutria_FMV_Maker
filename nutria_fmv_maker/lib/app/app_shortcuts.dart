@@ -145,8 +145,13 @@ Map<ShortcutActivator, VoidCallback> appShortcuts(AppCommands commands) => {
 };
 
 /// Whether the keyboard focus is in a text field.
-bool isTyping() =>
-    FocusManager.instance.primaryFocus?.context?.widget is EditableText;
+bool isTyping() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  // The focused node belongs to the field's inner Focus, below EditableText.
+  return context.widget is EditableText ||
+      context.findAncestorWidgetOfExactType<EditableText>() != null;
+}
 
 /// [action], except while typing: arrow keys a text field leaves unused
 /// (Up in a one-line field, Left at its start) must not move the canvas or

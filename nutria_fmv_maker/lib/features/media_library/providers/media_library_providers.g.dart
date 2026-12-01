@@ -314,6 +314,95 @@ final class MediaFontFamilyFamily extends $Family
   String toString() => r'mediaFontFamilyProvider';
 }
 
+/// The size and colour channels of the image at [path], or `null` if it
+/// can't be read or its format isn't known.
+
+@ProviderFor(imageHeader)
+final imageHeaderProvider = ImageHeaderFamily._();
+
+/// The size and colour channels of the image at [path], or `null` if it
+/// can't be read or its format isn't known.
+
+final class ImageHeaderProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ImageHeader?>,
+          ImageHeader?,
+          FutureOr<ImageHeader?>
+        >
+    with $FutureModifier<ImageHeader?>, $FutureProvider<ImageHeader?> {
+  /// The size and colour channels of the image at [path], or `null` if it
+  /// can't be read or its format isn't known.
+  ImageHeaderProvider._({
+    required ImageHeaderFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'imageHeaderProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$imageHeaderHash();
+
+  @override
+  String toString() {
+    return r'imageHeaderProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ImageHeader?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ImageHeader?> create(Ref ref) {
+    final argument = this.argument as String;
+    return imageHeader(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ImageHeaderProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$imageHeaderHash() => r'771b0c421c188cfa35c9015d6a3d273ae17dc3c4';
+
+/// The size and colour channels of the image at [path], or `null` if it
+/// can't be read or its format isn't known.
+
+final class ImageHeaderFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ImageHeader?>, String> {
+  ImageHeaderFamily._()
+    : super(
+        retry: null,
+        name: r'imageHeaderProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// The size and colour channels of the image at [path], or `null` if it
+  /// can't be read or its format isn't known.
+
+  ImageHeaderProvider call(String path) =>
+      ImageHeaderProvider._(argument: path, from: this);
+
+  @override
+  String toString() => r'imageHeaderProvider';
+}
+
 /// The ids of the subtitle files linked to a video.
 
 @ProviderFor(linkedSubtitleIds)

@@ -967,7 +967,7 @@ abstract class AppLocalizations {
   /// No description provided for @musicPlayPreview.
   ///
   /// In en, this message translates to:
-  /// **'Play in Preview'**
+  /// **'Play in the Inspector'**
   String get musicPlayPreview;
 
   /// No description provided for @musicLoopNeverEnds.
@@ -2533,8 +2533,80 @@ abstract class AppLocalizations {
   /// No description provided for @viewVideoPlayer.
   ///
   /// In en, this message translates to:
-  /// **'Video Player Section'**
+  /// **'Inspector Section'**
   String get viewVideoPlayer;
+
+  /// No description provided for @imageDimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get imageDimensions;
+
+  /// No description provided for @imageChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get imageChannels;
+
+  /// No description provided for @imageChannelsGray.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get imageChannelsGray;
+
+  /// No description provided for @imageChannelsGrayAlpha.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale + alpha'**
+  String get imageChannelsGrayAlpha;
+
+  /// No description provided for @imageChannelsIndexed.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexed (palette)'**
+  String get imageChannelsIndexed;
+
+  /// No description provided for @filterAllFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'All files'**
+  String get filterAllFiles;
+
+  /// No description provided for @filterSupportedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported files'**
+  String get filterSupportedFiles;
+
+  /// No description provided for @filterVideoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Video files'**
+  String get filterVideoFiles;
+
+  /// No description provided for @filterAudioFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio files'**
+  String get filterAudioFiles;
+
+  /// No description provided for @filterImageFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Image files'**
+  String get filterImageFiles;
+
+  /// No description provided for @filterSubtitleFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle files'**
+  String get filterSubtitleFiles;
+
+  /// No description provided for @filterFontFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Font files'**
+  String get filterFontFiles;
 
   /// No description provided for @editPlayPause.
   ///
@@ -2599,7 +2671,7 @@ abstract class AppLocalizations {
   /// No description provided for @tooltipShowRightPanel.
   ///
   /// In en, this message translates to:
-  /// **'Show the video player (N)'**
+  /// **'Show the inspector (N)'**
   String get tooltipShowRightPanel;
 
   /// No description provided for @tooltipResetOverride.

@@ -265,7 +265,7 @@ class _LogoTail extends StatelessWidget {
       left: theme.dLogoPadding,
       child: IgnorePointer(
         child: SvgPicture.asset(
-          'assets/icons/nutria_logo_top.svg',
+          theme.logoAsset,
           width: theme.dMenuBarHeight * 2.2,
           height: (theme.dMenuBarHeight - theme.dLogoPadding) * 2,
           colorFilter: ColorFilter.mode(theme.cAccentButton, BlendMode.srcIn),

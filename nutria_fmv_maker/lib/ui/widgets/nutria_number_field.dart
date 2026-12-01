@@ -66,6 +66,13 @@ const kNumberDragStep = 8.0;
 
 class _NutriaNumberFieldState extends State<NutriaNumberField> {
   bool _focused = false;
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
   bool _dragging = false;
 
   /// Screen pixels dragged since the last step.
@@ -112,6 +119,8 @@ class _NutriaNumberFieldState extends State<NutriaNumberField> {
         children: [
           Positioned.fill(
             child: NutriaTextField(
+              focusNode: _focus,
+              selectAllOnFocus: true,
               isAccented: widget.isAccented,
               text: widget.text,
               hint: widget.hint,
@@ -127,9 +136,11 @@ class _NutriaNumberFieldState extends State<NutriaNumberField> {
               onChanged: widget.onChanged,
             ),
           ),
-          // Sideways drags on the middle change the value. Clicks pass
-          // through to the field (translucent); while typing, drags select
-          // text instead.
+          // Sideways drags on the middle change the value; a click starts
+          // typing (with the number selected). The area takes the press
+          // itself: letting it through to the field made the field's text
+          // selection compete with the drag, and often win. While typing,
+          // drags select text instead.
           if (!_focused)
             Positioned(
               left: arrowWidth,
@@ -140,7 +151,8 @@ class _NutriaNumberFieldState extends State<NutriaNumberField> {
                 cursor: SystemMouseCursors.resizeLeftRight,
                 opaque: false,
                 child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _focus.requestFocus,
                   // Counted from the press, not from where the drag won.
                   dragStartBehavior: DragStartBehavior.down,
                   onHorizontalDragStart: _onDragStart,

@@ -125,7 +125,7 @@ class _DefaultsGroup extends ConsumerWidget {
                       ),
                       if (swatch > 0)
                         NutriaButton.icon(
-                          icon: Icons.close,
+                          icon: Icons.delete,
                           tooltip: t.tooltipRemoveColorDefaults(swatch + 1),
                           onTap: () => ref
                               .read(graphEditorProvider)

@@ -34,9 +34,19 @@ class NutriaTextField extends StatefulWidget {
     this.onEscape,
     this.markdown = false,
     this.expressionTypes,
+    this.focusNode,
+    this.selectAllOnFocus = false,
   });
 
   final String text;
+
+  /// The field's focus, when its owner focuses it (e.g. a number field
+  /// whose clicks land on a drag area above it); else its own.
+  final FocusNode? focusNode;
+
+  /// Selects all the text when the field gets the focus, ready to type
+  /// over.
+  final bool selectAllOnFocus;
   final String? hint;
   final ValueChanged<String>? onChanged;
   final ValueChanged<bool>? onFocusChanged;
@@ -92,7 +102,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
       : widget.markdown
       ? MarkdownTextEditingController(text: widget.text)
       : TextEditingController(text: widget.text);
-  final FocusNode _focus = FocusNode();
+  late final FocusNode _focus = widget.focusNode ?? FocusNode();
 
   /// Single-key app shortcuts (panels, zoom, framing, play) must not fire
   /// while typing, so the field swallows every key that types a character
@@ -175,6 +185,12 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
   void _onFocus() {
     setState(() {});
     widget.onFocusChanged?.call(_focus.hasFocus);
+    if (_focus.hasFocus && widget.selectAllOnFocus) {
+      _controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _controller.text.length,
+      );
+    }
     // Typing may have been normalized by the model; show the stored value.
     if (!_focus.hasFocus && widget.text != _controller.text) {
       _controller.text = widget.text;
@@ -183,7 +199,9 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
 
   @override
   void dispose() {
-    _focus.dispose();
+    _focus.removeListener(_onFocus);
+    // A focus node given by the owner is the owner's to dispose.
+    if (widget.focusNode == null) _focus.dispose();
     _controller.dispose();
     super.dispose();
   }

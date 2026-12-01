@@ -24,6 +24,7 @@ import 'package:nutria_fmv_maker/services/file_dialogs.dart';
 import 'package:nutria_fmv_maker/services/media_info_service.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
 import 'package:nutria_fmv_maker/services/thumbnail_service.dart';
+import 'package:nutria_fmv_maker/services/windows_open_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'large_project.dart';
@@ -34,8 +35,9 @@ void main() {
 
   // The light theme draws shadows under nodes, so it's measured separately.
   for (final theme in [ThemeChoice.dark, ThemeChoice.light]) {
-    testWidgets('dragging and hovering on 300 nodes (${theme.name})',
-        (tester) async {
+    testWidgets('dragging and hovering on 300 nodes (${theme.name})', (
+      tester,
+    ) async {
       final container = await _openLargeProject(tester);
       container.read(preferencesProvider.notifier).setTheme(theme);
       final controller = container.read(canvasViewProvider);
@@ -43,13 +45,19 @@ void main() {
       const scale = 0.53;
       final middle = controller.viewportSize.center(Offset.zero);
       controller.value = Matrix4.identity()
-        ..translateByDouble(middle.dx - kCanvasCenter.dx * scale,
-            middle.dy - kCanvasCenter.dy * scale, 0, 1)
+        ..translateByDouble(
+          middle.dx - kCanvasCenter.dx * scale,
+          middle.dy - kCanvasCenter.dy * scale,
+          0,
+          1,
+        )
         ..scaleByDouble(scale, scale, 1, 1);
       await _settle(tester);
-      debugPrint('${theme.name}: zoom ${controller.scale.toStringAsFixed(2)}, '
-          '${find.byType(NodeThumbnail).evaluate().length} nodes built, '
-          '${_visibleThumbnails(tester).length} in the middle of the screen');
+      debugPrint(
+        '${theme.name}: zoom ${controller.scale.toStringAsFixed(2)}, '
+        '${find.byType(NodeThumbnail).evaluate().length} nodes built, '
+        '${_visibleThumbnails(tester).length} in the middle of the screen',
+      );
       final key = theme.name;
 
       final thumbnails = _visibleThumbnails(tester);
@@ -88,8 +96,7 @@ void main() {
           .take(40)
           .toList();
       await binding.watchPerformance(() async {
-        final mouse =
-            await tester.createGesture(kind: PointerDeviceKind.mouse);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await mouse.addPointer(location: knots.first);
         for (final at in knots) {
           await mouse.moveTo(at);
@@ -106,15 +113,19 @@ void main() {
 Future<ProviderContainer> _openLargeProject(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
-  final container = ProviderContainer(overrides: [
-    sharedPreferencesProvider.overrideWithValue(prefs),
-    projectFileServiceProvider
-        .overrideWithValue(_OneProject(buildLargeDocument())),
-    previewPlayerProvider.overrideWithValue(_SilentPlayer()),
-    thumbnailServiceProvider
-        .overrideWithValue(_GeneratedThumbnails(await _thumbnailPng())),
-    mediaInfoServiceProvider.overrideWithValue(const _NoMediaInfo()),
-  ]);
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      projectFileServiceProvider.overrideWithValue(
+        _OneProject(buildLargeDocument()),
+      ),
+      previewPlayerProvider.overrideWithValue(_SilentPlayer()),
+      thumbnailServiceProvider.overrideWithValue(
+        _GeneratedThumbnails(await _thumbnailPng()),
+      ),
+      mediaInfoServiceProvider.overrideWithValue(const _NoMediaInfo()),
+    ],
+  );
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const NutriaApp()),
@@ -134,8 +145,12 @@ Future<void> _settle(WidgetTester tester) async {
 /// The middle of the window, away from the side panels and bars.
 bool Function(Offset) _onCanvas(WidgetTester tester) {
   final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-  final area = Rect.fromLTRB(size.width * 0.3, size.height * 0.15,
-      size.width * 0.7, size.height * 0.85);
+  final area = Rect.fromLTRB(
+    size.width * 0.3,
+    size.height * 0.15,
+    size.width * 0.7,
+    size.height * 0.85,
+  );
   return area.contains;
 }
 
@@ -146,10 +161,16 @@ List<Offset> _visibleThumbnails(WidgetTester tester) => find
     .where(_onCanvas(tester))
     .toList();
 
-Future<void> _drag(WidgetTester tester, Offset from, Offset step,
-    {required int steps}) async {
-  final gesture =
-      await tester.startGesture(from, kind: PointerDeviceKind.mouse);
+Future<void> _drag(
+  WidgetTester tester,
+  Offset from,
+  Offset step, {
+  required int steps,
+}) async {
+  final gesture = await tester.startGesture(
+    from,
+    kind: PointerDeviceKind.mouse,
+  );
   await tester.pump(const Duration(milliseconds: 16));
   for (var i = 0; i < steps; i++) {
     await gesture.moveBy(step);
@@ -165,8 +186,10 @@ Future<Uint8List> _thumbnailPng() async {
   Canvas(recorder).drawRect(
     const Rect.fromLTWH(0, 0, 320, 180),
     Paint()
-      ..shader = ui.Gradient.linear(Offset.zero, const Offset(320, 180),
-          [const Color(0xff336699), const Color(0xffcc6633)]),
+      ..shader = ui.Gradient.linear(Offset.zero, const Offset(320, 180), [
+        const Color(0xff336699),
+        const Color(0xffcc6633),
+      ]),
   );
   final image = await recorder.endRecording().toImage(320, 180);
   final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -185,14 +208,18 @@ class _NoDialogs implements FileDialogs {
   @override
   Future<String?> pickFile({required List<String> extensions}) async => null;
   @override
-  Future<List<String>> pickFiles({required List<String> extensions}) async =>
-      const [];
+  Future<List<String>> pickFiles({
+    required List<String> extensions,
+    List<FileFilter>? filters,
+    int selected = 0,
+  }) async => const [];
   @override
   Future<String?> pickFolder() async => null;
   @override
-  Future<String?> saveFile(
-          {required String fileName, required Uint8List bytes}) async =>
-      null;
+  Future<String?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+  }) async => null;
 }
 
 class _GeneratedThumbnails implements ThumbnailService {

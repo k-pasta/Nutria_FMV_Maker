@@ -38,7 +38,13 @@ String _date(DateTime d) {
 /// Label and value of the details [info] has, in display order. Codecs,
 /// bitrates and audio details are left out: they're often missing or
 /// unreadable (codec GUIDs on Windows) and rarely matter while editing.
-List<(String, String)> videoInfoRows(VideoInfo info, AppLocalizations t) {
+///
+/// For [audio], the picture's resolution and frame rate are left out.
+List<(String, String)> videoInfoRows(
+  VideoInfo info,
+  AppLocalizations t, {
+  bool audio = false,
+}) {
   final frameRate = info.frameRate;
   final duration = info.duration;
   return [
@@ -53,9 +59,9 @@ List<(String, String)> videoInfoRows(VideoInfo info, AppLocalizations t) {
         t.videoMetadataDuration,
         formatTimecode(duration, frameRate: frameRate ?? kFallbackFrameRate),
       ),
-    if ((info.width, info.height) case (final w?, final h?))
+    if ((info.width, info.height) case (final w?, final h?) when !audio)
       (t.videoMetadataResolution, '$w × $h'),
-    if (frameRate != null)
+    if (frameRate != null && !audio)
       (
         t.videoMetadataFrameRate,
         '${frameRate.toStringAsFixed(frameRate % 1 == 0 ? 0 : 2)} '

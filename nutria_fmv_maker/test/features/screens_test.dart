@@ -47,14 +47,17 @@ void main() {
 
   test('a new project has every screen, laid out, with what it needs', () {
     final doc = ProjectDocument.empty();
-    expect([for (final s in doc.screens) s.kind], [
-      ScreenKind.menu,
-      ScreenKind.choice,
-      ScreenKind.pause,
-      // The classic menu has Settings and Load, so these come along.
-      ScreenKind.settings,
-      ScreenKind.saves,
-    ]);
+    expect(
+      [for (final s in doc.screens) s.kind],
+      [
+        ScreenKind.menu,
+        ScreenKind.choice,
+        ScreenKind.pause,
+        // The classic menu has Settings and Load, so these come along.
+        ScreenKind.settings,
+        ScreenKind.saves,
+      ],
+    );
     for (final screen in doc.screens) {
       expect(
         _kinds(screen),
@@ -129,7 +132,11 @@ void main() {
       ScreenElementKind.quit,
     ]);
     expect(
-      doc.applyScreenPreset('menu', ScreenPreset.pieChoices, sequentialIds('p')),
+      doc.applyScreenPreset(
+        'menu',
+        ScreenPreset.pieChoices,
+        sequentialIds('p'),
+      ),
       same(doc),
       reason: 'a layout for another kind of screen',
     );

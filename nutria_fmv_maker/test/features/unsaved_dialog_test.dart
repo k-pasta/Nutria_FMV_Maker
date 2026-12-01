@@ -83,8 +83,7 @@ void main() {
     final settings = tester.getRect(find.byType(SwatchPicker));
 
     // The right edge of the settings panel, level with its convert button.
-    final nodeRight =
-        tester.getRect(find.byType(NodeFileName)).right - 2;
+    final nodeRight = tester.getRect(find.byType(NodeFileName)).right - 2;
     await tester.dragFrom(
       Offset(nodeRight, settings.center.dy),
       const Offset(80, 0),

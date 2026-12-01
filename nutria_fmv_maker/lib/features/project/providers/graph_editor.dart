@@ -22,6 +22,7 @@ import 'package:nutria_fmv_maker/features/selection/providers/selection_provider
 import 'package:nutria_fmv_maker/services/clipboard_service.dart';
 import 'package:nutria_fmv_maker/services/media_files_service.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
+import 'package:nutria_fmv_maker/services/windows_open_dialog.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -818,8 +819,15 @@ class GraphEditor {
   // ------------------------------------------------------------------ media
 
   /// Asks for files of any kind and imports them. Returns their asset ids.
-  Future<List<String>> pickAndImportMedia() async {
-    final paths = await _ref.read(projectFileServiceProvider).pickMedia();
+  /// [filters] and [selected] are the dialog's file types (see
+  /// `ProjectFileService.pickMedia`).
+  Future<List<String>> pickAndImportMedia({
+    List<FileFilter>? filters,
+    int selected = 0,
+  }) async {
+    final paths = await _ref
+        .read(projectFileServiceProvider)
+        .pickMedia(filters: filters, selected: selected);
     return importFiles(paths);
   }
 

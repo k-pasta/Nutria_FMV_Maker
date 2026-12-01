@@ -78,11 +78,13 @@ class VideoPreviewPanel extends ConsumerWidget {
           ),
           if (info != null) ...[
             SizedBox(height: theme.dPanelPadding * 2),
-            for (final (label, value) in videoInfoRows(
-              info,
-              AppLocalizations.of(context),
-            ))
-              _InfoRow(label: label, value: value),
+            MediaInfoRows(
+              rows: videoInfoRows(
+                info,
+                AppLocalizations.of(context),
+                audio: asset?.kind == MediaKind.audio,
+              ),
+            ),
           ],
         ],
       ),
@@ -243,6 +245,24 @@ class _TransportState extends ConsumerState<_Transport> {
       ],
     );
   }
+}
+
+/// Label and value rows about a file. The text can be selected (and
+/// copied), e.g. to paste a path or a resolution elsewhere.
+class MediaInfoRows extends StatelessWidget {
+  const MediaInfoRows({super.key, required this.rows});
+
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) => SelectionArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (label, value) in rows) _InfoRow(label: label, value: value),
+      ],
+    ),
+  );
 }
 
 class _InfoRow extends StatelessWidget {

@@ -206,8 +206,7 @@ void main() {
     final id = await addNode(tester, container);
     // The file name is centered; aim at the node's right border instead,
     // on the button row (the output knot is higher up, by the thumbnail).
-    final nodeRight =
-        tester.getRect(find.byType(NodeFileName)).right - 2;
+    final nodeRight = tester.getRect(find.byType(NodeFileName)).right - 2;
     final row = tester.getCenter(find.text('Convert to Branching Node')).dy;
     await tester.dragFrom(
       Offset(nodeRight, row),

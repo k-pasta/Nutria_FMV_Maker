@@ -7,6 +7,7 @@ import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 import 'package:nutria_fmv_maker/services/file_dialogs.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
+import 'package:nutria_fmv_maker/services/windows_open_dialog.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/fixtures.dart';
@@ -21,8 +22,11 @@ class FakeDialogs implements FileDialogs {
   Future<String?> pickFile({required List<String> extensions}) async => null;
 
   @override
-  Future<List<String>> pickFiles({required List<String> extensions}) async =>
-      const [];
+  Future<List<String>> pickFiles({
+    required List<String> extensions,
+    List<FileFilter>? filters,
+    int selected = 0,
+  }) async => const [];
   @override
   Future<String?> pickFolder() async => null;
 

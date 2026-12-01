@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:nutria_fmv_maker/core/document/image_header.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/services/media_files_service.dart';
 import 'package:nutria_fmv_maker/services/media_info_service.dart';
@@ -53,6 +54,14 @@ Future<String?> mediaFontFamily(Ref ref, String path) async {
     return null;
   }
   return family;
+}
+
+/// The size and colour channels of the image at [path], or `null` if it
+/// can't be read or its format isn't known.
+@Riverpod(keepAlive: true)
+Future<ImageHeader?> imageHeader(Ref ref, String path) async {
+  final bytes = await ref.watch(mediaFilesProvider).readBytes(path);
+  return bytes == null ? null : readImageHeader(bytes);
 }
 
 /// The ids of the subtitle files linked to a video.

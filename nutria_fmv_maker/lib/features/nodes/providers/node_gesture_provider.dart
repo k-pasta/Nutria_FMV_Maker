@@ -25,8 +25,17 @@ sealed class NodeGesture {
 }
 
 class _Move extends NodeGesture {
-  _Move(this.start, {this.comment, this.taken = const {}});
+  _Move(
+    this.start, {
+    required this.leader,
+    this.comment,
+    this.taken = const {},
+  });
   final Map<String, Position> start;
+
+  /// The node under the pointer. Only it snaps to the grid; the others move
+  /// by as much, so they keep where they are relative to it.
+  final String leader;
   Offset total = Offset.zero;
 
   /// The comment being moved, when it is the only thing moving: it can be
@@ -132,6 +141,9 @@ class NodeGestureNotifier extends _$NodeGestureNotifier {
     final single = moving.length == 1 ? moving.single : null;
     state = _Move(
       {for (final node in moving) node.id: node.position},
+      leader: moving.any((n) => n.id == id) || moving.isEmpty
+          ? id
+          : moving.first.id,
       comment: single is CommentNode ? single.id : null,
       taken: {
         if (single is CommentNode)
@@ -149,18 +161,21 @@ class NodeGestureNotifier extends _$NodeGestureNotifier {
     gesture.total += delta;
     final prefs = ref.read(preferencesProvider);
     final shouldSnap = snap || prefs.gridSnapping;
-    final offset = Position(gesture.total.dx, gesture.total.dy);
+    var offset = Position(gesture.total.dx, gesture.total.dy);
+    final leader = gesture.start[gesture.leader];
+    if (shouldSnap && leader != null) {
+      final snapped = snapToGrid(
+        leader + offset,
+        gridSize: prefs.gridSize,
+        gridOffset: -kNodePadding,
+      );
+      offset = Position(snapped.x - leader.x, snapped.y - leader.y);
+    }
     _document.apply(
       'Move nodes',
       (d) => d.moveNodes({
         for (final MapEntry(:key, :value) in gesture.start.entries)
-          key: shouldSnap
-              ? snapToGrid(
-                  value + offset,
-                  gridSize: prefs.gridSize,
-                  gridOffset: -kNodePadding,
-                )
-              : value + offset,
+          key: value + offset,
       }),
     );
     final comment = gesture.comment;

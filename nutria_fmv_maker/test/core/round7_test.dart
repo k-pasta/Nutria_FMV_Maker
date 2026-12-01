@@ -28,14 +28,15 @@ void main() {
         .addScreenElement('menu', 't2', ScreenElementKind.text)
         .setScreenElementText('t1', 'Chapter one');
     expect(
-      doc.screenOf(ScreenKind.menu).elements.where(
-        (e) => e.kind == ScreenElementKind.text,
-      ),
+      doc
+          .screenOf(ScreenKind.menu)
+          .elements
+          .where((e) => e.kind == ScreenElementKind.text),
       hasLength(2),
     );
-    final text = exportFmv(doc).project.menuScreen.elements.firstWhere(
-      (e) => e.kind == 'text',
-    );
+    final text = exportFmv(
+      doc,
+    ).project.menuScreen.elements.firstWhere((e) => e.kind == 'text');
     expect(text.text, 'Chapter one');
   });
 
@@ -76,10 +77,7 @@ void main() {
     final node = read.nodes[branched['id']]! as BranchedVideoNode;
     expect(node.question, 'Left or right?');
     expect(node.overrides.showQuestion, isTrue);
-    expect(
-      node.overrides.music,
-      const MusicCue(audioId: 'song', loop: true),
-    );
+    expect(node.overrides.music, const MusicCue(audioId: 'song', loop: true));
     expect(read.formatVersion, kNfmvFormatVersion);
   });
 

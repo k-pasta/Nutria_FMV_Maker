@@ -7,6 +7,7 @@ import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 import 'package:nutria_fmv_maker/services/file_dialogs.dart';
+import 'package:nutria_fmv_maker/services/windows_open_dialog.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -44,8 +45,16 @@ class ProjectFileService {
       _dialogs.pickFile(extensions: const [kProjectExtension]);
 
   /// Asks the user for files to import, of every kind the library takes.
-  Future<List<String>> pickMedia() =>
-      _dialogs.pickFiles(extensions: kAllMediaExtensions);
+  /// [filters] (named in the editor's language) let the dialog show one
+  /// kind at a time; [selected] is the one it starts on.
+  Future<List<String>> pickMedia({
+    List<FileFilter>? filters,
+    int selected = 0,
+  }) => _dialogs.pickFiles(
+    extensions: kAllMediaExtensions,
+    filters: filters,
+    selected: selected,
+  );
 
   /// Asks the user for one file of [kind].
   Future<String?> pickFileOf(MediaKind kind) =>

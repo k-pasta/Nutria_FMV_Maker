@@ -21,6 +21,10 @@ dependencies:
   media_kit_video: ^2.0.1
   uuid: ^4.5.1
   file_picker: ^13.3.3
+  # The Windows file dialog with several file-type filters (see
+  # services/windows_open_dialog.dart); file_picker already brings them in.
+  win32: ^6.4.0
+  ffi: ^2.2.0
   flutter_svg: ^2.0.17
   json_annotation: ^4.9.0
   freezed_annotation: ^3.1.0
