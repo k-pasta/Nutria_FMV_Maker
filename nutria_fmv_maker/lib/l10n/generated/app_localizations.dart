@@ -1834,18 +1834,6 @@ abstract class AppLocalizations {
   /// **'Turn on or off'**
   String get screenEffectToggle;
 
-  /// No description provided for @screenEffectUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Move up'**
-  String get screenEffectUp;
-
-  /// No description provided for @screenEffectDown.
-  ///
-  /// In en, this message translates to:
-  /// **'Move down'**
-  String get screenEffectDown;
-
   /// No description provided for @screenEffectRemove.
   ///
   /// In en, this message translates to:
@@ -1881,6 +1869,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answers breathe'**
   String get screenEffectPulse;
+
+  /// No description provided for @screenEffectGlitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Glitch'**
+  String get screenEffectGlitch;
+
+  /// No description provided for @screenEffectWiggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers wiggle'**
+  String get screenEffectWiggle;
+
+  /// No description provided for @screenEffectThrob.
+  ///
+  /// In en, this message translates to:
+  /// **'Throb'**
+  String get screenEffectThrob;
+
+  /// No description provided for @screenEffectSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed: {bpm} BPM'**
+  String screenEffectSpeed(Object bpm);
 
   /// No description provided for @screenRotation.
   ///

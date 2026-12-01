@@ -116,6 +116,8 @@ _ScreenEffect _$ScreenEffectFromJson(Map<String, dynamic> json) =>
       type: $enumDecode(_$FmvScreenEffectEnumMap, json['type']),
       amount: (json['amount'] as num?)?.toDouble() ?? 0.5,
       enabled: json['enabled'] as bool? ?? true,
+      bpm: (json['bpm'] as num?)?.toDouble(),
+      throb: (json['throb'] as num?)?.toDouble() ?? 0,
     );
 
 Map<String, dynamic> _$ScreenEffectToJson(_ScreenEffect instance) =>
@@ -124,6 +126,8 @@ Map<String, dynamic> _$ScreenEffectToJson(_ScreenEffect instance) =>
       'type': _$FmvScreenEffectEnumMap[instance.type]!,
       'amount': instance.amount,
       'enabled': instance.enabled,
+      'bpm': instance.bpm,
+      'throb': instance.throb,
     };
 
 const _$FmvScreenEffectEnumMap = {
@@ -131,7 +135,9 @@ const _$FmvScreenEffectEnumMap = {
   FmvScreenEffect.darken: 'darken',
   FmvScreenEffect.blur: 'blur',
   FmvScreenEffect.vignette: 'vignette',
+  FmvScreenEffect.glitch: 'glitch',
   FmvScreenEffect.pulse: 'pulse',
+  FmvScreenEffect.wiggle: 'wiggle',
 };
 
 _ScreenDesign _$ScreenDesignFromJson(Map<String, dynamic> json) =>

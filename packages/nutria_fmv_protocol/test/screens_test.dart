@@ -151,8 +151,14 @@ void main() {
         fadeOutMs: 400,
         entrance: FmvScreenEntrance.zoom,
         effects: [
-          FmvEffect(FmvScreenEffect.vignette, amount: 0.8),
+          FmvEffect(
+            FmvScreenEffect.vignette,
+            amount: 0.8,
+            bpm: 90,
+            throb: 0.5,
+          ),
           FmvEffect(FmvScreenEffect.blur),
+          FmvEffect(FmvScreenEffect.glitch),
         ],
         elements: [
           FmvScreenElement(
@@ -172,8 +178,26 @@ void main() {
       ], [
         FmvScreenEffect.vignette,
         FmvScreenEffect.blur,
+        FmvScreenEffect.glitch,
       ]);
       expect(read.effects.first.amount, 0.8);
+      expect(read.effect(FmvScreenEffect.vignette)!.beatsPerMinute, 90);
+      expect(read.effect(FmvScreenEffect.vignette)!.throb, 0.5);
+      expect(read.effect(FmvScreenEffect.wiggle), isNull);
+      expect(
+        FmvEffect(FmvScreenEffect.pulse).beatsPerMinute,
+        FmvEffect.defaultBpm(FmvScreenEffect.pulse),
+      );
+      expect(
+        FmvMenuScreen.fromJson({
+          'effects': [
+            {'type': 'darken', 'amount': 0.2},
+            {'type': 'darken', 'amount': 0.9},
+          ],
+        }).effects.single.amount,
+        0.2,
+        reason: 'one of each type',
+      );
       expect(
         FmvMenuScreen.fromJson({'effect': 'darken'}).effects.single.type,
         FmvScreenEffect.darken,

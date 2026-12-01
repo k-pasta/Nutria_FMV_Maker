@@ -810,3 +810,59 @@ final class PlaybackPlayerFactoryProvider
 
 String _$playbackPlayerFactoryHash() =>
     r'6410cb23e94dcd185e2a1bfc75a35e9957f99ee9';
+
+/// Where the designer's playback gets gamepad actions from (tests, which
+/// have no gamepad plugin, give none).
+
+@ProviderFor(gamepadInput)
+final gamepadInputProvider = GamepadInputProvider._();
+
+/// Where the designer's playback gets gamepad actions from (tests, which
+/// have no gamepad plugin, give none).
+
+final class GamepadInputProvider
+    extends
+        $FunctionalProvider<
+          Stream<ScreenInputAction> Function(),
+          Stream<ScreenInputAction> Function(),
+          Stream<ScreenInputAction> Function()
+        >
+    with $Provider<Stream<ScreenInputAction> Function()> {
+  /// Where the designer's playback gets gamepad actions from (tests, which
+  /// have no gamepad plugin, give none).
+  GamepadInputProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'gamepadInputProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$gamepadInputHash();
+
+  @$internal
+  @override
+  $ProviderElement<Stream<ScreenInputAction> Function()> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Stream<ScreenInputAction> Function() create(Ref ref) {
+    return gamepadInput(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Stream<ScreenInputAction> Function() value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<Stream<ScreenInputAction> Function()>(value),
+    );
+  }
+}
+
+String _$gamepadInputHash() => r'0bf30ba1ab69649ac3b3c1698da38ad13b12b5fc';

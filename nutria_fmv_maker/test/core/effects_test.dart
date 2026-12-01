@@ -9,16 +9,21 @@ import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
 void main() {
-  test('an effect stack: added, changed, moved, switched off, removed', () {
+  test('effects: one of each, changed, switched off, removed; exported '
+      'with their speed and beat', () {
     var doc = ProjectDocument.empty()
         .addScreenEffect('choice', 'a', FmvScreenEffect.darken)
-        .addScreenEffect('choice', 'b', FmvScreenEffect.blur)
-        .editScreenEffect('choice', 'b', (e) => e.copyWith(amount: 0.9))
-        .moveScreenEffect('choice', 'b', -1);
+        .addScreenEffect('choice', 'b', FmvScreenEffect.vignette)
+        .addScreenEffect('choice', 'c', FmvScreenEffect.darken)
+        .editScreenEffect(
+          'choice',
+          'b',
+          (e) => e.copyWith(amount: 0.9, throb: 0.4, bpm: 80),
+        );
     List<String> ids() => [
       for (final e in doc.screenOf(ScreenKind.choice).effects) e.id,
     ];
-    expect(ids(), ['b', 'a']);
+    expect(ids(), ['a', 'b'], reason: 'a second darken is not added');
 
     doc = doc.editScreenEffect(
       'choice',
@@ -26,8 +31,10 @@ void main() {
       (e) => e.copyWith(enabled: false),
     );
     final exported = exportFmv(doc).project.choiceScreen.effects;
-    expect([for (final e in exported) e.type], [FmvScreenEffect.blur]);
+    expect([for (final e in exported) e.type], [FmvScreenEffect.vignette]);
     expect(exported.single.amount, 0.9);
+    expect(exported.single.throb, 0.4);
+    expect(exported.single.beatsPerMinute, 80);
 
     doc = doc.removeScreenEffect('choice', 'b');
     expect(ids(), ['a']);

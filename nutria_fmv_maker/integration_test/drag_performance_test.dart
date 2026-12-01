@@ -123,6 +123,7 @@ Future<ProviderContainer> _openLargeProject(WidgetTester tester) async {
       previewPlayerProvider.overrideWithValue(_SilentPlayer()),
       // No native video for the designer's playback.
       playbackPlayerFactoryProvider.overrideWithValue(() => null),
+      gamepadInputProvider.overrideWithValue(Stream.empty),
       thumbnailServiceProvider.overrideWithValue(
         _GeneratedThumbnails(await _thumbnailPng()),
       ),

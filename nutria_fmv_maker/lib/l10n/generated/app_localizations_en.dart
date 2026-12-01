@@ -959,12 +959,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenEffectToggle => 'Turn on or off';
 
   @override
-  String get screenEffectUp => 'Move up';
-
-  @override
-  String get screenEffectDown => 'Move down';
-
-  @override
   String get screenEffectRemove => 'Remove effect';
 
   @override
@@ -981,6 +975,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenEffectPulse => 'Answers breathe';
+
+  @override
+  String get screenEffectGlitch => 'Glitch';
+
+  @override
+  String get screenEffectWiggle => 'Answers wiggle';
+
+  @override
+  String get screenEffectThrob => 'Throb';
+
+  @override
+  String screenEffectSpeed(Object bpm) {
+    return 'Speed: $bpm BPM';
+  }
 
   @override
   String get screenRotation => 'Rotation (°)';

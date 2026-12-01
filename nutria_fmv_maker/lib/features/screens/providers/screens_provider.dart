@@ -11,6 +11,7 @@ import 'package:nutria_fmv_maker/features/project/providers/document_provider.da
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
+import 'package:nutria_fmv_screens/nutria_fmv_screens.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'screens_provider.g.dart';
@@ -273,3 +274,8 @@ class DesignerPlayback extends _$DesignerPlayback {
 @Riverpod(keepAlive: true)
 PreviewPlayer? Function() playbackPlayerFactory(Ref ref) =>
     MediaKitPreviewPlayer.new;
+
+/// Where the designer's playback gets gamepad actions from (tests, which
+/// have no gamepad plugin, give none).
+@Riverpod(keepAlive: true)
+Stream<ScreenInputAction> Function() gamepadInput(Ref ref) => gamepadActions;

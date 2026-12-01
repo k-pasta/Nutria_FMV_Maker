@@ -965,12 +965,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenEffectToggle => 'Ενεργοποίηση ή απενεργοποίηση';
 
   @override
-  String get screenEffectUp => 'Μετακίνηση πάνω';
-
-  @override
-  String get screenEffectDown => 'Μετακίνηση κάτω';
-
-  @override
   String get screenEffectRemove => 'Αφαίρεση εφέ';
 
   @override
@@ -987,6 +981,20 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get screenEffectPulse => 'Οι απαντήσεις «αναπνέουν»';
+
+  @override
+  String get screenEffectGlitch => 'Παράσιτα';
+
+  @override
+  String get screenEffectWiggle => 'Οι απαντήσεις κουνιούνται';
+
+  @override
+  String get screenEffectThrob => 'Χτύπος';
+
+  @override
+  String screenEffectSpeed(Object bpm) {
+    return 'Ταχύτητα: $bpm BPM';
+  }
 
   @override
   String get screenRotation => 'Περιστροφή (°)';

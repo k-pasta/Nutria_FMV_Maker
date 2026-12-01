@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
+import 'package:nutria_fmv_screens/src/effects.dart';
 import 'package:nutria_fmv_screens/src/fonts.dart';
 
 /// Texts of elements that have none of their own, and of values (in
@@ -80,6 +81,7 @@ class ScreenContent {
     this.pickedByDefault = false,
     this.focused,
     this.pressed,
+    this.onFocus,
     this.timeLeft,
     this.onButton,
     this.onAnswer,
@@ -114,6 +116,11 @@ class ScreenContent {
 
   /// The answer held down by a key or button.
   final int? pressed;
+
+  /// The mouse hovers answer [index]: it becomes the highlighted one (and
+  /// stays so when the mouse leaves), the same as stepping to it with the
+  /// keys. `null`: answers light up only while hovered.
+  final ValueChanged<int>? onFocus;
 
   /// For the timer: how much of the choosing time is left (1 to 0), or
   /// `null` to hide it.
@@ -206,47 +213,42 @@ class ScreenView extends StatelessWidget {
       final size = constraints.biggest;
       final h = size.height;
       final v = visibility.clamp(0.0, 1.0);
+      final blur = screen.effect(FmvScreenEffect.blur);
+      final darken = screen.effect(FmvScreenEffect.darken);
+      final vignette = screen.effect(FmvScreenEffect.vignette);
+      final glitch = screen.effect(FmvScreenEffect.glitch);
+      final pulse = screen.effect(FmvScreenEffect.pulse);
+      final wiggle = animate ? screen.effect(FmvScreenEffect.wiggle) : null;
+      // The effects on what's behind (the video, under answers), in a fixed
+      // order: blur, darken, vignette, glitch (see kFmvEffectOrder). At an
+      // amount of 0.5 each looks as it did when a screen had one effect.
       final layers = <Widget>[
-        // The effects on what's behind (the video, under answers), in the
-        // stack's order. At an amount of 0.5 each looks as it did when a
-        // screen had a single effect.
-        for (final effect in screen.effects)
-          switch (effect.type) {
-            FmvScreenEffect.darken => Positioned.fill(
-              child: ColoredBox(
-                color: Color.fromRGBO(0, 0, 0, 0.9 * effect.amount * v),
+        if (blur != null)
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(
+                sigmaX: 0.024 * h * blur.amount * v,
+                sigmaY: 0.024 * h * blur.amount * v,
               ),
+              child: const SizedBox.expand(),
             ),
-            FmvScreenEffect.blur => Positioned.fill(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: 0.024 * h * effect.amount * v,
-                  sigmaY: 0.024 * h * effect.amount * v,
-                ),
-                child: const SizedBox.expand(),
-              ),
+          ),
+        if (darken != null)
+          Positioned.fill(
+            child: ColoredBox(
+              color: Color.fromRGBO(0, 0, 0, 0.9 * darken.amount * v),
             ),
-            FmvScreenEffect.vignette => Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    radius: 0.9,
-                    colors: [
-                      const Color(0x00000000),
-                      Color.fromRGBO(
-                        0,
-                        0,
-                        0,
-                        (1.5 * effect.amount * v).clamp(0.0, 1.0),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          ),
+        if (vignette != null)
+          Positioned.fill(
+            child: VignetteEffect(
+              effect: vignette,
+              visibility: v,
+              animate: animate,
             ),
-            FmvScreenEffect.none ||
-            FmvScreenEffect.pulse => const SizedBox.shrink(),
-          },
+          ),
+        if (glitch != null && animate && v > 0)
+          Positioned.fill(child: GlitchEffect(amount: glitch.amount)),
         if (background case final background?)
           Positioned.fill(
             child: Opacity(opacity: v, child: background),
@@ -272,6 +274,7 @@ class ScreenView extends StatelessWidget {
           screen: size,
           content: content,
           fontFamilyOf: fontFamilyOf,
+          wiggle: wiggle,
         );
         if (element.kind == 'choices' && element.layout.fillsScreen) {
           children.add(Positioned.fill(child: decorated(view)));
@@ -289,10 +292,8 @@ class ScreenView extends StatelessWidget {
         }
       }
       Widget elements = Stack(children: children);
-      for (final effect in screen.effects) {
-        if (effect.type == FmvScreenEffect.pulse && animate) {
-          elements = _Pulse(amount: effect.amount, child: elements);
-        }
+      if (pulse != null && animate) {
+        elements = BreatheEffect(effect: pulse, child: elements);
       }
       // The entrance: fading, and rising or growing, as the screen comes in.
       elements = Opacity(
@@ -372,12 +373,16 @@ class _ElementView extends StatelessWidget {
     required this.screen,
     required this.content,
     required this.fontFamilyOf,
+    this.wiggle,
   });
 
   final FmvScreenElement element;
   final Size screen;
   final ScreenContent content;
   final String? Function(String path)? fontFamilyOf;
+
+  /// Makes each answer drift on its own, or `null`.
+  final FmvEffect? wiggle;
 
   @override
   Widget build(BuildContext context) {
@@ -415,6 +420,7 @@ class _ElementView extends StatelessWidget {
             content: content,
             screen: screen,
             textStyle: textStyle,
+            wiggle: wiggle,
           );
         }
         return _AnswerList(
@@ -422,6 +428,7 @@ class _ElementView extends StatelessWidget {
           content: content,
           screen: screen,
           text: text,
+          wiggle: wiggle,
         );
       case 'timer':
         final left = content.timeLeft;
@@ -605,7 +612,10 @@ class _AnswerList extends StatelessWidget {
     required this.content,
     required this.screen,
     required this.text,
+    this.wiggle,
   });
+
+  final FmvEffect? wiggle;
 
   final FmvScreenElement element;
   final ScreenContent content;
@@ -625,20 +635,37 @@ class _AnswerList extends StatelessWidget {
             kMinAnswerWidth * screen.width,
             (width - (answers.length - 1) * gap) / answers.length,
           );
+    Widget drift(int i, Widget child) => switch (wiggle) {
+      final w? => WiggleEffect(
+        effect: w,
+        seed: i,
+        screenHeight: h,
+        child: child,
+      ),
+      null => child,
+    };
     final items = [
       for (final (i, answer) in answers.indexed)
-        SizedBox(
-          width: math.min(itemWidth, width),
-          child: ScreenBox(
-            style: element.style,
-            screenHeight: h,
-            highlighted: content.picked == i,
-            byDefault: content.pickedByDefault,
-            focused: content.focused == i && content.picked == null,
-            pressed: content.pressed == i,
-            dimmed: content.picked != null && content.picked != i,
-            onTap: content.onAnswer == null ? null : () => content.onAnswer!(i),
-            child: text(answer),
+        drift(
+          i,
+          SizedBox(
+            width: math.min(itemWidth, width),
+            child: ScreenBox(
+              style: element.style,
+              screenHeight: h,
+              highlighted: content.picked == i,
+              byDefault: content.pickedByDefault,
+              focused: content.focused == i && content.picked == null,
+              pressed: content.pressed == i,
+              onHover: content.onFocus == null || content.picked != null
+                  ? null
+                  : () => content.onFocus!(i),
+              dimmed: content.picked != null && content.picked != i,
+              onTap: content.onAnswer == null
+                  ? null
+                  : () => content.onAnswer!(i),
+              child: text(answer),
+            ),
           ),
         ),
     ];
@@ -681,12 +708,16 @@ class _FullScreenAnswers extends StatefulWidget {
     required this.content,
     required this.screen,
     required this.textStyle,
+    this.wiggle,
   });
 
   final FmvScreenElement element;
   final ScreenContent content;
   final Size screen;
   final TextStyle textStyle;
+
+  /// Makes each label drift on its own, or `null`.
+  final FmvEffect? wiggle;
 
   @override
   State<_FullScreenAnswers> createState() => _FullScreenAnswersState();
@@ -720,6 +751,16 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
     return null;
   }
 
+  Widget _drift(int i, Widget child) => switch (widget.wiggle) {
+    final w? => WiggleEffect(
+      effect: w,
+      seed: i,
+      screenHeight: widget.screen.height,
+      child: child,
+    ),
+    null => child,
+  };
+
   @override
   Widget build(BuildContext context) {
     final element = widget.element;
@@ -734,12 +775,13 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
       aspect: size.width / size.height,
       rotation: element.rotation,
     );
+    final sharedFocus = content.onFocus;
     final lit =
         content.picked ??
         content.pressed ??
         _held ??
         content.focused ??
-        _hovered;
+        (sharedFocus == null ? _hovered : null);
     final pressed = content.picked == null ? content.pressed ?? _held : null;
     final onAnswer = content.onAnswer;
     final labelWidth = switch (element.layout) {
@@ -783,16 +825,19 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
             child: FractionalTranslation(
               translation: const Offset(0, -0.5),
               child: IgnorePointer(
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 150),
-                  opacity: content.picked != null && content.picked != i
-                      ? 0.45
-                      : 1,
-                  child: Padding(
-                    padding: EdgeInsets.all(style.padding * h),
-                    child: Text.rich(
-                      markdownSpan(answers[i], widget.textStyle),
-                      textAlign: TextAlign.center,
+                child: _drift(
+                  i,
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 150),
+                    opacity: content.picked != null && content.picked != i
+                        ? 0.45
+                        : 1,
+                    child: Padding(
+                      padding: EdgeInsets.all(style.padding * h),
+                      child: Text.rich(
+                        markdownSpan(answers[i], widget.textStyle),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
@@ -806,7 +851,11 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
       cursor: SystemMouseCursors.click,
       onHover: (e) {
         final i = _indexAt(e.localPosition, regions);
-        if (i != _hovered) setState(() => _hovered = i);
+        if (sharedFocus != null) {
+          if (i != null && content.picked == null) sharedFocus(i);
+        } else if (i != _hovered) {
+          setState(() => _hovered = i);
+        }
       },
       onExit: (_) => setState(() => _hovered = null),
       child: GestureDetector(
@@ -946,6 +995,7 @@ class ScreenBox extends StatefulWidget {
     this.focused = false,
     this.pressed = false,
     this.dimmed = false,
+    this.onHover,
   });
 
   final FmvScreenStyle style;
@@ -957,6 +1007,11 @@ class ScreenBox extends StatefulWidget {
   final bool focused;
   final bool pressed;
   final bool dimmed;
+
+  /// The mouse came over the box. Given, the box doesn't light up by
+  /// itself: the caller highlights it ([focused]), so the mouse and the
+  /// keys share one highlight.
+  final VoidCallback? onHover;
 
   @override
   State<ScreenBox> createState() => _ScreenBoxState();
@@ -976,7 +1031,7 @@ class _ScreenBoxState extends State<ScreenBox> {
         widget.highlighted ||
         widget.focused ||
         pressed ||
-        (_hovered && clickable);
+        (_hovered && clickable && widget.onHover == null);
     final opacity =
         (style.backgroundOpacity + (pressed ? 0.4 : (lit ? 0.25 : 0))).clamp(
           0.0,
@@ -1023,7 +1078,10 @@ class _ScreenBoxState extends State<ScreenBox> {
     if (!clickable) return box;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
+      onEnter: (_) {
+        widget.onHover?.call();
+        setState(() => _hovered = true);
+      },
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         onTapDown: (_) => setState(() => _held = true),
@@ -1105,43 +1163,6 @@ class _Arrow extends StatelessWidget {
       child: GestureDetector(onTap: onTap, child: arrow),
     );
   }
-}
-
-/// Makes [child] breathe: a slow, slight growing and shrinking.
-class _Pulse extends StatefulWidget {
-  const _Pulse({required this.amount, required this.child});
-
-  /// How much it grows (0 to 1).
-  final double amount;
-  final Widget child;
-
-  @override
-  State<_Pulse> createState() => _PulseState();
-}
-
-class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _controller,
-    builder: (context, child) => Transform.scale(
-      scale:
-          1 +
-          0.03 * widget.amount * Curves.easeInOut.transform(_controller.value),
-      child: child,
-    ),
-    child: widget.child,
-  );
 }
 
 /// Blinks [child] twice: an answer the story picked for the viewer.

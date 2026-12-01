@@ -54,6 +54,7 @@ Future<ProviderContainer> pumpApp(
       previewPlayerProvider.overrideWithValue(player ?? FakePlayer()),
       // No native video for the designer's playback.
       playbackPlayerFactoryProvider.overrideWithValue(() => null),
+      gamepadInputProvider.overrideWithValue(Stream.empty),
       thumbnailServiceProvider.overrideWithValue(const _NoThumbnails()),
       mediaInfoServiceProvider.overrideWithValue(
         mediaInfo ?? const _NoMediaInfo(),

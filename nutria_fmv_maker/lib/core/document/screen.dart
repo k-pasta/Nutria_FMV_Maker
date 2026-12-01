@@ -275,8 +275,9 @@ abstract class ScreenElement with _$ScreenElement {
       _$ScreenElementFromJson(json);
 }
 
-/// One effect of an answer screen's stack: [type] at [amount] (0 to 1),
-/// switched off without being removed when not [enabled].
+/// One effect of an answer screen: [type] at [amount] (0 to 1), switched
+/// off without being removed when not [enabled]. A screen has at most one
+/// of each type, drawn in a fixed order (`kFmvEffectOrder`).
 @freezed
 abstract class ScreenEffect with _$ScreenEffect {
   const factory ScreenEffect({
@@ -284,6 +285,13 @@ abstract class ScreenEffect with _$ScreenEffect {
     required FmvScreenEffect type,
     @Default(0.5) double amount,
     @Default(true) bool enabled,
+
+    /// Breathing, wiggling or a vignette's beat: beats per minute, `null`
+    /// for the type's default (`FmvEffect.defaultBpm`).
+    double? bpm,
+
+    /// A vignette's beat, 0 (steady) to 1.
+    @Default(0) double throb,
   }) = _ScreenEffect;
 
   factory ScreenEffect.fromJson(Map<String, dynamic> json) =>

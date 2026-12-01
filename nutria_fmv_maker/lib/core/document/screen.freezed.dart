@@ -660,7 +660,10 @@ as double,
 /// @nodoc
 mixin _$ScreenEffect {
 
- String get id; FmvScreenEffect get type; double get amount; bool get enabled;
+ String get id; FmvScreenEffect get type; double get amount; bool get enabled;/// Breathing, wiggling or a vignette's beat: beats per minute, `null`
+/// for the type's default (`FmvEffect.defaultBpm`).
+ double? get bpm;/// A vignette's beat, 0 (steady) to 1.
+ double get throb;
 /// Create a copy of ScreenEffect
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -674,20 +677,20 @@ $ScreenEffectCopyWith<ScreenEffect> get copyWith => _$ScreenEffectCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as ScreenEffect;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenEffect&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenEffect&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.bpm, _this.bpm) || other.bpm == _this.bpm)&&(identical(other.throb, _this.throb) || other.throb == _this.throb));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ScreenEffect;
-  return Object.hash(runtimeType,_this.id,_this.type,_this.amount,_this.enabled);
+  return Object.hash(runtimeType,_this.id,_this.type,_this.amount,_this.enabled,_this.bpm,_this.throb);
 }
 
 @override
 String toString() {
   final _this = this as ScreenEffect;
-  return 'ScreenEffect(id: ${_this.id}, type: ${_this.type}, amount: ${_this.amount}, enabled: ${_this.enabled})';
+  return 'ScreenEffect(id: ${_this.id}, type: ${_this.type}, amount: ${_this.amount}, enabled: ${_this.enabled}, bpm: ${_this.bpm}, throb: ${_this.throb})';
 }
 
 
@@ -698,7 +701,7 @@ abstract mixin class $ScreenEffectCopyWith<$Res>  {
   factory $ScreenEffectCopyWith(ScreenEffect value, $Res Function(ScreenEffect) _then) = _$ScreenEffectCopyWithImpl;
 @useResult
 $Res call({
- String id, FmvScreenEffect type, double amount, bool enabled
+ String id, FmvScreenEffect type, double amount, bool enabled, double? bpm, double throb
 });
 
 
@@ -715,13 +718,15 @@ class _$ScreenEffectCopyWithImpl<$Res>
 
 /// Create a copy of ScreenEffect
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? amount = null,Object? enabled = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? amount = null,Object? enabled = null,Object? bpm = freezed,Object? throb = null,}) {
   return _then(ScreenEffect(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as FmvScreenEffect,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as double,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,bpm: freezed == bpm ? _self.bpm : bpm // ignore: cast_nullable_to_non_nullable
+as double?,throb: null == throb ? _self.throb : throb // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 
@@ -806,10 +811,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  FmvScreenEffect type,  double amount,  bool enabled)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  FmvScreenEffect type,  double amount,  bool enabled,  double? bpm,  double throb)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScreenEffect() when $default != null:
-return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
+return $default(_that.id,_that.type,_that.amount,_that.enabled,_that.bpm,_that.throb);case _:
   return orElse();
 
 }
@@ -827,10 +832,10 @@ return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  FmvScreenEffect type,  double amount,  bool enabled)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  FmvScreenEffect type,  double amount,  bool enabled,  double? bpm,  double throb)  $default,) {final _that = this;
 switch (_that) {
 case _ScreenEffect():
-return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
+return $default(_that.id,_that.type,_that.amount,_that.enabled,_that.bpm,_that.throb);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -847,10 +852,10 @@ return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  FmvScreenEffect type,  double amount,  bool enabled)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  FmvScreenEffect type,  double amount,  bool enabled,  double? bpm,  double throb)?  $default,) {final _that = this;
 switch (_that) {
 case _ScreenEffect() when $default != null:
-return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
+return $default(_that.id,_that.type,_that.amount,_that.enabled,_that.bpm,_that.throb);case _:
   return null;
 
 }
@@ -862,13 +867,18 @@ return $default(_that.id,_that.type,_that.amount,_that.enabled);case _:
 @JsonSerializable()
 
 class _ScreenEffect implements ScreenEffect {
-  const _ScreenEffect({required this.id, required this.type, this.amount = 0.5, this.enabled = true});
+  const _ScreenEffect({required this.id, required this.type, this.amount = 0.5, this.enabled = true, this.bpm, this.throb = 0});
   factory _ScreenEffect.fromJson(Map<String, dynamic> json) => _$ScreenEffectFromJson(json);
 
 @override final  String id;
 @override final  FmvScreenEffect type;
 @override@JsonKey() final  double amount;
 @override@JsonKey() final  bool enabled;
+/// Breathing, wiggling or a vignette's beat: beats per minute, `null`
+/// for the type's default (`FmvEffect.defaultBpm`).
+@override final  double? bpm;
+/// A vignette's beat, 0 (steady) to 1.
+@override@JsonKey() final  double throb;
 
 /// Create a copy of ScreenEffect
 /// with the given fields replaced by the non-null parameter values.
@@ -883,18 +893,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenEffect&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenEffect&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.bpm, bpm) || other.bpm == bpm)&&(identical(other.throb, throb) || other.throb == throb));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,type,amount,enabled);
+    return Object.hash(runtimeType,id,type,amount,enabled,bpm,throb);
 }
 
 @override
 String toString() {
-    return 'ScreenEffect(id: $id, type: $type, amount: $amount, enabled: $enabled)';
+    return 'ScreenEffect(id: $id, type: $type, amount: $amount, enabled: $enabled, bpm: $bpm, throb: $throb)';
 }
 
 
@@ -905,7 +915,7 @@ abstract mixin class _$ScreenEffectCopyWith<$Res> implements $ScreenEffectCopyWi
   factory _$ScreenEffectCopyWith(_ScreenEffect value, $Res Function(_ScreenEffect) _then) = __$ScreenEffectCopyWithImpl;
 @override @useResult
 $Res call({
- String id, FmvScreenEffect type, double amount, bool enabled
+ String id, FmvScreenEffect type, double amount, bool enabled, double? bpm, double throb
 });
 
 
@@ -922,13 +932,15 @@ class __$ScreenEffectCopyWithImpl<$Res>
 
 /// Create a copy of ScreenEffect
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? amount = null,Object? enabled = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? amount = null,Object? enabled = null,Object? bpm = freezed,Object? throb = null,}) {
   return _then(_ScreenEffect(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as FmvScreenEffect,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as double,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,bpm: freezed == bpm ? _self.bpm : bpm // ignore: cast_nullable_to_non_nullable
+as double?,throb: null == throb ? _self.throb : throb // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 

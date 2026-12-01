@@ -3,21 +3,22 @@
 // Shared by the Player and the Maker's preview, so answering feels the same
 // in both.
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
-/// What a viewer does on an answer screen, from any input: keys now; a
-/// gamepad's stick and buttons can be fed in the same way (see
-/// [ChoiceInput.actions]).
-enum ScreenInputAction { up, down, left, right, confirm }
+/// What a viewer does, from any input: the keys, or a gamepad's stick and
+/// buttons (see [gamepadActions] and [ChoiceInput.actions]). Answer screens
+/// use the directions and [confirm]; [back] and [menu] are the app's (close,
+/// pause).
+enum ScreenInputAction { up, down, left, right, confirm, back, menu }
 
 /// The answer the highlight moves to from [current] (`null`: none yet) on
 /// [action], for [count] answers laid out by [layout]; `null` when it
 /// doesn't move (the action means nothing in that layout, or it's at the
-/// end). [rotation] and [aspect] place a pie's slices.
+/// end). [rotation] and [aspect] are kept for layouts that place answers
+/// by direction.
 int? choiceStep(
   FmvChoiceLayout layout,
   int count,
@@ -26,9 +27,14 @@ int? choiceStep(
   double rotation = 0,
   double aspect = 16 / 9,
 }) {
-  if (count <= 0 || action == ScreenInputAction.confirm) return null;
+  if (count <= 0 ||
+      action == ScreenInputAction.confirm ||
+      action == ScreenInputAction.back ||
+      action == ScreenInputAction.menu) {
+    return null;
+  }
   if (layout == FmvChoiceLayout.radial) {
-    return _radialStep(count, current, action, rotation, aspect);
+    return _radialStep(count, current, action);
   }
   // Lists step along their direction.
   final along = switch (layout) {
@@ -49,44 +55,31 @@ int? choiceStep(
   return next < 0 || next >= count ? null : next;
 }
 
-/// A pie: the slice whose label lies closest to the arrow's direction
-/// (from the middle of the screen).
-int? _radialStep(
-  int count,
-  int? current,
-  ScreenInputAction action,
-  double rotation,
-  double aspect,
-) {
-  final want = switch (action) {
-    ScreenInputAction.right => 0.0,
-    ScreenInputAction.down => math.pi / 2,
-    ScreenInputAction.left => math.pi,
-    _ => -math.pi / 2,
-  };
-  final regions = fmvChoiceRegions(
-    FmvChoiceLayout.radial,
-    count,
-    aspect: aspect,
-    rotation: rotation,
-  );
-  int? best;
-  var bestOff = double.infinity;
-  for (final (i, r) in regions.indexed) {
-    final angle = math.atan2(r.labelY - 0.5, (r.labelX - 0.5) * aspect);
-    var off = (angle - want).abs() % (2 * math.pi);
-    if (off > math.pi) off = 2 * math.pi - off;
-    if (off < bestOff) {
-      bestOff = off;
-      best = i;
-    }
-  }
-  return best == current ? null : best;
+/// A pie: right and down go clockwise, left and up counter-clockwise,
+/// round and round.
+int _radialStep(int count, int? current, ScreenInputAction action) {
+  final clockwise =
+      action == ScreenInputAction.right || action == ScreenInputAction.down;
+  if (current == null) return clockwise ? 0 : count - 1;
+  return (current + (clockwise ? 1 : -1)) % count;
 }
+
+/// What [ChoiceInput.builder] draws the answers with: the highlighted
+/// answer, the one held down, and highlighting one (the mouse hovering it).
+typedef ChoiceHighlight = ({
+  int? focused,
+  int? pressed,
+  ValueChanged<int> focus,
+});
 
 /// Takes the keys on an answer screen and keeps which answer is
 /// highlighted ("focused") and held down ("pressed"); [builder] draws the
-/// screen with them (see `ScreenContent.focused` and `.pressed`).
+/// screen with them (see `ScreenContent.focused`, `.pressed` and
+/// `.onFocus`).
+///
+/// The mouse and the keys share one highlight: the last answer hovered or
+/// stepped to stays highlighted (none at first), and the arrows go on from
+/// it.
 ///
 /// - Arrows move the highlight the way the answers are laid out
 ///   ([choiceStep]);
@@ -127,7 +120,7 @@ class ChoiceInput extends StatefulWidget {
   /// Actions from other inputs (a gamepad), handled like the keys.
   final Stream<ScreenInputAction>? actions;
 
-  final Widget Function(BuildContext context, int? focused, int? pressed)
+  final Widget Function(BuildContext context, ChoiceHighlight highlight)
   builder;
 
   @override
@@ -138,7 +131,7 @@ class _ChoiceInputState extends State<ChoiceInput> {
   int? _focused;
   int? _pressed;
   StreamSubscription<ScreenInputAction>? _subscription;
-  final _focus = FocusNode(debugLabel: 'ChoiceInput');
+  final _focusNode = FocusNode(debugLabel: 'ChoiceInput');
 
   @override
   void initState() {
@@ -147,7 +140,7 @@ class _ChoiceInputState extends State<ChoiceInput> {
     if (widget.autofocus) {
       // `Focus.autofocus` gives way to a focus the app already has.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _focus.requestFocus();
+        if (mounted) _focusNode.requestFocus();
       });
     }
   }
@@ -166,17 +159,26 @@ class _ChoiceInputState extends State<ChoiceInput> {
   @override
   void dispose() {
     unawaited(_subscription?.cancel());
-    _focus.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
   void _onAction(ScreenInputAction action) {
     if (!widget.enabled) return;
-    if (action == ScreenInputAction.confirm) {
-      if (_focused case final i?) widget.onPick(i);
-      return;
+    switch (action) {
+      case ScreenInputAction.confirm:
+        if (_focused case final i?) widget.onPick(i);
+      case ScreenInputAction.back || ScreenInputAction.menu:
+        break;
+      default:
+        _move(action);
     }
-    _move(action);
+  }
+
+  /// The mouse hovers answer [index].
+  void _highlight(int index) {
+    if (!widget.enabled || index == _focused) return;
+    setState(() => _focused = index);
   }
 
   bool _move(ScreenInputAction action) {
@@ -262,8 +264,12 @@ class _ChoiceInputState extends State<ChoiceInput> {
 
   @override
   Widget build(BuildContext context) => Focus(
-    focusNode: _focus,
+    focusNode: _focusNode,
     onKeyEvent: _onKey,
-    child: widget.builder(context, _focused, _pressed),
+    child: widget.builder(context, (
+      focused: _focused,
+      pressed: _pressed,
+      focus: _highlight,
+    )),
   );
 }

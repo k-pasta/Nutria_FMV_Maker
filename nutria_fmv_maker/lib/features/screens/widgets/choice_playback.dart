@@ -115,6 +115,14 @@ class _ChoicePlaybackState extends ConsumerState<ChoicePlayback>
   bool _byDefault = false;
   int _lastPicked = 0;
 
+  /// Counts the runs: each starts with no answer highlighted.
+  int _run = 0;
+
+  /// Gamepad actions, shared by the runs.
+  late final Stream<ScreenInputAction> _gamepad = ref.read(
+    gamepadInputProvider,
+  )();
+
   PreviewPlayer? _player;
   String? _videoPath;
   bool _videoStarted = false;
@@ -161,6 +169,7 @@ class _ChoicePlaybackState extends ConsumerState<ChoicePlayback>
       _pickedAt = null;
       _byDefault = false;
       _t = 0;
+      _run++;
       _restartVideo();
     } else {
       _t = t;
@@ -284,13 +293,15 @@ class _ChoicePlaybackState extends ConsumerState<ChoicePlayback>
             ),
           Positioned.fill(
             child: ChoiceInput(
+              key: ValueKey(_run),
               count: _answerCount,
               layout: choices?.layout ?? FmvChoiceLayout.vertical,
               rotation: choices?.rotation ?? 0,
               aspect: constraints.maxWidth / math.max(1, constraints.maxHeight),
               enabled: _picked == null,
               onPick: _pick,
-              builder: (context, focused, pressed) => ScreenView(
+              actions: _gamepad,
+              builder: (context, highlight) => ScreenView(
                 screen: fmv,
                 background: ScreenBackground.of(doc, screen),
                 fontFamilyOf: (path) => fonts[path],
@@ -302,8 +313,9 @@ class _ChoicePlaybackState extends ConsumerState<ChoicePlayback>
                   timeLeft: frame.timeLeft,
                   picked: _picked,
                   pickedByDefault: _byDefault,
-                  focused: focused,
-                  pressed: pressed,
+                  focused: highlight.focused,
+                  pressed: highlight.pressed,
+                  onFocus: highlight.focus,
                   onAnswer: _pick,
                 ),
               ),

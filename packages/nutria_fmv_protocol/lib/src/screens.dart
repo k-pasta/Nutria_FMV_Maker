@@ -56,35 +56,101 @@ enum FmvScreenEffect {
   /// Blurs it.
   blur,
 
-  /// Darkens its edges.
+  /// Darkens its edges; with a [FmvEffect.throb], they beat.
   vignette,
+
+  /// Now and then, a short burst of shifted, tinted bands, like a broken
+  /// signal. (Added after the first effects.)
+  glitch,
 
   /// Leaves it, and makes the answers breathe slowly.
   pulse,
+
+  /// Leaves it, and makes each answer drift a little around its place, on
+  /// its own. (Added after the first effects.)
+  wiggle;
+
+  /// Whether it moves the answers (the others change what's behind them).
+  bool get onAnswers => this == pulse || this == wiggle;
+
+  /// Whether it has a speed ([FmvEffect.bpm]).
+  bool get hasSpeed => this == pulse || this == wiggle || this == vignette;
 }
 
-/// One effect of an answer screen's stack ([FmvMenuScreen.effects]):
-/// [type] at [amount] (0 to 1).
+/// One effect of an answer screen ([FmvMenuScreen.effects]): [type] at
+/// [amount] (0 to 1). A screen has at most one of each type; they're drawn
+/// in a fixed order whatever the list's (see [kFmvEffectOrder]).
 class FmvEffect {
-  const FmvEffect(this.type, {this.amount = 0.5});
+  const FmvEffect(this.type, {this.amount = 0.5, this.bpm, this.throb = 0});
 
   final FmvScreenEffect type;
   final double amount;
 
-  Map<String, Object?> toJson() => {'type': type.name, 'amount': amount};
+  /// The speed of breathing, wiggling or a vignette's throb, in beats per
+  /// minute; `null` for the type's default ([defaultBpm]). (Added after the
+  /// first effects.)
+  final double? bpm;
+
+  /// A vignette's beat, 0 (steady) to 1. (Added after the first effects.)
+  final double throb;
+
+  /// Slowest and fastest speed, in beats per minute.
+  static const minBpm = 6.0;
+  static const maxBpm = 180.0;
+
+  /// The speed [type] has without its own.
+  static double defaultBpm(FmvScreenEffect type) => switch (type) {
+        FmvScreenEffect.vignette => 60,
+        FmvScreenEffect.wiggle => 30,
+        // A slow breath, as answers breathed before speeds could be set.
+        _ => 12,
+      };
+
+  /// The speed, in beats per minute.
+  double get beatsPerMinute => (bpm ?? defaultBpm(type)).clamp(minBpm, maxBpm);
+
+  Map<String, Object?> toJson() => {
+        'type': type.name,
+        'amount': amount,
+        if (bpm != null) 'bpm': bpm,
+        if (throb > 0) 'throb': throb,
+      };
 
   static FmvEffect? fromJson(Object? json) {
     if (json is! Map) return null;
     final type =
         _enumOr(FmvScreenEffect.values, json['type'], FmvScreenEffect.none);
     if (type == FmvScreenEffect.none) return null;
-    final amount = json['amount'];
+    double? unit(Object? v) => v is num ? v.toDouble().clamp(0, 1) : null;
+    final bpm = json['bpm'];
     return FmvEffect(
       type,
-      amount: amount is num ? amount.toDouble().clamp(0, 1) : 0.5,
+      amount: unit(json['amount']) ?? 0.5,
+      bpm: bpm is num ? bpm.toDouble().clamp(minBpm, maxBpm) : null,
+      throb: unit(json['throb']) ?? 0,
     );
   }
 }
+
+/// [effects] with only the first of each type.
+List<FmvEffect> _oneOfEach(List<FmvEffect> effects) {
+  final seen = <FmvScreenEffect>{};
+  return [
+    for (final e in effects)
+      if (seen.add(e.type)) e,
+  ];
+}
+
+/// The order effects are drawn in: on the video, blur, darken, vignette,
+/// then glitch; then the answers breathe and wiggle.
+const kFmvEffectOrder = [
+  FmvScreenEffect.blur,
+  FmvScreenEffect.darken,
+  FmvScreenEffect.vignette,
+  FmvScreenEffect.glitch,
+  FmvScreenEffect.pulse,
+  FmvScreenEffect.wiggle,
+];
 
 /// How the "timer" bar runs down.
 enum FmvTimerMode {
@@ -187,9 +253,10 @@ List<FmvChoiceRegion> fmvChoiceRegions(
 
 FmvChoiceRegion _slice(double start, double sweep, int count, double aspect) {
   final middle = start + sweep / 2;
-  // A third of the screen height from the middle (further for one answer,
-  // which is the whole screen).
-  final r = count == 1 ? 0.0 : 0.3;
+  // Over a third of the screen height from the middle, clear of the
+  // question there (in the middle for one answer, which is the whole
+  // screen).
+  final r = count == 1 ? 0.0 : 0.36;
   return FmvChoiceRegion(
     left: 0,
     top: 0,
@@ -414,7 +481,8 @@ class FmvScreenElement {
 /// Answer screens also say how they come and go: [entrance] over [fadeInMs]
 /// (which, for a video that waits with no time to choose before its end,
 /// starts that long before the end), fading out over [fadeOutMs] after an
-/// answer is picked, and [effects] on the video behind, applied in order.
+/// answer is picked, and [effects] (one of each type, drawn in
+/// [kFmvEffectOrder]).
 /// (Added after the first screens; files that had a single "effect" are
 /// read as a stack of one.)
 class FmvMenuScreen {
@@ -433,6 +501,14 @@ class FmvMenuScreen {
   final int fadeOutMs;
   final FmvScreenEntrance entrance;
   final List<FmvEffect> effects;
+
+  /// The screen's effect of [type], or `null` without one.
+  FmvEffect? effect(FmvScreenEffect type) {
+    for (final e in effects) {
+      if (e.type == type) return e;
+    }
+    return null;
+  }
 
   bool get isEmpty => background == null && elements.isEmpty;
 
@@ -459,10 +535,10 @@ class FmvMenuScreen {
         FmvScreenEntrance.fade,
       ),
       effects: switch (json['effects']) {
-        final List<Object?> list => [
+        final List<Object?> list => _oneOfEach([
             for (final e in list)
               if (FmvEffect.fromJson(e) case final effect?) effect,
-          ],
+          ]),
         _ => switch (_enumOr(
             FmvScreenEffect.values,
             json['effect'],

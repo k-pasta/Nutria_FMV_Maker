@@ -21,6 +21,7 @@ import 'package:nutria_fmv_maker/ui/widgets/nutria_number_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_scroll_area.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_setting_row.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_slider.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
@@ -87,7 +88,9 @@ String _effectLabel(FmvScreenEffect e, AppLocalizations t) => switch (e) {
   FmvScreenEffect.darken => t.screenEffectDarken,
   FmvScreenEffect.blur => t.screenEffectBlur,
   FmvScreenEffect.vignette => t.screenEffectVignette,
+  FmvScreenEffect.glitch => t.screenEffectGlitch,
   FmvScreenEffect.pulse => t.screenEffectPulse,
+  FmvScreenEffect.wiggle => t.screenEffectWiggle,
 };
 
 String _timerModeLabel(FmvTimerMode mode, AppLocalizations t) => switch (mode) {
@@ -120,6 +123,43 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
   /// screen's height or width, or an opacity): typed, stepped by [step]
   /// with the arrows, or dragged (one undo step per drag), kept within [min]
   /// and [max].
+  /// The speed of [effect] (breathing, wiggling, a vignette's beat), in
+  /// beats per minute, on a slider; a drag is one undo step.
+  Widget _speed(ScreenEffect effect) {
+    final theme = context.appTheme;
+    final t = AppLocalizations.of(context);
+    final editor = ref.read(graphEditorProvider);
+    final bpm = (effect.bpm ?? FmvEffect.defaultBpm(effect.type))
+        .clamp(FmvEffect.minBpm, FmvEffect.maxBpm)
+        .toDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NutriaText(
+          text: t.screenEffectSpeed(bpm.round()),
+          state: NutriaTextState.inactive,
+        ),
+        SizedBox(height: theme.dPanelPadding / 2),
+        NutriaSlider(
+          value: bpm - FmvEffect.minBpm,
+          max: FmvEffect.maxBpm - FmvEffect.minBpm,
+          onChanged: (v) {
+            _speedDrag ??= Object();
+            editor.editScreenEffect(
+              effect.id,
+              (e) => e.copyWith(bpm: (v + FmvEffect.minBpm).roundToDouble()),
+              mergeKey: _speedDrag,
+            );
+          },
+          onChangeEnd: (_) => _speedDrag = null,
+        ),
+      ],
+    );
+  }
+
+  /// One slider drag: its changes are one undo step.
+  Object? _speedDrag;
+
   Widget _fraction(
     String label,
     double value, {
@@ -303,27 +343,46 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
             (e) => _entranceLabel(e, t),
             (e) => editor.editScreenMotion((s) => s.copyWith(entrance: e)),
           ),
-          // The effects, as a stack like modifiers: each with its strength,
-          // switched off, moved or removed on its own.
+          // The effects: one of each, each with its strength (and speed),
+          // switched off or removed on its own. They're drawn in a fixed
+          // order, the one they're listed in.
           NutriaText(text: t.screenEffects, state: NutriaTextState.inactive),
-          for (final (i, effect) in screen.effects.indexed)
-            _EffectCard(
-              effect: effect,
-              first: i == 0,
-              last: i == screen.effects.length - 1,
-              amount: _fraction(
-                t.screenEffectAmount,
-                effect.amount,
-                step: 0.05,
-                min: 0,
-                max: 1,
-                onChanged: (v, {mergeKey}) => editor.editScreenEffect(
-                  effect.id,
-                  (e) => e.copyWith(amount: v),
-                  mergeKey: mergeKey,
-                ),
+          for (final type in kFmvEffectOrder)
+            if (screen.effects.where((e) => e.type == type).firstOrNull
+                case final effect?)
+              _EffectCard(
+                effect: effect,
+                rows: [
+                  _fraction(
+                    t.screenEffectAmount,
+                    effect.amount,
+                    step: 0.05,
+                    min: 0,
+                    max: 1,
+                    onChanged: (v, {mergeKey}) => editor.editScreenEffect(
+                      effect.id,
+                      (e) => e.copyWith(amount: v),
+                      mergeKey: mergeKey,
+                    ),
+                  ),
+                  if (type == FmvScreenEffect.vignette)
+                    _fraction(
+                      t.screenEffectThrob,
+                      effect.throb,
+                      step: 0.05,
+                      min: 0,
+                      max: 1,
+                      onChanged: (v, {mergeKey}) => editor.editScreenEffect(
+                        effect.id,
+                        (e) => e.copyWith(throb: v),
+                        mergeKey: mergeKey,
+                      ),
+                    ),
+                  if (type.hasSpeed &&
+                      (type != FmvScreenEffect.vignette || effect.throb > 0))
+                    _speed(effect),
+                ],
               ),
-            ),
           Builder(
             builder: (context) => NutriaButton(
               // A menu of the effects, below the button.
@@ -333,8 +392,8 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
                   context,
                   box.localToGlobal(Offset(0, box.size.height)),
                   [
-                    for (final type in FmvScreenEffect.values)
-                      if (type != FmvScreenEffect.none)
+                    for (final type in kFmvEffectOrder)
+                      if (!screen.effects.any((e) => e.type == type))
                         NutriaContextMenuItem(
                           icon: Icons.add,
                           label: _effectLabel(type, t),
@@ -817,20 +876,13 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
   }
 }
 
-/// One effect of the stack: its name with buttons to switch it off, move it
-/// and remove it, then its strength ([amount], a number row).
+/// One effect: its name with buttons to switch it off and remove it, then
+/// its [rows] (strength, speed, …).
 class _EffectCard extends ConsumerWidget {
-  const _EffectCard({
-    required this.effect,
-    required this.first,
-    required this.last,
-    required this.amount,
-  });
+  const _EffectCard({required this.effect, required this.rows});
 
   final ScreenEffect effect;
-  final bool first;
-  final bool last;
-  final Widget amount;
+  final List<Widget> rows;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -873,24 +925,16 @@ class _EffectCard extends ConsumerWidget {
                 ),
               ),
               button(
-                Icons.arrow_upward,
-                t.screenEffectUp,
-                first ? null : () => editor.moveScreenEffect(effect.id, -1),
-              ),
-              button(
-                Icons.arrow_downward,
-                t.screenEffectDown,
-                last ? null : () => editor.moveScreenEffect(effect.id, 1),
-              ),
-              button(
                 Icons.delete,
                 t.screenEffectRemove,
                 () => editor.removeScreenEffect(effect.id),
               ),
             ],
           ),
-          SizedBox(height: theme.dPanelPadding),
-          amount,
+          for (final row in rows) ...[
+            SizedBox(height: theme.dPanelPadding),
+            row,
+          ],
         ],
       ),
     );

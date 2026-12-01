@@ -206,8 +206,7 @@ class GraphEditor {
     mergeKey: mergeKey,
   );
 
-  /// Adds effect [type] to the end of the stack of the screen being
-  /// designed.
+  /// Adds effect [type] to the screen being designed (once).
   void addScreenEffect(FmvScreenEffect type) {
     final screen = _screen;
     final id = _newId();
@@ -232,15 +231,6 @@ class GraphEditor {
     _document.apply(
       'Remove effect',
       (d) => d.removeScreenEffect(screen, effectId),
-    );
-  }
-
-  /// Moves effect [effectId] [by] places (-1 up, 1 down).
-  void moveScreenEffect(String effectId, int by) {
-    final screen = _screen;
-    _document.apply(
-      'Move effect',
-      (d) => d.moveScreenEffect(screen, effectId, by),
     );
   }
 

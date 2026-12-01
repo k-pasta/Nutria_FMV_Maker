@@ -229,10 +229,14 @@ FmvMenuScreen fmvScreenOf(ProjectDocument document, ScreenDesign screen) {
     fadeInMs: answers ? screen.fadeInMs : 0,
     fadeOutMs: answers ? screen.fadeOutMs : 0,
     entrance: answers ? screen.entrance : FmvScreenEntrance.fade,
+    // One of each type (the first: projects from when effects were a stack
+    // may have more), in the order they're drawn.
     effects: [
       if (answers)
-        for (final e in screen.effects)
-          if (e.enabled) FmvEffect(e.type, amount: e.amount),
+        for (final type in kFmvEffectOrder)
+          if (screen.effects.where((e) => e.type == type).firstOrNull
+              case final e? when e.enabled)
+            FmvEffect(e.type, amount: e.amount, bpm: e.bpm, throb: e.throb),
     ],
     elements: [
       for (final e in screen.elements)

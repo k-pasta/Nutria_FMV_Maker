@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   fc_native_video_thumbnail
+  gamepads_linux
   media_kit_libs_linux
   media_metadata
   screen_retriever_linux
