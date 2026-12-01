@@ -313,6 +313,7 @@ class _ChoicePlaybackState extends ConsumerState<ChoicePlayback>
                   question: base.question,
                   answers: base.answers,
                   texts: base.texts,
+                  resolve: base.resolve,
                   timeLeft: frame.timeLeft,
                   picked: _picked,
                   pickedByDefault: _byDefault,

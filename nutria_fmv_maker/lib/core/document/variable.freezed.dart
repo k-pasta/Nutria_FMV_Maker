@@ -28,6 +28,10 @@ Variable _$VariableFromJson(
           return DecimalVariable.fromJson(
             json
           );
+                case 'string':
+          return TextVariable.fromJson(
+            json
+          );
         
           default:
             throw CheckedFromJsonException(
@@ -123,13 +127,14 @@ extension VariablePatterns on Variable {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BoolVariable value)?  boolean,TResult Function( IntVariable value)?  integer,TResult Function( DecimalVariable value)?  decimal,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BoolVariable value)?  boolean,TResult Function( IntVariable value)?  integer,TResult Function( DecimalVariable value)?  decimal,TResult Function( TextVariable value)?  string,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
 return boolean(_that);case IntVariable() when integer != null:
 return integer(_that);case DecimalVariable() when decimal != null:
-return decimal(_that);case _:
+return decimal(_that);case TextVariable() when string != null:
+return string(_that);case _:
   return orElse();
 
 }
@@ -147,13 +152,14 @@ return decimal(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BoolVariable value)  boolean,required TResult Function( IntVariable value)  integer,required TResult Function( DecimalVariable value)  decimal,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BoolVariable value)  boolean,required TResult Function( IntVariable value)  integer,required TResult Function( DecimalVariable value)  decimal,required TResult Function( TextVariable value)  string,}){
 final _that = this;
 switch (_that) {
 case BoolVariable():
 return boolean(_that);case IntVariable():
 return integer(_that);case DecimalVariable():
-return decimal(_that);}
+return decimal(_that);case TextVariable():
+return string(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -167,13 +173,14 @@ return decimal(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BoolVariable value)?  boolean,TResult? Function( IntVariable value)?  integer,TResult? Function( DecimalVariable value)?  decimal,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BoolVariable value)?  boolean,TResult? Function( IntVariable value)?  integer,TResult? Function( DecimalVariable value)?  decimal,TResult? Function( TextVariable value)?  string,}){
 final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
 return boolean(_that);case IntVariable() when integer != null:
 return integer(_that);case DecimalVariable() when decimal != null:
-return decimal(_that);case _:
+return decimal(_that);case TextVariable() when string != null:
+return string(_that);case _:
   return null;
 
 }
@@ -190,12 +197,13 @@ return decimal(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  String name,  bool initial)?  boolean,TResult Function( String id,  String name,  int initial,  int? min,  int? max)?  integer,TResult Function( String id,  String name,  double initial,  double? min,  double? max)?  decimal,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  String name,  bool initial)?  boolean,TResult Function( String id,  String name,  int initial,  int? min,  int? max)?  integer,TResult Function( String id,  String name,  double initial,  double? min,  double? max)?  decimal,TResult Function( String id,  String name,  String initial)?  string,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
 return boolean(_that.id,_that.name,_that.initial);case IntVariable() when integer != null:
 return integer(_that.id,_that.name,_that.initial,_that.min,_that.max);case DecimalVariable() when decimal != null:
-return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case _:
+return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable() when string != null:
+return string(_that.id,_that.name,_that.initial);case _:
   return orElse();
 
 }
@@ -213,12 +221,13 @@ return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  String name,  bool initial)  boolean,required TResult Function( String id,  String name,  int initial,  int? min,  int? max)  integer,required TResult Function( String id,  String name,  double initial,  double? min,  double? max)  decimal,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  String name,  bool initial)  boolean,required TResult Function( String id,  String name,  int initial,  int? min,  int? max)  integer,required TResult Function( String id,  String name,  double initial,  double? min,  double? max)  decimal,required TResult Function( String id,  String name,  String initial)  string,}) {final _that = this;
 switch (_that) {
 case BoolVariable():
 return boolean(_that.id,_that.name,_that.initial);case IntVariable():
 return integer(_that.id,_that.name,_that.initial,_that.min,_that.max);case DecimalVariable():
-return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);}
+return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable():
+return string(_that.id,_that.name,_that.initial);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -232,12 +241,13 @@ return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  String name,  bool initial)?  boolean,TResult? Function( String id,  String name,  int initial,  int? min,  int? max)?  integer,TResult? Function( String id,  String name,  double initial,  double? min,  double? max)?  decimal,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  String name,  bool initial)?  boolean,TResult? Function( String id,  String name,  int initial,  int? min,  int? max)?  integer,TResult? Function( String id,  String name,  double initial,  double? min,  double? max)?  decimal,TResult? Function( String id,  String name,  String initial)?  string,}) {final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
 return boolean(_that.id,_that.name,_that.initial);case IntVariable() when integer != null:
 return integer(_that.id,_that.name,_that.initial,_that.min,_that.max);case DecimalVariable() when decimal != null:
-return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case _:
+return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable() when string != null:
+return string(_that.id,_that.name,_that.initial);case _:
   return null;
 
 }
@@ -486,6 +496,85 @@ as String,initial: null == initial ? _self.initial : initial // ignore: cast_nul
 as double,min: freezed == min ? _self.min : min // ignore: cast_nullable_to_non_nullable
 as double?,max: freezed == max ? _self.max : max // ignore: cast_nullable_to_non_nullable
 as double?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class TextVariable extends Variable {
+  const TextVariable({required this.id, required this.name, this.initial = '',  String? $type}): $type = $type ?? 'string',super._();
+  factory TextVariable.fromJson(Map<String, dynamic> json) => _$TextVariableFromJson(json);
+
+@override final  String id;
+@override final  String name;
+@override@JsonKey() final  String initial;
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of Variable
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TextVariableCopyWith<TextVariable> get copyWith => _$TextVariableCopyWithImpl<TextVariable>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TextVariableToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TextVariable&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.initial, initial) || other.initial == initial));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,initial);
+}
+
+@override
+String toString() {
+    return 'Variable.string(id: $id, name: $name, initial: $initial)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TextVariableCopyWith<$Res> implements $VariableCopyWith<$Res> {
+  factory $TextVariableCopyWith(TextVariable value, $Res Function(TextVariable) _then) = _$TextVariableCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String initial
+});
+
+
+
+
+}
+/// @nodoc
+class _$TextVariableCopyWithImpl<$Res>
+    implements $TextVariableCopyWith<$Res> {
+  _$TextVariableCopyWithImpl(this._self, this._then);
+
+  final TextVariable _self;
+  final $Res Function(TextVariable) _then;
+
+/// Create a copy of Variable
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? initial = null,}) {
+  return _then(TextVariable(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,initial: null == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

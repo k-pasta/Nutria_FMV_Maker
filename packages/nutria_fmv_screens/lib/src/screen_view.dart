@@ -97,6 +97,7 @@ class ScreenContent {
     this.onSaveSlot,
     this.showEmpty = false,
     this.caption,
+    this.resolve,
   });
 
   final String? title;
@@ -155,6 +156,43 @@ class ScreenContent {
   /// The saves screen: one label per saved game, and picking one.
   final List<String> saves;
   final ValueChanged<int>? onSaveSlot;
+
+  /// Fills in what the author's texts refer to (the story's variables,
+  /// `$name`, see `fmvInterpolate`), or `null` to show them as written.
+  final String Function(String text)? resolve;
+
+  /// [text] as shown: with [resolve] applied.
+  String show(String text) => resolve?.call(text) ?? text;
+
+  /// This content with [resolve] filling in the author's texts.
+  ScreenContent withResolve(String Function(String text) resolve) =>
+      ScreenContent(
+        title: title,
+        description: description,
+        question: question,
+        answers: answers,
+        picked: picked,
+        pickedByDefault: pickedByDefault,
+        focused: focused,
+        pressed: pressed,
+        onFocus: onFocus,
+        timeLeft: timeLeft,
+        onButton: onButton,
+        onAnswer: onAnswer,
+        disabled: disabled,
+        texts: texts,
+        volume: volume,
+        onVolume: onVolume,
+        subtitles: subtitles,
+        onSubtitles: onSubtitles,
+        fullScreen: fullScreen,
+        onFullScreen: onFullScreen,
+        saves: saves,
+        onSaveSlot: onSaveSlot,
+        showEmpty: showEmpty,
+        caption: caption,
+        resolve: resolve,
+      );
 
   /// The subtitle shown now (the "caption" element), or `null` for none.
   final String? caption;
@@ -392,7 +430,7 @@ class _ElementView extends StatelessWidget {
     final width = element.width * screen.width;
 
     Widget text(String value, {TextStyle? style}) => Text.rich(
-      markdownSpan(value, style ?? textStyle),
+      markdownSpan(content.show(value), style ?? textStyle),
       textAlign: TextAlign.center,
     );
     Widget box(Widget child, {VoidCallback? onTap, bool dimmed = false}) =>
@@ -835,7 +873,10 @@ class _FullScreenAnswersState extends State<_FullScreenAnswers> {
                     child: Padding(
                       padding: EdgeInsets.all(style.padding * h),
                       child: Text.rich(
-                        markdownSpan(answers[i], widget.textStyle),
+                        markdownSpan(
+                          content.show(answers[i]),
+                          widget.textStyle,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),

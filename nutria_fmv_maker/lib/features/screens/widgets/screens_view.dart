@@ -10,6 +10,7 @@ import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
+import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
@@ -130,8 +131,21 @@ ScreenContent designerContent(
     caption: t.screenSampleCaption,
     texts: screenTexts(t),
     showEmpty: true,
+    resolve: (text) => fmvInterpolate(text, startingValues(doc)),
   );
 }
+
+/// Each variable's starting value, by name: how the designer shows `$name`
+/// in texts.
+Map<String, Object> startingValues(ProjectDocument doc) => {
+  for (final v in doc.variables)
+    v.name: switch (v) {
+      BoolVariable(:final initial) => initial,
+      IntVariable(:final initial) => initial,
+      DecimalVariable(:final initial) => initial,
+      TextVariable(:final initial) => initial,
+    },
+};
 
 /// The family each imported font of [doc]'s styles is loaded under (while
 /// one is still loading, it's missing and the text uses the built-in font).
@@ -357,6 +371,7 @@ class _LivePreview extends ConsumerWidget {
               fullScreen: content.fullScreen,
               saves: content.saves,
               texts: content.texts,
+              resolve: content.resolve,
               // Clickable, so they light up as in the Player.
               onAnswer: (_) {},
               onButton: (_) {},

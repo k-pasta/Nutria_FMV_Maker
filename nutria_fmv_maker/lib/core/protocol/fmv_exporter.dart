@@ -355,6 +355,10 @@ FmvMenuScreen fmvScreenOf(ProjectDocument document, ScreenDesign screen) {
 }
 
 FmvVariable _variable(Variable v) => switch (v) {
+  TextVariable(:final initial) => FmvVariable(
+    type: FmvVariableType.string,
+    initial: initial,
+  ),
   BoolVariable(:final initial) => FmvVariable(
     type: FmvVariableType.boolean,
     initial: initial,

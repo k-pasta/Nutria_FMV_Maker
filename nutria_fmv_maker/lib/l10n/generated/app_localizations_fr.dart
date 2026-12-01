@@ -320,6 +320,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get variableTypeFloat => 'Décimal';
 
   @override
+  String get variableTypeText => 'Texte';
+
+  @override
+  String get variableInitialText => 'Texte initial';
+
+  @override
+  String get logicTextHint => 'Texte (\$nom affiche une variable)';
+
+  @override
+  String get textVariablesHint =>
+      'Tapez \$nom dans n\'importe quel texte de l\'histoire (questions, réponses, textes des écrans) pour afficher la valeur d\'une variable ; \$\$ écrit un \$.';
+
+  @override
   String get variableType => 'Type';
 
   @override

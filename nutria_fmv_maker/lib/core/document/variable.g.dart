@@ -59,3 +59,18 @@ Map<String, dynamic> _$DecimalVariableToJson(DecimalVariable instance) =>
       'max': instance.max,
       'type': instance.$type,
     };
+
+TextVariable _$TextVariableFromJson(Map<String, dynamic> json) => TextVariable(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  initial: json['initial'] as String? ?? '',
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$TextVariableToJson(TextVariable instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'initial': instance.initial,
+      'type': instance.$type,
+    };

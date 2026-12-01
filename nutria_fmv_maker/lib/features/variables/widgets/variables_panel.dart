@@ -48,6 +48,15 @@ class VariablesPanel extends ConsumerWidget {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Padding(
+                        padding: EdgeInsets.all(theme.dPanelPadding),
+                        child: NutriaText(
+                          text: t.textVariablesHint,
+                          state: NutriaTextState.inactive,
+                          maxLines: 5,
+                          sizeMultiplier: 0.85,
+                        ),
+                      ),
                       for (final (i, variable) in variables.indexed) ...[
                         if (i > 0) SizedBox(height: theme.dPanelPadding),
                         _VariableCard(
@@ -109,6 +118,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
       VariableType.boolean => t.variableTypeBool,
       VariableType.integer => t.variableTypeInt,
       VariableType.decimal => t.variableTypeFloat,
+      VariableType.string => t.variableTypeText,
     };
 
     final typeStepper = NutriaContextMenuArea(
@@ -147,6 +157,19 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
         child: NutriaButton(
           onTap: () => editor.toggleVariable(variable.id),
           child: NutriaText(text: initial ? t.variableTrue : t.variableFalse),
+        ),
+      ),
+      TextVariable(:final initial) => NutriaTextField(
+        key: const ValueKey(VariableType.string),
+        text: initial,
+        hint: t.variableInitialText,
+        onFocusChanged: (focused) {
+          if (focused) _valueSession = Object();
+        },
+        onChanged: (text) => editor.setVariableInitialText(
+          variable.id,
+          text,
+          mergeKey: _valueSession,
         ),
       ),
       _ => Row(

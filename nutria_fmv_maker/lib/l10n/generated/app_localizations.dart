@@ -616,6 +616,30 @@ abstract class AppLocalizations {
   /// **'Float'**
   String get variableTypeFloat;
 
+  /// No description provided for @variableTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get variableTypeText;
+
+  /// No description provided for @variableInitialText.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial text'**
+  String get variableInitialText;
+
+  /// No description provided for @logicTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Text (\$name shows a variable)'**
+  String get logicTextHint;
+
+  /// No description provided for @textVariablesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type \$name in any text of the story (questions, answers, screen texts) to show a variable\'s value; \$\$ writes a \$.'**
+  String get textVariablesHint;
+
   /// No description provided for @variableType.
   ///
   /// In en, this message translates to:

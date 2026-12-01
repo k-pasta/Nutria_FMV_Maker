@@ -5,7 +5,7 @@ part 'variable.freezed.dart';
 part 'variable.g.dart';
 
 /// The kinds of value a variable holds.
-enum VariableType { boolean, integer, decimal }
+enum VariableType { boolean, integer, decimal, string }
 
 /// A named value with its starting value. Saved in the project; not yet
 /// exported to the Player.
@@ -42,6 +42,15 @@ sealed class Variable with _$Variable {
     double? max,
   }) = DecimalVariable;
 
+  /// Text: only set (to a text that may show other variables with
+  /// `$name`) and compared with = and ≠.
+  @FreezedUnionValue('string')
+  const factory Variable.string({
+    required String id,
+    required String name,
+    @Default('') String initial,
+  }) = TextVariable;
+
   factory Variable.fromJson(Map<String, dynamic> json) =>
       _$VariableFromJson(json);
 
@@ -59,7 +68,7 @@ sealed class Variable with _$Variable {
 
   /// The limits of a number variable, `(null, null)` for true/false ones.
   (num?, num?) get limits => switch (this) {
-    BoolVariable() => (null, null),
+    BoolVariable() || TextVariable() => (null, null),
     IntVariable(:final min, :final max) => (min, max),
     DecimalVariable(:final min, :final max) => (min, max),
   };
@@ -76,6 +85,7 @@ sealed class Variable with _$Variable {
     if (!hasValidRange) return this;
     return switch (this) {
       final BoolVariable v => v,
+      final TextVariable v => v,
       final IntVariable v => v.copyWith(
         initial: _clamp(v.initial, v.min, v.max),
       ),
@@ -108,7 +118,7 @@ sealed class Variable with _$Variable {
   Variable? withLimitText({required bool isMin, required String text}) {
     final trimmed = text.trim();
     switch (this) {
-      case BoolVariable():
+      case BoolVariable() || TextVariable():
         return null;
       case final IntVariable v:
         final value = trimmed.isEmpty ? null : int.tryParse(trimmed);
@@ -131,11 +141,15 @@ sealed class Variable with _$Variable {
     BoolVariable() => VariableType.boolean,
     IntVariable() => VariableType.integer,
     DecimalVariable() => VariableType.decimal,
+    TextVariable() => VariableType.string,
   };
 
-  /// The starting value as a number (true is 1).
+  /// The starting value as a number (true is 1; text that is a number is
+  /// that number, other text 0).
   double get _number => switch (this) {
     BoolVariable(:final initial) => initial ? 1 : 0,
+    TextVariable(:final initial) =>
+      double.tryParse(initial.trim().replaceAll(',', '.')) ?? 0,
     IntVariable(:final initial) => initial.toDouble(),
     DecimalVariable(:final initial) => initial,
   };
@@ -161,6 +175,11 @@ sealed class Variable with _$Variable {
         name: name,
         initial: _number,
       ),
+      VariableType.string => Variable.string(
+        id: id,
+        name: name,
+        initial: initialText,
+      ),
     };
   }
 
@@ -171,6 +190,7 @@ sealed class Variable with _$Variable {
 
   Variable _stepped(int direction) => switch (this) {
     final BoolVariable v => v.copyWith(initial: !v.initial),
+    final TextVariable v => v,
     final IntVariable v => v.copyWith(initial: v.initial + direction),
     // Rounded, so repeated steps don't drift (0.30000000000000004).
     final DecimalVariable v => v.copyWith(
@@ -181,6 +201,7 @@ sealed class Variable with _$Variable {
   /// The starting value as typed in a field.
   String get initialText => switch (this) {
     BoolVariable(:final initial) => '$initial',
+    TextVariable(:final initial) => initial,
     IntVariable(:final initial) => '$initial',
     DecimalVariable(:final initial) => _formatDecimal(initial),
   };
@@ -192,6 +213,8 @@ sealed class Variable with _$Variable {
   Variable? _withInitialText(String text) {
     final trimmed = text.trim();
     return switch (this) {
+      // Text is kept as typed (spaces too).
+      final TextVariable v => v.copyWith(initial: text),
       final BoolVariable v => switch (trimmed.toLowerCase()) {
         'true' => v.copyWith(initial: true),
         'false' => v.copyWith(initial: false),

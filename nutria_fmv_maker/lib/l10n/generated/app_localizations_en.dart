@@ -315,6 +315,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get variableTypeFloat => 'Float';
 
   @override
+  String get variableTypeText => 'Text';
+
+  @override
+  String get variableInitialText => 'Initial text';
+
+  @override
+  String get logicTextHint => 'Text (\$name shows a variable)';
+
+  @override
+  String get textVariablesHint =>
+      'Type \$name in any text of the story (questions, answers, screen texts) to show a variable\'s value; \$\$ writes a \$.';
+
+  @override
   String get variableType => 'Type';
 
   @override

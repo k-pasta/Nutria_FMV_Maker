@@ -318,6 +318,19 @@ class AppLocalizationsEl extends AppLocalizations {
   String get variableTypeFloat => 'Δεκαδική';
 
   @override
+  String get variableTypeText => 'Κείμενο';
+
+  @override
+  String get variableInitialText => 'Αρχικό κείμενο';
+
+  @override
+  String get logicTextHint => 'Κείμενο (το \$όνομα δείχνει μια μεταβλητή)';
+
+  @override
+  String get textVariablesHint =>
+      'Γράψτε \$όνομα σε οποιοδήποτε κείμενο της ιστορίας (ερωτήσεις, απαντήσεις, κείμενα οθονών) για να δείξετε την τιμή μιας μεταβλητής· το \$\$ γράφει ένα \$.';
+
+  @override
   String get variableType => 'Τύπος';
 
   @override

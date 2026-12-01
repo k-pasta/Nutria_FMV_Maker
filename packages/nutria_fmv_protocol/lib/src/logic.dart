@@ -9,13 +9,23 @@ import 'package:nutria_fmv_protocol/src/expression.dart';
 enum FmvVariableType {
   boolean,
   integer,
-  decimal;
+  decimal,
+
+  /// Text. It can only be set (to a text, which may show other variables,
+  /// see [fmvInterpolate]) and compared with == and !=; expressions can't
+  /// use it. (Added after the first variables.)
+  string;
 
   static FmvVariableType? parse(Object? value) =>
       value is String ? fmvParseEnum(values, value) : null;
 
-  FmvValueType get valueType =>
-      this == boolean ? FmvValueType.boolean : FmvValueType.number;
+  /// Its type in expressions; `null` for [string], which expressions don't
+  /// know.
+  FmvValueType? get valueType => switch (this) {
+        boolean => FmvValueType.boolean,
+        string => null,
+        _ => FmvValueType.number,
+      };
 }
 
 /// A named value of the story, with its value at the start and, for
@@ -30,7 +40,7 @@ class FmvVariable {
 
   final FmvVariableType type;
 
-  /// A bool, int or double, by [type].
+  /// A bool, int, double or String, by [type].
   final Object initial;
   final num? min;
   final num? max;
@@ -39,6 +49,7 @@ class FmvVariable {
   /// whole numbers, and kept between [min] and [max].
   Object store(Object value) {
     if (type == FmvVariableType.boolean) return value as bool;
+    if (type == FmvVariableType.string) return value as String;
     var number = value as num;
     if (type == FmvVariableType.integer) number = fmvRound(number);
     if (min != null && number < min!) number = min!;
@@ -65,6 +76,7 @@ class FmvVariable {
         FmvVariableType.boolean => initial is bool ? initial : false,
         FmvVariableType.integer => initial is num ? fmvRound(initial) : 0,
         FmvVariableType.decimal => initial is num ? initial.toDouble() : 0.0,
+        FmvVariableType.string => initial is String ? initial : '',
       },
       min: number(json['min']),
       max: number(json['max']),
@@ -189,16 +201,18 @@ class FmvVariableState {
     for (final MapEntry(:key, :value) in saved.entries) {
       final definition = definitions[key];
       if (definition == null || value == null) continue;
-      final fits = definition.type == FmvVariableType.boolean
-          ? value is bool
-          : value is num;
+      final fits = switch (definition.type) {
+        FmvVariableType.boolean => value is bool,
+        FmvVariableType.string => value is String,
+        _ => value is num,
+      };
       if (fits) values[key] = definition.store(value);
     }
   }
 
   Map<String, FmvValueType> get _types => {
         for (final MapEntry(:key, :value) in definitions.entries)
-          key: value.type.valueType,
+          if (value.type.valueType case final type?) key: type,
       };
 
   Object _evaluate(String source) {
@@ -222,6 +236,14 @@ class FmvVariableState {
     final definition = definitions[variable];
     if (definition == null) {
       return FmvEvaluationError('Unknown variable $variable');
+    }
+    // Text is only ever set, to a text that may show other variables.
+    if (definition.type == FmvVariableType.string) {
+      if (operation != FmvChangeOperation.set) {
+        return FmvEvaluationError('Text variable $variable can only be set');
+      }
+      values[variable] = fmvInterpolate(value ?? '', values);
+      return null;
     }
     try {
       final current = values[variable]!;
@@ -278,12 +300,74 @@ class FmvVariableState {
       }
     }
 
+    // Text variables are compared as text (== and != only).
+    bool conditionHolds(FmvCondition c) {
+      if (definitions[c.variable]?.type != FmvVariableType.string) {
+        return holds(c.asExpression);
+      }
+      final same = values[c.variable] == fmvInterpolate(c.value, values);
+      return switch (c.comparison) {
+        FmvComparison.equal => same,
+        FmvComparison.notEqual => !same,
+        _ => false,
+      };
+    }
+
     if (expression != null && expression.trim().isNotEmpty) {
       return holds(expression);
     }
     if (conditions.isEmpty) return false;
     return matchAny
-        ? conditions.any((c) => holds(c.asExpression))
-        : conditions.every((c) => holds(c.asExpression));
+        ? conditions.any(conditionHolds)
+        : conditions.every(conditionHolds);
   }
+}
+
+/// How a variable's value shows in text: whole numbers without decimals,
+/// others without trailing zeros, true/false as such.
+String fmvValueText(Object? value) => switch (value) {
+      final double d when d == d.roundToDouble() && d.isFinite =>
+        d.toInt().toString(),
+      final double d => d.toString(),
+      null => '',
+      final other => '$other',
+    };
+
+/// [text] with each `$name` replaced by that variable's value in [values]
+/// (the longest name that fits, so `$coins-left` can be a variable or
+/// `$coins` followed by "-left"); `$$` writes a `$`. Unknown names are left
+/// as they are.
+String fmvInterpolate(String text, Map<String, Object> values) {
+  if (!text.contains(r'$')) return text;
+  final out = StringBuffer();
+  var i = 0;
+  while (i < text.length) {
+    final c = text[i];
+    if (c != r'$') {
+      out.write(c);
+      i++;
+      continue;
+    }
+    if (i + 1 < text.length && text[i + 1] == r'$') {
+      out.write(r'$');
+      i += 2;
+      continue;
+    }
+    // The longest known name after the $.
+    String? found;
+    for (final name in values.keys) {
+      if ((found == null || name.length > found.length) &&
+          text.startsWith(name, i + 1)) {
+        found = name;
+      }
+    }
+    if (found == null) {
+      out.write(c);
+      i++;
+    } else {
+      out.write(fmvValueText(values[found]));
+      i += 1 + found.length;
+    }
+  }
+  return out.toString();
 }

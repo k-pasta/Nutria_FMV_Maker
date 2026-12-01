@@ -33,10 +33,12 @@ enum LogicWarning {
   rounded,
 }
 
-/// The type of each variable, by name, for parsing expressions.
+/// The type of each variable, by name, for parsing expressions (text
+/// variables aren't part of expressions).
 Map<String, FmvValueType> variableTypes(ProjectDocument doc) => {
   for (final v in doc.variables)
-    v.name: v is BoolVariable ? FmvValueType.boolean : FmvValueType.number,
+    if (v is! TextVariable)
+      v.name: v is BoolVariable ? FmvValueType.boolean : FmvValueType.number,
 };
 
 Variable? _variable(ProjectDocument doc, String? id) =>
@@ -93,6 +95,12 @@ LogicProblem? logicProblem(
       if (variable == null) {
         return (type: LogicProblemType.unknownVariable, error: null);
       }
+      // Text is only set, to any text.
+      if (variable is TextVariable) {
+        return operation == FmvChangeOperation.set
+            ? null
+            : (type: LogicProblemType.wrongOperation, error: null);
+      }
       final isBool = variable is BoolVariable;
       if (isBool ? !operation.isForBooleans : !operation.isForNumbers) {
         return (type: LogicProblemType.wrongOperation, error: null);
@@ -125,9 +133,12 @@ LogicProblem? logicProblem(
           return (type: LogicProblemType.unknownVariable, error: null);
         }
         final isBool = variable is BoolVariable;
-        if (isBool && !c.comparison.isForBooleans) {
+        if ((isBool || variable is TextVariable) &&
+            !c.comparison.isForBooleans) {
           return (type: LogicProblemType.wrongOperation, error: null);
         }
+        // Text is compared with any text.
+        if (variable is TextVariable) continue;
         final problem = _checkExpression(
           c.value,
           isBool ? FmvValueType.boolean : FmvValueType.number,

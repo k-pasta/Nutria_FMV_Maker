@@ -389,22 +389,26 @@ class GraphEditor {
 
   /// Picks the variable change node [id] changes. An operation that
   /// doesn't fit the variable's kind becomes "set".
-  void setChangeVariable(String id, String variableId) =>
-      _document.apply('Change variable', (d) {
-        final isBool =
-            d.variables.where((v) => v.id == variableId).firstOrNull
-                is BoolVariable;
-        return d.updateChange(id, (n) {
-          final fits = isBool
-              ? n.operation.isForBooleans
-              : n.operation.isForNumbers;
-          return n.copyWith(
-            variableId: variableId,
-            operation: fits ? n.operation : FmvChangeOperation.set,
-            value: isBool && n.value.trim().isEmpty ? 'true' : n.value,
-          );
-        });
+  void setChangeVariable(String id, String variableId) => _document.apply(
+    'Change variable',
+    (d) {
+      final variable = d.variables.where((v) => v.id == variableId).firstOrNull;
+      final isBool = variable is BoolVariable;
+      return d.updateChange(id, (n) {
+        // Text is only set.
+        final fits = variable is TextVariable
+            ? n.operation == FmvChangeOperation.set
+            : isBool
+            ? n.operation.isForBooleans
+            : n.operation.isForNumbers;
+        return n.copyWith(
+          variableId: variableId,
+          operation: fits ? n.operation : FmvChangeOperation.set,
+          value: isBool && n.value.trim().isEmpty ? 'true' : n.value,
+        );
       });
+    },
+  );
 
   void setChangeOperation(String id, FmvChangeOperation operation) =>
       _document.apply(
@@ -421,15 +425,18 @@ class GraphEditor {
 
   void setConditionVariable(String id, String conditionId, String variableId) =>
       _document.apply('Change condition', (d) {
-        final isBool =
-            d.variables.where((v) => v.id == variableId).firstOrNull
-                is BoolVariable;
+        final variable = d.variables
+            .where((v) => v.id == variableId)
+            .firstOrNull;
+        final isBool = variable is BoolVariable;
+        // True/false and text are only compared with = and ≠.
+        final equalOnly = isBool || variable is TextVariable;
         return d.updateCondition(
           id,
           conditionId,
           (c) => c.copyWith(
             variableId: variableId,
-            comparison: isBool && !c.comparison.isForBooleans
+            comparison: equalOnly && !c.comparison.isForBooleans
                 ? FmvComparison.equal
                 : c.comparison,
             value: isBool && c.value.trim().isEmpty ? 'true' : c.value,

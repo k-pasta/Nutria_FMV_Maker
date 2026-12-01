@@ -124,16 +124,21 @@ const kLogicSymbolScale = 1.6;
 List<FmvChangeOperation> operationsFor({
   required bool isBool,
   required bool simple,
+  bool isText = false,
 }) => [
-  for (final op in FmvChangeOperation.values)
-    if (isBool ? op.isForBooleans : op.isForNumbers)
-      if (!simple ||
-          !(op == FmvChangeOperation.power ||
-              op == FmvChangeOperation.absolute ||
-              op == FmvChangeOperation.and ||
-              op == FmvChangeOperation.or ||
-              op == FmvChangeOperation.xor))
-        op,
+  // Text is only set.
+  if (isText)
+    FmvChangeOperation.set
+  else
+    for (final op in FmvChangeOperation.values)
+      if (isBool ? op.isForBooleans : op.isForNumbers)
+        if (!simple ||
+            !(op == FmvChangeOperation.power ||
+                op == FmvChangeOperation.absolute ||
+                op == FmvChangeOperation.and ||
+                op == FmvChangeOperation.or ||
+                op == FmvChangeOperation.xor))
+          op,
 ];
 
 /// The comparisons offered for a variable of type [isBool].
@@ -207,10 +212,14 @@ class _ValueField extends ConsumerStatefulWidget {
     required this.hint,
     required this.onChanged,
     this.tooltip,
+    this.isText = false,
   });
 
   final String text;
   final bool isBool;
+
+  /// A text, not an expression (for text variables; `$name` shows one).
+  final bool isText;
   final bool isError;
   final String hint;
   final void Function(String text, {Object? mergeKey}) onChanged;
@@ -241,7 +250,9 @@ class _ValueFieldState extends ConsumerState<_ValueField> {
         text: widget.text,
         hint: widget.hint,
         isError: widget.isError,
-        expressionTypes: variableTypes(ref.watch(projectDocumentProvider)),
+        expressionTypes: widget.isText
+            ? null
+            : variableTypes(ref.watch(projectDocumentProvider)),
         onFocusChanged: (focused) {
           if (focused) _session = Object();
         },
@@ -336,9 +347,10 @@ class ChangeVariableNodeBody extends ConsumerWidget {
         .where((v) => v.id == node.variableId)
         .firstOrNull;
     final isBool = variable is BoolVariable;
+    final isText = variable is TextVariable;
     final problem = logicProblem(doc, node, simple: simple);
     final warning = logicWarning(doc, node);
-    final ops = operationsFor(isBool: isBool, simple: simple);
+    final ops = operationsFor(isBool: isBool, simple: simple, isText: isText);
     final gap = SizedBox(height: theme.dPanelPadding);
     return Padding(
       padding: EdgeInsets.all(theme.dPanelPadding),
@@ -371,8 +383,11 @@ class ChangeVariableNodeBody extends ConsumerWidget {
               child: _ValueField(
                 text: node.value,
                 isBool: isBool,
+                isText: isText,
                 isError: problem?.type == LogicProblemType.invalidExpression,
-                hint: node.operation == FmvChangeOperation.set
+                hint: isText
+                    ? t.logicTextHint
+                    : node.operation == FmvChangeOperation.set
                     ? t.logicNewValueHint
                     : t.logicByValueHint,
                 tooltip: problem != null
@@ -433,6 +448,7 @@ class CompareNodeBody extends ConsumerWidget {
             .where((v) => v.id == c.variableId)
             .firstOrNull;
         final isBool = variable is BoolVariable;
+        final isText = variable is TextVariable;
         final own = logicProblem(
           doc,
           node.copyWith(conditions: [c]),
@@ -451,7 +467,7 @@ class CompareNodeBody extends ConsumerWidget {
           _Row(
             child: _stepper(
               ref: ref,
-              values: comparisonsFor(isBool: isBool),
+              values: comparisonsFor(isBool: isBool || isText),
               current: c.comparison,
               label: comparisonSymbol,
               symbol: comparisonSymbol,
@@ -469,6 +485,7 @@ class CompareNodeBody extends ConsumerWidget {
                   child: _ValueField(
                     text: c.value,
                     isBool: isBool,
+                    isText: isText,
                     isError: own?.type == LogicProblemType.invalidExpression,
                     hint: t.logicValueHint,
                     tooltip: own == null ? null : logicProblemText(own, t),
