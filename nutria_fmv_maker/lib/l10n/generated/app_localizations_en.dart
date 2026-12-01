@@ -800,6 +800,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenNewChoiceScreen => 'New Choice Screen';
 
   @override
+  String get screenNewCreditsScreen => 'New Credits Screen';
+
+  @override
+  String get screenKindCredits => 'Credits';
+
+  @override
+  String get screenPresetClassicCredits => 'Title and Back';
+
+  @override
+  String get screenCreditsOpens => 'Opens';
+
+  @override
+  String get screenCreditsNothing =>
+      'Nothing yet: pick a video or a credits screen';
+
+  @override
+  String get issueCreditsUnlinked =>
+      'The Credits button opens nothing (link a video or a credits screen)';
+
+  @override
   String get screenNewEndChoiceScreen => 'New Pause Choice Screen';
 
   @override

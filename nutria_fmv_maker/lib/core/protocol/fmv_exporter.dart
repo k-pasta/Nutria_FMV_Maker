@@ -1,6 +1,7 @@
 // Turns a project into the .fmv that Nutria FMV Player plays. The file format
 // itself (and reading it) lives in the shared nutria_fmv_protocol package.
 import 'package:nutria_fmv_maker/core/document/edge.dart';
+import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/music.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
@@ -31,9 +32,14 @@ enum ExportIssueType {
   /// A branched node offers a single answer ("no-brainer") while that isn't
   /// allowed in the preferences.
   singleChoice,
+
+  /// A menu's Credits button opens nothing: no video or credits screen is
+  /// linked, or the linked one is gone. (Its id is the button's.)
+  creditsUnlinked,
 }
 
-/// One [ExportIssueType] on a specific node (by its editor id).
+/// One [ExportIssueType] on a specific node (by its editor id; for screen
+/// problems, the element's).
 typedef ExportIssue = ({ExportIssueType type, String nodeId});
 
 /// The exported project plus any issues found along the way.
@@ -197,12 +203,47 @@ FmvExport exportFmv(
           ? fmvScreenOf(document, document.screenOf(ScreenKind.saves))
           : const FmvMenuScreen(),
       screens: {
-        for (final id in usedScreens)
+        for (final id in {...usedScreens, ..._creditsScreens(document, issues)})
           id: fmvScreenOf(document, document.screenById(id)!),
       },
     ),
     issues: issues,
   );
+}
+
+/// The credits screens the menus' Credits buttons open; a button that opens
+/// nothing is an issue.
+Set<String> _creditsScreens(
+  ProjectDocument document,
+  List<ExportIssue> issues,
+) {
+  final used = <String>{};
+  for (final screen in document.screensOf(ScreenKind.menu)) {
+    for (final e in screen.elements) {
+      if (e.kind != ScreenElementKind.credits) continue;
+      switch (creditsTarget(document, e)) {
+        case final ScreenDesign s:
+          used.add(s.id);
+        case MediaAsset():
+          break;
+        case null:
+          issues.add((type: ExportIssueType.creditsUnlinked, nodeId: e.id));
+      }
+    }
+  }
+  return used;
+}
+
+/// What Credits button [element] opens: a video ([MediaAsset]), a credits
+/// screen ([ScreenDesign]), or `null` for nothing (unlinked, or gone).
+Object? creditsTarget(ProjectDocument document, ScreenElement element) {
+  final id = element.linkId;
+  if (id == null) return null;
+  if (document.mediaById(id) case final m? when m.isVideo) return m;
+  if (document.screenById(id) case final s? when s.kind == ScreenKind.credits) {
+    return s;
+  }
+  return null;
 }
 
 /// The settings of video node [node]: its own, else its color's, else the
@@ -264,6 +305,18 @@ FmvMenuScreen fmvScreenOf(ProjectDocument document, ScreenDesign screen) {
                     e.layout == FmvChoiceLayout.radial
                 ? e.rotation
                 : 0,
+            video: e.kind == ScreenElementKind.credits
+                ? switch (creditsTarget(document, e)) {
+                    final MediaAsset m => m.path,
+                    _ => null,
+                  }
+                : null,
+            screen: e.kind == ScreenElementKind.credits
+                ? switch (creditsTarget(document, e)) {
+                    final ScreenDesign s => s.id,
+                    _ => null,
+                  }
+                : null,
             style: FmvScreenStyle(
               fontSize: style.fontSize,
               bold: style.bold,

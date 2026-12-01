@@ -396,6 +396,8 @@ class FmvScreenElement {
     this.timerMode = FmvTimerMode.toStart,
     this.thickness,
     this.rotation = 0,
+    this.video,
+    this.screen,
     this.style = const FmvScreenStyle(),
   });
 
@@ -422,6 +424,14 @@ class FmvScreenElement {
   /// "choices" as a pie: how far it's turned, in degrees (0 to 180). (Added
   /// after the first screens.)
   final double rotation;
+
+  /// "credits": the video it plays (a path, like a node's), or …
+  final String? video;
+
+  /// … the credits screen it opens (an id in `FmvProject.screens`). (Both
+  /// added after the first screens.)
+  final String? screen;
+
   final FmvScreenStyle style;
 
   Map<String, Object?> toJson() => {
@@ -435,6 +445,8 @@ class FmvScreenElement {
         if (timerMode != FmvTimerMode.toStart) 'timerMode': timerMode.name,
         if (thickness != null) 'thickness': thickness,
         if (rotation != 0) 'rotation': rotation,
+        if (video != null) 'video': video,
+        if (screen != null) 'screen': screen,
         'style': style.toJson(),
       };
 
@@ -466,6 +478,8 @@ class FmvScreenElement {
           ? (json['thickness'] as num).toDouble()
           : null,
       rotation: number(json['rotation'], 0),
+      video: json['video'] is String ? json['video'] as String : null,
+      screen: json['screen'] is String ? json['screen'] as String : null,
       style: FmvScreenStyle.fromJson(
         style is Map ? Map<String, Object?>.from(style) : const {},
       ),

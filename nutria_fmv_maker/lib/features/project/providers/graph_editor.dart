@@ -161,6 +161,24 @@ class GraphEditor {
     return id;
   }
 
+  /// Links Credits button [elementId] to [linkId] (a video's or a credits
+  /// screen's id).
+  void setScreenElementLink(String elementId, String? linkId) => _document
+      .apply('Link credits', (d) => d.setScreenElementLink(elementId, linkId));
+
+  /// Makes a credits screen named [name] for Credits button [elementId],
+  /// links it, and designs it: one undo step.
+  void newCreditsScreenFor(String elementId, String name) {
+    final id = _newId();
+    _document.apply(
+      'New credits screen',
+      (d) => d
+          .addScreen(ScreenKind.credits, id, name, _newId)
+          .setScreenElementLink(elementId, id),
+    );
+    _ref.read(selectedScreenProvider.notifier).select(id);
+  }
+
   void renameScreen(String id, String name, {Object? mergeKey}) =>
       _document.apply(
         'Rename screen',

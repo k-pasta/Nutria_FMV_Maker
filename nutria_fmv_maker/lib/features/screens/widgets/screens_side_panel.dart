@@ -37,6 +37,7 @@ String screenPresetLabel(ScreenPreset preset, AppLocalizations t) =>
       ScreenPreset.classicSettings => t.screenPresetClassicSettings,
       ScreenPreset.classicSaves => t.screenPresetClassicSaves,
       ScreenPreset.classicSubtitles => t.screenPresetClassicSubtitles,
+      ScreenPreset.classicCredits => t.screenPresetClassicCredits,
     };
 
 /// The screens, styles and layout presets, for the Design section.
@@ -141,6 +142,8 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
           for (final s in doc.screensOf(kind)) screenEntry(s),
           if (kind == ScreenKind.choice)
             addButton(kind, t.screenNewChoiceScreen),
+          if (kind == ScreenKind.credits)
+            addButton(kind, t.screenNewCreditsScreen),
         ],
       DesignGroupHeader(groupKey: 'styles', text: t.screenStyles),
       if (!collapsed.contains('styles')) ...[

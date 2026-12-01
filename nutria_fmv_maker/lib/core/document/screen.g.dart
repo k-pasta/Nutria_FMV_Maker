@@ -55,6 +55,7 @@ _ScreenElement _$ScreenElementFromJson(Map<String, dynamic> json) =>
           FmvTimerMode.toStart,
       thickness: (json['thickness'] as num?)?.toDouble() ?? 0.012,
       rotation: (json['rotation'] as num?)?.toDouble() ?? 0.0,
+      linkId: json['linkId'] as String?,
     );
 
 Map<String, dynamic> _$ScreenElementToJson(_ScreenElement instance) =>
@@ -71,6 +72,7 @@ Map<String, dynamic> _$ScreenElementToJson(_ScreenElement instance) =>
       'timerMode': _$FmvTimerModeEnumMap[instance.timerMode]!,
       'thickness': instance.thickness,
       'rotation': instance.rotation,
+      'linkId': instance.linkId,
     };
 
 const _$ScreenElementKindEnumMap = {
@@ -183,6 +185,7 @@ const _$ScreenKindEnumMap = {
   ScreenKind.settings: 'settings',
   ScreenKind.saves: 'saves',
   ScreenKind.subtitles: 'subtitles',
+  ScreenKind.credits: 'credits',
 };
 
 const _$FmvScreenEntranceEnumMap = {

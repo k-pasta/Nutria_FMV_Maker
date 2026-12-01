@@ -29,13 +29,17 @@ enum ScreenKind {
   saves,
 
   /// How subtitles look and where they show: over the video, like answers.
-  subtitles;
+  subtitles,
+
+  /// What a menu's Credits button opens (when it isn't a video): any
+  /// number of them, like answer screens.
+  credits;
 
   /// Whether the screen shows over the playing video (answers, subtitles).
   bool get overVideo => this == choice || this == subtitles;
 
   /// Whether a project can have more than one screen of this kind.
-  bool get isMultiple => this == choice;
+  bool get isMultiple => this == choice || this == credits;
 
   /// The id of the screen of this kind every project has (or gets when its
   /// buttons appear).
@@ -77,6 +81,11 @@ enum ScreenElementKind {
 /// The elements each kind of screen can have, in the order of its tray.
 const kScreenElementKinds = {
   ScreenKind.subtitles: [ScreenElementKind.caption],
+  ScreenKind.credits: [
+    ScreenElementKind.title,
+    ScreenElementKind.text,
+    ScreenElementKind.back,
+  ],
   ScreenKind.menu: [
     ScreenElementKind.title,
     ScreenElementKind.description,
@@ -125,6 +134,7 @@ const kScreenElementKinds = {
 /// every kind but [ScreenElementKind.text] anyway.)
 const kRequiredScreenElements = {
   ScreenKind.subtitles: {ScreenElementKind.caption},
+  ScreenKind.credits: {ScreenElementKind.back},
   ScreenKind.menu: {ScreenElementKind.start},
   ScreenKind.choice: {
     ScreenElementKind.question,
@@ -269,6 +279,10 @@ abstract class ScreenElement with _$ScreenElement {
     /// [ScreenElementKind.choices] as a pie: how far it's turned, in
     /// degrees (0 to 180).
     @Default(0.0) double rotation,
+
+    /// [ScreenElementKind.credits]: what it opens, an imported video's id
+    /// or a credits screen's id; `null` until linked (an export problem).
+    String? linkId,
   }) = _ScreenElement;
 
   factory ScreenElement.fromJson(Map<String, dynamic> json) =>

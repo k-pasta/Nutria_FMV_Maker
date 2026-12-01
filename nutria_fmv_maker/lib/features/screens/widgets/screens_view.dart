@@ -63,6 +63,7 @@ String screenKindLabel(ScreenKind kind, AppLocalizations t) => switch (kind) {
   ScreenKind.settings => t.screenKindSettings,
   ScreenKind.saves => t.screenKindSaves,
   ScreenKind.subtitles => t.screenKindSubtitles,
+  ScreenKind.credits => t.screenKindCredits,
 };
 
 /// The name of [screen]: the author's, or its kind's.

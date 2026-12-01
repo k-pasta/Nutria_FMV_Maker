@@ -4,8 +4,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
+import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
@@ -123,6 +125,54 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
   /// screen's height or width, or an opacity): typed, stepped by [step]
   /// with the arrows, or dragged (one undo step per drag), kept within [min]
   /// and [max].
+  /// What Credits button [element] opens: a video or a credits screen (or
+  /// a new one); red while it opens nothing, which is an export problem.
+  Widget _creditsLink(ProjectDocument doc, ScreenElement element) {
+    final t = AppLocalizations.of(context);
+    final editor = ref.read(graphEditorProvider);
+    final screens = doc.screensOf(ScreenKind.credits);
+    final videos = [
+      for (final m in doc.media)
+        if (m.isVideo) m,
+    ];
+    final options = <(String, VoidCallback)>[
+      (
+        '+ ${t.screenNewCreditsScreen}',
+        () => editor.newCreditsScreenFor(
+          element.id,
+          t.screenNewScreenName(
+            screenKindLabel(ScreenKind.credits, t),
+            screens.length + 1,
+          ),
+        ),
+      ),
+      for (final s in screens)
+        (
+          screenLabel(s, t),
+          () => editor.setScreenElementLink(element.id, s.id),
+        ),
+      for (final m in videos)
+        (m.fileName, () => editor.setScreenElementLink(element.id, m.id)),
+    ];
+    final label = switch (creditsTarget(doc, element)) {
+      final ScreenDesign s => screenLabel(s, t),
+      final MediaAsset m => m.fileName,
+      _ => t.screenCreditsNothing,
+    };
+    return NutriaSettingRow(
+      label: t.screenCreditsOpens,
+      value: '',
+      field: NutriaSearchMenu(
+        label: label,
+        isError: creditsTarget(doc, element) == null,
+        options: [for (final (name, _) in options) name],
+        searchHint: t.logicSearchVariables,
+        onSelected: (i) => options[i].$2(),
+        onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
+      ),
+    );
+  }
+
   /// The speed of [effect] (breathing, wiggling, a vignette's beat), in
   /// beats per minute, on a slider; a drag is one undo step.
   Widget _speed(ScreenEffect effect) {
@@ -667,6 +717,8 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
             ),
           ],
         ),
+        if (element.kind == ScreenElementKind.credits)
+          _creditsLink(doc, element),
         if (!isChoices && !isTimer && element.kind != ScreenElementKind.saves)
           NutriaTextField(
             key: ValueKey('text-${element.id}'),

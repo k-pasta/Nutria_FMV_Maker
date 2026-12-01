@@ -804,6 +804,26 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenNewChoiceScreen => 'Νέα Οθόνη Επιλογής';
 
   @override
+  String get screenNewCreditsScreen => 'Νέα Οθόνη Τίτλων Τέλους';
+
+  @override
+  String get screenKindCredits => 'Τίτλοι Τέλους';
+
+  @override
+  String get screenPresetClassicCredits => 'Τίτλος και Πίσω';
+
+  @override
+  String get screenCreditsOpens => 'Ανοίγει';
+
+  @override
+  String get screenCreditsNothing =>
+      'Τίποτα ακόμα: επιλέξτε βίντεο ή οθόνη τίτλων τέλους';
+
+  @override
+  String get issueCreditsUnlinked =>
+      'Το κουμπί Τίτλοι Τέλους δεν ανοίγει τίποτα (συνδέστε βίντεο ή οθόνη τίτλων τέλους)';
+
+  @override
   String get screenNewEndChoiceScreen => 'Νέα Οθόνη Επιλογής σε Παύση';
 
   @override

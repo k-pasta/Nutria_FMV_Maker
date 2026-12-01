@@ -22,7 +22,8 @@ enum ScreenPreset {
   cornerPause(ScreenKind.pause),
   classicSettings(ScreenKind.settings),
   classicSaves(ScreenKind.saves),
-  classicSubtitles(ScreenKind.subtitles);
+  classicSubtitles(ScreenKind.subtitles),
+  classicCredits(ScreenKind.credits);
 
   const ScreenPreset(this.kind);
 
@@ -36,6 +37,7 @@ enum ScreenPreset {
     ScreenKind.settings => classicSettings,
     ScreenKind.saves => classicSaves,
     ScreenKind.subtitles => classicSubtitles,
+    ScreenKind.credits => classicCredits,
   };
 }
 
@@ -185,6 +187,10 @@ List<_Place> _presetPlaces(ScreenPreset preset) => switch (preset) {
   ],
   ScreenPreset.classicSubtitles => [
     _at(ScreenElementKind.caption, 0.5, 0.88, 0.8),
+  ],
+  ScreenPreset.classicCredits => [
+    _at(ScreenElementKind.title, 0.5, 0.18, 0.7),
+    _at(ScreenElementKind.back, 0.5, 0.85, 0.22),
   ],
   ScreenPreset.classicSaves => [
     _at(ScreenElementKind.title, 0.5, 0.18, 0.7),
@@ -544,6 +550,11 @@ extension ScreenOps on ProjectDocument {
 
   /// Whether screen [id] can be deleted: an answer screen other than the
   /// first of its kind.
+  /// Links Credits button [elementId] to [linkId]: a video's id, a credits
+  /// screen's id, or `null` for nothing.
+  ProjectDocument setScreenElementLink(String elementId, String? linkId) =>
+      _element(elementId, (e) => e.copyWith(linkId: linkId));
+
   bool canRemoveScreen(String id) {
     final screen = screenById(id);
     return screen != null &&

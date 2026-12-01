@@ -185,7 +185,7 @@ void main() {
       expect(read.effect(FmvScreenEffect.vignette)!.throb, 0.5);
       expect(read.effect(FmvScreenEffect.wiggle), isNull);
       expect(
-        FmvEffect(FmvScreenEffect.pulse).beatsPerMinute,
+        const FmvEffect(FmvScreenEffect.pulse).beatsPerMinute,
         FmvEffect.defaultBpm(FmvScreenEffect.pulse),
       );
       expect(
@@ -204,6 +204,16 @@ void main() {
         reason: 'the single effect of earlier files',
       );
       expect(read.elements.single.rotation, 45);
+      const credits = FmvScreenElement(
+        kind: 'credits',
+        x: 0.5,
+        y: 0.8,
+        width: 0.3,
+        screen: 'roll',
+      );
+      final back = FmvScreenElement.fromJson(credits.toJson())!;
+      expect(back.screen, 'roll');
+      expect(back.video, isNull);
       expect(const FmvMenuScreen().toJson().keys, ['elements']);
     });
   });

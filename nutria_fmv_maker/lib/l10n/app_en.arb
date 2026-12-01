@@ -403,6 +403,12 @@
   "screenPresetClassicSettings": "Classic Settings",
   "screenPresetClassicSaves": "Classic Saved Games",
   "screenNewChoiceScreen": "New Choice Screen",
+  "screenNewCreditsScreen": "New Credits Screen",
+  "screenKindCredits": "Credits",
+  "screenPresetClassicCredits": "Title and Back",
+  "screenCreditsOpens": "Opens",
+  "screenCreditsNothing": "Nothing yet: pick a video or a credits screen",
+  "issueCreditsUnlinked": "The Credits button opens nothing (link a video or a credits screen)",
   "screenNewEndChoiceScreen": "New Pause Choice Screen",
   "screenNewScreenName": "{kind} {number}",
   "@screenNewScreenName": {

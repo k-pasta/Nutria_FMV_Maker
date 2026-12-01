@@ -1534,6 +1534,42 @@ abstract class AppLocalizations {
   /// **'New Choice Screen'**
   String get screenNewChoiceScreen;
 
+  /// No description provided for @screenNewCreditsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'New Credits Screen'**
+  String get screenNewCreditsScreen;
+
+  /// No description provided for @screenKindCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get screenKindCredits;
+
+  /// No description provided for @screenPresetClassicCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Title and Back'**
+  String get screenPresetClassicCredits;
+
+  /// No description provided for @screenCreditsOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens'**
+  String get screenCreditsOpens;
+
+  /// No description provided for @screenCreditsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet: pick a video or a credits screen'**
+  String get screenCreditsNothing;
+
+  /// No description provided for @issueCreditsUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'The Credits button opens nothing (link a video or a credits screen)'**
+  String get issueCreditsUnlinked;
+
   /// No description provided for @screenNewEndChoiceScreen.
   ///
   /// In en, this message translates to:

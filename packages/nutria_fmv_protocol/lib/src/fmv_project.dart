@@ -82,9 +82,10 @@ class FmvProject {
   /// screens.)
   final FmvMenuScreen subtitlesScreen;
 
-  /// More answer screens, by id ("Screens" → "more"), for nodes whose
-  /// `screen` names one; the others use [choiceScreen]. (Added after the
-  /// first screens.)
+  /// More screens, by id ("Screens" → "more"): answer screens for nodes
+  /// whose `screen` names one (the others use [choiceScreen]), and the
+  /// credits screens "credits" buttons open. (Added after the first
+  /// screens.)
   final Map<String, FmvMenuScreen> screens;
 
   /// The answer screen of [node]: the one it names, else [choiceScreen].

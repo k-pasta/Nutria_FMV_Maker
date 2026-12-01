@@ -805,6 +805,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenNewChoiceScreen => 'Nouvel écran de choix';
 
   @override
+  String get screenNewCreditsScreen => 'Nouvel écran de générique';
+
+  @override
+  String get screenKindCredits => 'Générique';
+
+  @override
+  String get screenPresetClassicCredits => 'Titre et Retour';
+
+  @override
+  String get screenCreditsOpens => 'Ouvre';
+
+  @override
+  String get screenCreditsNothing =>
+      'Rien encore : choisissez une vidéo ou un écran de générique';
+
+  @override
+  String get issueCreditsUnlinked =>
+      'Le bouton Générique n\'ouvre rien (liez une vidéo ou un écran de générique)';
+
+  @override
   String get screenNewEndChoiceScreen => 'Nouvel écran de choix en pause';
 
   @override

@@ -13,6 +13,7 @@ String exportIssueText(ExportIssueType type, AppLocalizations t) =>
       ExportIssueType.unconnectedChoice => t.issueUnconnectedChoice,
       ExportIssueType.invalidLogic => t.issueInvalidLogic,
       ExportIssueType.singleChoice => t.issueSingleChoice,
+      ExportIssueType.creditsUnlinked => t.issueCreditsUnlinked,
     };
 
 /// A node as the author knows it: its name, else what its strip shows,
