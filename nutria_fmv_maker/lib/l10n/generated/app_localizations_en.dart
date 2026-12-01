@@ -902,13 +902,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenText => 'Text';
 
   @override
-  String get screenBackdrop => 'Preview background';
+  String get screenBackdrop => 'Behind';
 
   @override
   String get screenBackdropNone => 'Nothing';
 
   @override
   String get screenBackdropFrame => 'Video player\'s frame';
+
+  @override
+  String get screenBackdropFrameMissing =>
+      'open the designer while the video player shows a video';
+
+  @override
+  String get screenBackdropNodeMissing => 'select a branched video node first';
 
   @override
   String get screenOverlayNote =>

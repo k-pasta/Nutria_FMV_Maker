@@ -26,7 +26,6 @@ import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_number_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_setting_row.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:nutria_fmv_screens/nutria_fmv_screens.dart';
@@ -361,34 +360,15 @@ class _TrayButton extends StatelessWidget {
   }
 }
 
-/// Below the stage: how the screen is previewed (on the left) and the
-/// full-screen previews (on the right). For answer screens: the number of
-/// answers, long answers and the question (toggles), what's behind the
-/// screen, and where the settings come from.
+/// Below the stage, in one row (wrapping in a narrow window): play, and
+/// what answer screens are previewed with (the number of answers, long
+/// answers, the question, what's behind, where the settings come from) on
+/// the left; the full-screen previews on the right.
 class _PreviewBar extends ConsumerWidget {
   const _PreviewBar();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.appTheme;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // The two buttons at the right take this much.
-        final room =
-            constraints.maxWidth -
-            theme.dButtonHeight * 3 -
-            theme.dPanelPadding * 4;
-        double cell(double width) => width.clamp(0, room.clamp(0, width));
-        return _bar(context, ref, cell);
-      },
-    );
-  }
-
-  Widget _bar(
-    BuildContext context,
-    WidgetRef ref,
-    double Function(double width) cell,
-  ) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
     final screen = ref.watch(designedScreenProvider);
@@ -399,126 +379,171 @@ class _PreviewBar extends ConsumerWidget {
     final playing = ref.watch(designerPlaybackProvider);
     final usesNodeAnswers =
         setup.node?.choices.any((c) => c.text.trim().isNotEmpty) ?? false;
-    Widget toggle(String label, bool on, VoidCallback onTap) => NutriaButton(
+    final gap = SizedBox(width: theme.dPanelPadding);
+    Widget label(String text) => Padding(
+      padding: EdgeInsets.only(right: theme.dPanelPadding),
+      child: NutriaText(text: text, state: NutriaTextState.inactive),
+    );
+    Widget toggle(String text, bool on, VoidCallback onTap) => NutriaButton(
       isAccented: on,
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: theme.dTextfieldPadding),
         child: NutriaText(
-          text: label,
+          text: text,
           state: on ? NutriaTextState.onAccent : NutriaTextState.normal,
         ),
       ),
     );
-    // The preview choices on the left, the full-screen buttons on the
-    // right; in a narrow window the buttons go below.
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.end,
+    // Each group keeps together while it fits, and wraps when it doesn't.
+    Widget group(List<Widget> children) => Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       runSpacing: theme.dPanelPadding,
-      children: [
-        Wrap(
-          spacing: theme.dPanelPadding,
-          runSpacing: theme.dPanelPadding,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (answering) ...[
-              if (!usesNodeAnswers) ...[
-                SizedBox(
-                  width: cell(180),
-                  child: NutriaSettingRow(
-                    label: t.screenPreviewAnswers,
-                    value: '',
-                    field: NutriaNumberField(
-                      text: '${scenario.answers}',
-                      onStep: (d) => notifier.setAnswers(scenario.answers + d),
-                      onChanged: (text) {
-                        if (int.tryParse(text) case final n?) {
-                          notifier.setAnswers(n);
-                        }
-                      },
+      children: children,
+    );
+    final previews = group([
+      NutriaButton.icon(
+        icon: Icons.fit_screen,
+        tooltip: t.screenFullScreenPreview,
+        onTap: () => showScreenPreview(context, ref),
+      ),
+      gap,
+      NutriaButton.icon(
+        icon: Icons.fullscreen,
+        tooltip: t.screenRealFullScreenPreview,
+        onTap: () => showScreenPreview(context, ref, realFullScreen: true),
+      ),
+    ]);
+    return Container(
+      padding: EdgeInsets.all(theme.dPanelPadding),
+      decoration: BoxDecoration(
+        color: theme.cPanel,
+        borderRadius: BorderRadius.circular(theme.dPanelBorderRadius),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Narrow: the previews go in with the rest.
+          final narrow = constraints.maxWidth < 500;
+          final settings = Wrap(
+            spacing: theme.dSectionPadding * 2,
+            runSpacing: theme.dPanelPadding,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (answering) ...[
+                NutriaButton.icon(
+                  icon: playing ? Icons.stop : Icons.play_arrow,
+                  isAccented: playing,
+                  tooltip: playing ? t.screenStopPlayback : t.screenPlayback,
+                  onTap: ref.read(designerPlaybackProvider.notifier).toggle,
+                ),
+                group([
+                  if (!usesNodeAnswers) ...[
+                    label(t.screenPreviewAnswers),
+                    SizedBox(
+                      width: theme.dButtonHeight * 3,
+                      child: NutriaNumberField(
+                        text: '${scenario.answers}',
+                        onStep: (d) =>
+                            notifier.setAnswers(scenario.answers + d),
+                        onChanged: (text) {
+                          if (int.tryParse(text) case final n?) {
+                            notifier.setAnswers(n);
+                          }
+                        },
+                      ),
                     ),
+                    gap,
+                    toggle(
+                      t.screenPreviewLong,
+                      scenario.longText,
+                      notifier.toggleLongText,
+                    ),
+                    gap,
+                  ],
+                  toggle(
+                    t.screenPreviewQuestion,
+                    scenario.question,
+                    notifier.toggleQuestion,
                   ),
-                ),
-                toggle(
-                  t.screenPreviewLong,
-                  scenario.longText,
-                  notifier.toggleLongText,
-                ),
+                ]),
+                group([label(t.screenBackdrop), const _BackdropPicker()]),
+                group([
+                  label(t.screenPreviewSettings),
+                  const SizedBox(width: 200, child: _SettingsSourcePicker()),
+                ]),
               ],
-              toggle(
-                t.screenPreviewQuestion,
-                scenario.question,
-                notifier.toggleQuestion,
-              ),
-              SizedBox(width: cell(240), child: const _BackdropPicker()),
-              SizedBox(width: cell(280), child: const _SettingsSourcePicker()),
+              if (narrow) previews,
             ],
-          ],
-        ),
-        Wrap(
-          spacing: theme.dPanelPadding,
-          runSpacing: theme.dPanelPadding,
-          children: [
-            if (answering)
-              NutriaButton.icon(
-                icon: playing ? Icons.stop : Icons.play_arrow,
-                isAccented: playing,
-                tooltip: playing ? t.screenStopPlayback : t.screenPlayback,
-                onTap: ref.read(designerPlaybackProvider.notifier).toggle,
-              ),
-            NutriaButton.icon(
-              icon: Icons.fit_screen,
-              tooltip: t.screenFullScreenPreview,
-              onTap: () => showScreenPreview(context, ref),
-            ),
-            NutriaButton.icon(
-              icon: Icons.fullscreen,
-              tooltip: t.screenRealFullScreenPreview,
-              onTap: () =>
-                  showScreenPreview(context, ref, realFullScreen: true),
-            ),
-          ],
-        ),
-      ],
+          );
+          if (narrow) return settings;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: settings),
+              gap,
+              previews,
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
-/// Picks the preview background: nothing, the video player's frame, or the
-/// preview node's video.
+/// Picks the preview background, as three icon buttons: nothing, the video
+/// player's frame, or the preview node's video. One that isn't there yet
+/// says how to get it.
 class _BackdropPicker extends ConsumerWidget {
   const _BackdropPicker();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.appTheme;
     final t = AppLocalizations.of(context);
     final backdrop = ref.watch(designerBackdropProvider);
     final notifier = ref.read(designerBackdropProvider.notifier);
     final hasNode = ref.watch(previewSetupProvider).node != null;
-    final kinds = [
-      DesignerBackdrop.none,
-      if (backdrop.frame != null) DesignerBackdrop.frame,
-      if (hasNode) DesignerBackdrop.node,
-    ];
-    String name(DesignerBackdrop kind) => switch (kind) {
-      DesignerBackdrop.none => t.screenBackdropNone,
-      DesignerBackdrop.frame => t.screenBackdropFrame,
-      DesignerBackdrop.node => t.screenBackdropNode,
+    // What's shown: the picked one, or nothing while it isn't there.
+    final shown = switch (backdrop.kind) {
+      DesignerBackdrop.frame when backdrop.frame == null =>
+        DesignerBackdrop.none,
+      DesignerBackdrop.node when !hasNode => DesignerBackdrop.none,
+      final kind => kind,
     };
-    final current = kinds.contains(backdrop.kind)
-        ? backdrop.kind
-        : DesignerBackdrop.none;
-    return NutriaSettingRow(
-      label: t.screenBackdrop,
-      value: '',
-      field: NutriaSearchMenu(
-        label: name(current),
-        options: [for (final k in kinds) name(k)],
-        searchHint: t.logicSearchVariables,
-        onSelected: (i) => notifier.show(kinds[i]),
-        onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
+    Widget option(
+      DesignerBackdrop kind,
+      IconData icon,
+      String tooltip, {
+      bool available = true,
+      String? missing,
+    }) => Padding(
+      padding: EdgeInsets.only(right: theme.dPanelPadding / 2),
+      child: NutriaButton.icon(
+        icon: icon,
+        isAccented: shown == kind,
+        tooltip: available ? tooltip : '$tooltip: $missing',
+        onTap: available ? () => notifier.show(kind) : () {},
       ),
+    );
+    return Wrap(
+      runSpacing: theme.dPanelPadding / 2,
+      children: [
+        option(DesignerBackdrop.none, Icons.block, t.screenBackdropNone),
+        option(
+          DesignerBackdrop.frame,
+          Icons.image_outlined,
+          t.screenBackdropFrame,
+          available: backdrop.frame != null,
+          missing: t.screenBackdropFrameMissing,
+        ),
+        option(
+          DesignerBackdrop.node,
+          Icons.movie_outlined,
+          t.screenBackdropNode,
+          available: hasNode,
+          missing: t.screenBackdropNodeMissing,
+        ),
+      ],
     );
   }
 }
@@ -546,16 +571,12 @@ class _SettingsSourcePicker extends ConsumerWidget {
     final label = source.useNode && node != null
         ? nodeLabel(doc, node, t)
         : groupName(swatches.contains(source.swatch) ? source.swatch : 0);
-    return NutriaSettingRow(
-      label: t.screenPreviewSettings,
-      value: '',
-      field: NutriaSearchMenu(
-        label: label,
-        options: [for (final (name, _) in options) name],
-        searchHint: t.logicSearchVariables,
-        onSelected: (i) => options[i].$2(),
-        onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
-      ),
+    return NutriaSearchMenu(
+      label: label,
+      options: [for (final (name, _) in options) name],
+      searchHint: t.logicSearchVariables,
+      onSelected: (i) => options[i].$2(),
+      onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
     );
   }
 }

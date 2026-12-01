@@ -105,44 +105,65 @@ const kPanKeys = [
   (key: SingleActivator(LogicalKeyboardKey.arrowDown), direction: Offset(0, 1)),
 ];
 
+/// What a shortcut does: returns whether it applied. One that doesn't
+/// (typing in a field, another view) lets the key go on, so the focused
+/// widget (a text field's cursor keys) still gets it.
+typedef AppShortcut = bool Function();
+
 /// Key bindings for [commands].
-Map<ShortcutActivator, VoidCallback> appShortcuts(AppCommands commands) => {
-  kShortcutNew: commands.newProject,
-  kShortcutOpen: commands.open,
-  kShortcutSave: commands.save,
-  kShortcutSaveAs: commands.saveAs,
-  kShortcutExport: commands.export,
-  kShortcutExit: commands.exitApp,
-  kShortcutUndo: commands.undo,
-  kShortcutRedo: commands.redo,
-  kShortcutRedoAlt: commands.redo,
-  kShortcutDelete: commands.deleteSelection,
-  kShortcutDisconnect: commands.disconnectSelection,
-  kShortcutRename: commands.renameSelected,
-  kShortcutGraphView: () => commands.showView(EditorView.graph),
-  kShortcutScreensView: () => commands.showView(EditorView.screens),
-  kShortcutCopy: commands.copy,
-  kShortcutCut: commands.cut,
-  kShortcutPaste: commands.paste,
-  kShortcutDuplicate: commands.duplicate,
-  kShortcutSelectAll: commands.selectAll,
-  kShortcutGridSnapping: commands.toggleGridSnapping,
-  kShortcutLeftPanel: () => commands.togglePanel(PanelSide.left),
-  kShortcutRightPanel: () => commands.togglePanel(PanelSide.right),
-  kShortcutFrameSelected: commands.frameSelected,
-  kShortcutFrameAll: commands.frameAll,
-  kShortcutPlayPause: commands.playPause,
-  kShortcutSeekBack: _notTyping(() => commands.seekBy(-kSeekStep)),
-  kShortcutSeekForward: _notTyping(() => commands.seekBy(kSeekStep)),
-  kShortcutVolumeUp: _notTyping(() => commands.changeVolume(kVolumeStep)),
-  kShortcutVolumeDown: _notTyping(() => commands.changeVolume(-kVolumeStep)),
-  for (final key in kShortcutZoomIn)
-    key: () => commands.zoomCanvas(zoomIn: true),
-  for (final key in kShortcutZoomOut)
-    key: () => commands.zoomCanvas(zoomIn: false),
-  for (final (:key, :direction) in kPanKeys)
-    key: _notTyping(() => commands.panCanvas(direction)),
-};
+Map<ShortcutActivator, AppShortcut> appShortcuts(
+  AppCommands commands,
+  bool Function() inGraphView,
+) {
+  AppShortcut always(VoidCallback action) => () {
+    action();
+    return true;
+  };
+  // The canvas and the previewed video: only in the node graph, and not
+  // while typing (a field uses arrows and Space itself).
+  AppShortcut inGraph(VoidCallback action) => () {
+    if (!inGraphView() || isTyping()) return false;
+    action();
+    return true;
+  };
+  return {
+    kShortcutNew: always(commands.newProject),
+    kShortcutOpen: always(commands.open),
+    kShortcutSave: always(commands.save),
+    kShortcutSaveAs: always(commands.saveAs),
+    kShortcutExport: always(commands.export),
+    kShortcutExit: always(commands.exitApp),
+    kShortcutUndo: always(commands.undo),
+    kShortcutRedo: always(commands.redo),
+    kShortcutRedoAlt: always(commands.redo),
+    kShortcutDelete: always(commands.deleteSelection),
+    kShortcutDisconnect: always(commands.disconnectSelection),
+    kShortcutRename: always(commands.renameSelected),
+    kShortcutGraphView: always(() => commands.showView(EditorView.graph)),
+    kShortcutScreensView: always(() => commands.showView(EditorView.screens)),
+    kShortcutCopy: always(commands.copy),
+    kShortcutCut: always(commands.cut),
+    kShortcutPaste: always(commands.paste),
+    kShortcutDuplicate: always(commands.duplicate),
+    kShortcutSelectAll: always(commands.selectAll),
+    kShortcutGridSnapping: always(commands.toggleGridSnapping),
+    kShortcutLeftPanel: always(() => commands.togglePanel(PanelSide.left)),
+    kShortcutRightPanel: always(() => commands.togglePanel(PanelSide.right)),
+    kShortcutFrameSelected: always(commands.frameSelected),
+    kShortcutFrameAll: always(commands.frameAll),
+    kShortcutPlayPause: inGraph(commands.playPause),
+    kShortcutSeekBack: inGraph(() => commands.seekBy(-kSeekStep)),
+    kShortcutSeekForward: inGraph(() => commands.seekBy(kSeekStep)),
+    kShortcutVolumeUp: inGraph(() => commands.changeVolume(kVolumeStep)),
+    kShortcutVolumeDown: inGraph(() => commands.changeVolume(-kVolumeStep)),
+    for (final key in kShortcutZoomIn)
+      key: always(() => commands.zoomCanvas(zoomIn: true)),
+    for (final key in kShortcutZoomOut)
+      key: always(() => commands.zoomCanvas(zoomIn: false)),
+    for (final (:key, :direction) in kPanKeys)
+      key: inGraph(() => commands.panCanvas(direction)),
+  };
+}
 
 /// Whether the keyboard focus is in a text field.
 bool isTyping() {
@@ -153,9 +174,28 @@ bool isTyping() {
       context.findAncestorWidgetOfExactType<EditableText>() != null;
 }
 
-/// [action], except while typing: arrow keys a text field leaves unused
-/// (Up in a one-line field, Left at its start) must not move the canvas or
-/// the video.
-VoidCallback _notTyping(VoidCallback action) => () {
-  if (!isTyping()) action();
-};
+/// Runs [bindings] for the keys that reach it. Unlike `CallbackShortcuts`,
+/// a binding that doesn't apply leaves the key unhandled, so it goes on to
+/// the text editing shortcuts above (a field's cursor keys).
+class AppShortcuts extends StatelessWidget {
+  const AppShortcuts({super.key, required this.bindings, required this.child});
+
+  final Map<ShortcutActivator, AppShortcut> bindings;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: (node, event) {
+      if (event is KeyUpEvent) return KeyEventResult.ignored;
+      for (final MapEntry(key: activator, value: run) in bindings.entries) {
+        if (activator.accepts(event, HardwareKeyboard.instance)) {
+          return run() ? KeyEventResult.handled : KeyEventResult.ignored;
+        }
+      }
+      return KeyEventResult.ignored;
+    },
+    child: child,
+  );
+}

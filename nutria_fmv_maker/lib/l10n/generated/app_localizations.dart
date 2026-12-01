@@ -1729,7 +1729,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenBackdrop.
   ///
   /// In en, this message translates to:
-  /// **'Preview background'**
+  /// **'Behind'**
   String get screenBackdrop;
 
   /// No description provided for @screenBackdropNone.
@@ -1743,6 +1743,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Video player\'s frame'**
   String get screenBackdropFrame;
+
+  /// No description provided for @screenBackdropFrameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'open the designer while the video player shows a video'**
+  String get screenBackdropFrameMissing;
+
+  /// No description provided for @screenBackdropNodeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'select a branched video node first'**
+  String get screenBackdropNodeMissing;
 
   /// No description provided for @screenOverlayNote.
   ///

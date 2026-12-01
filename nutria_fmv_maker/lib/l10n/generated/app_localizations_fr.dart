@@ -908,13 +908,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenText => 'Texte';
 
   @override
-  String get screenBackdrop => 'Arrière-plan de l\'aperçu';
+  String get screenBackdrop => 'Derrière';
 
   @override
   String get screenBackdropNone => 'Rien';
 
   @override
   String get screenBackdropFrame => 'Image du lecteur vidéo';
+
+  @override
+  String get screenBackdropFrameMissing =>
+      'ouvrez le concepteur pendant que le lecteur affiche une vidéo';
+
+  @override
+  String get screenBackdropNodeMissing =>
+      'sélectionnez d\'abord un nœud vidéo à choix';
 
   @override
   String get screenOverlayNote =>

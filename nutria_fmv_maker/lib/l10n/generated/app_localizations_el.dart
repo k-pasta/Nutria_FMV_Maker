@@ -907,13 +907,21 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenText => 'Κείμενο';
 
   @override
-  String get screenBackdrop => 'Φόντο προεπισκόπησης';
+  String get screenBackdrop => 'Από πίσω';
 
   @override
   String get screenBackdropNone => 'Τίποτα';
 
   @override
   String get screenBackdropFrame => 'Καρέ του προβολέα';
+
+  @override
+  String get screenBackdropFrameMissing =>
+      'ανοίξτε τον σχεδιαστή ενώ το πρόγραμμα αναπαραγωγής δείχνει ένα βίντεο';
+
+  @override
+  String get screenBackdropNodeMissing =>
+      'επιλέξτε πρώτα έναν κόμβο βίντεο με επιλογές';
 
   @override
   String get screenOverlayNote =>

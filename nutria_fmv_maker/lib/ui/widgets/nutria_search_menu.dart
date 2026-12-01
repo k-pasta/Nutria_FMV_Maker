@@ -72,6 +72,7 @@ class _NutriaSearchMenuState extends State<NutriaSearchMenu> {
     _entry = OverlayEntry(
       builder: (_) => _SearchPanel(
         at: bottomLeft,
+        top: topLeft.dy,
         minWidth: math.max(
           180,
           (box.localToGlobal(Offset(box.size.width, 0)) - topLeft).dx,
@@ -114,6 +115,7 @@ class _NutriaSearchMenuState extends State<NutriaSearchMenu> {
 class _SearchPanel extends StatefulWidget {
   const _SearchPanel({
     required this.at,
+    required this.top,
     required this.minWidth,
     required this.options,
     required this.onPicked,
@@ -122,7 +124,10 @@ class _SearchPanel extends StatefulWidget {
     this.emptyText,
   });
 
+  /// Below the button (where it opens), and the button's top (where it
+  /// opens upwards when there's more room above, near the window's bottom).
   final Offset at;
+  final double top;
   final double minWidth;
   final List<String> options;
   final ValueChanged<int> onPicked;
@@ -147,6 +152,9 @@ class _SearchPanelState extends State<_SearchPanel> {
     final theme = context.appTheme;
     final matches = _matchesOf(_query);
     final window = MediaQuery.sizeOf(context);
+    final below = window.height - widget.at.dy - 8;
+    final above = widget.top - 8;
+    final upwards = below < 240 && above > below;
     return Stack(
       children: [
         Positioned.fill(
@@ -157,7 +165,8 @@ class _SearchPanelState extends State<_SearchPanel> {
         ),
         Positioned(
           left: math.min(widget.at.dx, window.width - widget.minWidth),
-          top: widget.at.dy,
+          top: upwards ? null : widget.at.dy,
+          bottom: upwards ? window.height - widget.top : null,
           // Text fields need a Material above them; overlays have none.
           child: Material(
             type: MaterialType.transparency,
@@ -169,7 +178,7 @@ class _SearchPanelState extends State<_SearchPanel> {
               child: Container(
                 width: widget.minWidth,
                 constraints: BoxConstraints(
-                  maxHeight: math.max(120, window.height - widget.at.dy - 8),
+                  maxHeight: math.max(120, upwards ? above : below),
                 ),
                 padding: EdgeInsets.all(theme.dPanelPadding),
                 decoration: BoxDecoration(

@@ -113,8 +113,11 @@ class _AppShellState extends ConsumerState<AppShell> {
       onPointerDown: (event) {
         if (event.buttons & kSecondaryMouseButton != 0) _refreshClipboard();
       },
-      child: CallbackShortcuts(
-        bindings: appShortcuts(commands),
+      child: AppShortcuts(
+        bindings: appShortcuts(
+          commands,
+          () => ref.read(editorViewProvider) == EditorView.graph,
+        ),
         child: Focus(
           focusNode: _shellFocus,
           autofocus: true,

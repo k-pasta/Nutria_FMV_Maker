@@ -364,8 +364,16 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
         ),
       );
     }
-    // The inspector: what's selected.
-    rows.clear();
+    // The inspector: the screen's name, then what's selected.
+    rows
+      ..clear()
+      ..add(
+        NutriaText(
+          text: screenLabel(screen, t),
+          textStyle: NutriaTextStyle.bold,
+          sizeMultiplier: 1.2,
+        ),
+      );
 
     /// The rows that change [style] (every element in it changes). For a
     /// timer ([forTimer]), text settings are left out and the colours are
