@@ -978,3 +978,196 @@ Twine and audience voting, is in
   runs, which is what music nodes would have given.
 - **If you agree,** the current `MusicCue` settings become the track
   pick, and old projects convert their cues into tracks.
+
+## Ninth round (your list, 2026-12-01/02)
+
+### Fixes
+- **Arrows in text boxes move the cursor again.** The app's shortcuts sat
+  between the field and Flutter's text-editing keys and swallowed them even
+  when they did nothing. A shortcut that doesn't apply now lets the key
+  through.
+- **Video keys (Space, Ctrl+arrows) and canvas panning only in the node
+  graph.**
+- **Preview bar:** it's one tidy row.
+  - "Behind" is three icon buttons; one that isn't available says how to
+    get it.
+  - The "Behind" dropdown that didn't work was opening off-screen at the
+    window's bottom. Menus now open upwards there.
+- **Inspector:** the screen's name heads it.
+
+### Answers and input
+- **Pie:**
+  - The labels sit further out (0.36 of the height instead of 0.3).
+  - Right and Down step clockwise, Left and Up counter-clockwise, round and
+    round.
+- **One highlight for mouse and keys:** the last answer hovered or stepped
+  to stays highlighted. None is highlighted at first.
+
+### Effects
+- **Simpler:** one of each effect, no ordering. They're drawn in a fixed
+  order: blur, darken, vignette, glitch on the video; then breathing and
+  wiggling answers.
+- **New:**
+  - Glitch: short bursts of shifted, tinted bands. Nothing is drawn
+    between bursts.
+  - A beating vignette ("Throb").
+  - Wiggling answers: each drifts on its own path.
+- **Speed:** breathing, throbbing and wiggling each have a speed slider,
+  6 to 180 BPM.
+
+### Gamepads
+- **Plugin:** the `gamepads` plugin (MIT).
+- **Controls:**
+  - d-pad or left stick steps (one step per push);
+  - A picks, or goes on after a video that waits;
+  - B goes back;
+  - Start pauses.
+- **Windows needed a choice.** Since version 0.2 the plugin's Windows part
+  needs Microsoft's GameInput SDK, which is proprietary and not part of
+  Windows.
+  - Both apps pin `gamepads_windows` 0.1.4+1, which uses winmm, part of
+    Windows itself.
+  - Its raw events are mapped in `nutria_fmv_screens`, assuming an
+    Xbox-style button order. Tell me if a pad of yours maps oddly.
+
+### Credits
+- **Link:** the Credits button links to a video, or to a credits screen
+  made in the designer (a new kind; any number of them; a title, texts and
+  a required Back button).
+- **Unlinked is an export problem.**
+- **Player:**
+  - A credits video plays full window, and a click, Escape or B skips it.
+    The menu music pauses meanwhile.
+  - Older stories keep the Player's own credits box.
+
+### Music (as discussed)
+- **Music section:** background tracks, each with a file, volume, loop and
+  fades.
+- **A track is a setting** of video nodes and color defaults:
+  - Keep (the default) lets whatever plays go on;
+  - the track that plays goes on;
+  - another track crossfades;
+  - None fades out.
+- **Dropping audio on a node** makes its track, or reuses the existing one.
+  Dropping it on the origin sets the main menu music.
+- **Screen music:** the main menu, pause menu and answer screens each have
+  music (file, volume, loop, fades) in the designer. An answer screen's
+  music plays while choosing, and the story's music pauses meanwhile.
+- **Project format 8.**
+  - Each different music cue became a track.
+  - Lost in the move:
+    - "ends when" and "pause with video" (tracks play until a node changes
+      them);
+    - pause music a node or color set for itself.
+  - The defaults' pause music moved to the answer screens, and the menu and
+    pause menu music to their screens.
+- **Not done yet:** the colored band under nodes showing which track plays.
+
+### Free software (F-Droid)
+- **Licences:** every dependency of both apps is free software (MIT, BSD,
+  Apache, OFL for the fonts).
+- **For F-Droid** (the Android Player):
+  - `media_kit_libs_*` download prebuilt libmpv/FFmpeg binaries (LGPL/GPL)
+    at build time. F-Droid wants native code built from source, so the
+    recipe will have to build libmpv itself (F-Droid has done this for
+    other mpv-based apps).
+  - Everything else is Dart, or plugins built from source.
+- **Windows SDK and system libraries** (what Flutter itself uses) count as
+  the platform, not as dependencies.
+
+### Export options: feedback (before we start)
+- **JSON for .nfmv and .fmv:** keep it.
+  - The files are small (kilobytes; the media are the weight), they load
+    in milliseconds, they diff and merge in git, anyone can read them, and
+    other players can be written against them.
+  - A binary format (CBOR, MessagePack, protobuf) would save nothing that
+    matters.
+  - Worth doing instead:
+    - a stable key order and indentation for .nfmv (clean git diffs);
+    - a published JSON Schema for .fmv (for third-party players);
+    - zip only for bundles.
+- **Paths in .fmv:** absolute paths aren't needed, and they leak your user
+  name and folders.
+  - Export should write paths relative to the .fmv, or copy the media into
+    a `media` folder next to it.
+  - **Suggested lookup** (a small change from yours):
+    1. the relative path as written (exact, even when two files share a
+       name);
+    2. `media/<file name>`;
+    3. `<file name>` next to the .fmv;
+    4. the absolute path, only for older files.
+  - Your order is safe too, as long as the exporter renames files that
+    share a name when it copies them into `media`.
+- **Opening a .fmv in the Maker:** possible, with the warning you
+  describe.
+  - It loses:
+    - node positions (an automatic layout instead);
+    - comments, colors and Defaults (folded into each node's settings);
+    - nodes not reachable from the start;
+    - choices that led nowhere;
+    - track and style names.
+- **Bundle:** a zip with stored (uncompressed) entries, under its own
+  extension (e.g. `.fmvpack`; `.bin` is taken by disc images and firmware,
+  and an extension of its own lets the Player open it on a double-click).
+  - Videos are compressed already, so storing costs nothing and each file
+    sits at a known offset.
+  - The Player can stream it by serving the zip's entries through a tiny
+    local web server inside the Player (pure Dart, with range requests),
+    so libmpv seeks in it as in any file. Nothing is unpacked.
+- **.exe:** yes. It's a copy of the Player built as a "runtime" that opens
+  the bundle next to it on start, renamed to the game.
+  - With the game's icon, written into the exe's resources through the
+    Windows API (no extra tools).
+  - It can't be one single file: a Flutter app is an exe plus DLLs and a
+    data folder, so it's a folder, or a zip, or an installer made with Inno
+    Setup or NSIS (both free software).
+  - The runtime (about 100 MB, mostly libmpv) either comes with the Maker,
+    or is downloaded from the Player's GitHub releases when you first
+    export.
+- **.iso:** possible: ISO 9660 + Joliet (pure Dart, or `xorriso`, GPL),
+  with `autorun.inf`, the runtime and the bundle.
+  - **But** since Windows 7 discs don't start programs by themselves.
+    Windows shows its AutoPlay box with your icon and "Run <game>", and
+    the viewer clicks it. macOS and Linux never autorun.
+  - A CD holds 700 MB, a DVD 4.7 GB.
+- **Twine export:** yes. Videos become passages, answers become links,
+  change and compare nodes become Harlowe or SugarCube macros.
+- **Twine import:** possible for choose-your-own-adventure stories.
+  Passages become nodes (text as the question, videos added after), links
+  become answers, and `(set:)` becomes change nodes.
+  - Not supported by Nutria's model (each is dropped or approximated, with
+    a report):
+    - **conditional links** (a link that shows only when a condition holds):
+      Nutria's answers are always shown. This is the one feature worth
+      adding later ("show this answer only if…");
+    - **text that changes with variables** inside a passage, and links in
+      the middle of prose;
+    - **strings, arrays and datamaps**: Nutria has numbers and true/false;
+    - **history and visits** (`(history:)`, `visited()`, undo), random
+      text, timed macros (`(live:)`), temporary variables, custom macros
+      and widgets, and the story's CSS and JavaScript.
+- **Disc video formats:**
+  - **DVD-Video: possible, and a good fit.**
+    - The DVD's own little machine has 16 number registers with
+      arithmetic, comparisons and random numbers, so the change and compare
+      nodes map onto it.
+    - Menus with buttons and a timeout take the answers and the timer.
+    - Exporting means transcoding to MPEG-2 with FFmpeg, then authoring
+      with `dvdauthor` and `spumux` and making the ISO with `xorriso` (all
+      free software), so it would call FFmpeg as an outside tool.
+    - **Limits:**
+      - answers are a still or looping menu after the video, and button
+        highlights have 4 colors;
+      - no fades, effects or custom fonts beyond bitmaps;
+      - music that runs across nodes has to be mixed into each video.
+  - **Blu-ray (BD-J):** very capable, since BD-J apps are Java programs
+    with graphics, timers and variables.
+    - But: the authoring stack is a lot of work (BDMV structure, Java
+      Xlets, signing).
+    - The specs are licensed, though open tooling exists (HD Cookbook,
+      libbluray, tsMuxeR).
+    - Home-burned BD-R discs with BD-J play on many players, not all.
+  - **HD DVD (HDi: XML and JavaScript):** the friendliest technically, but
+    the format died in 2008. Not worth it.
+  - **Recommendation:** DVD-Video as a later, experimental export; BD-J
+    only if people ask for it.

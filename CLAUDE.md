@@ -43,6 +43,7 @@ flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --targe
   - Two Flutter processes on the project at once (VS Code plus a terminal) can delete the folder mid-generation. They can also break Windows builds with "Cannot open source file ... ephemeral\cpp_client_wrapper"; just rerun.
 - `MediaKit.ensureInitialized()`, `NativeWindowControls.instance.init()` and a preloaded `SharedPreferences` (overriding `sharedPreferencesProvider`) are required in `main()` before `runApp`.
 - **Window frame:** on Windows only, the system title bar is hidden (`window_manager` 0.5; 0.7 pulls in a native C toolchain) and the menu bar acts as it (`services/window_service.dart`, `NutriaWindowButtons`). Closing by any means goes through `AppCommands.exitApp`. Tests get a `FakeWindowControls` (no custom frame unless asked).
+- **Free software only** (an F-Droid release is planned): check every new dependency's licence and native parts. On Windows, `gamepads_windows` is pinned to 0.1.4+1 (winmm); later versions need Microsoft's proprietary GameInput SDK.
 - **No FFmpeg.**
   - Thumbnails come from `fc_native_video_thumbnail` (background thread, queued two at a time).
   - Metadata comes from `media_metadata`.
@@ -69,13 +70,14 @@ lib/
 - `ProjectDocument` (freezed, immutable) holds:
   - `nodes` (`Map<String, Node>`) and `edges` (connections are `Edge(from: PortRef, to: PortRef)`, not stored on nodes)
   - `media` (`MediaAsset`, `core/document/media.dart`): imported videos, audio, images, subtitles and fonts, by absolute path. The kind comes from the extension. A video can link a subtitle file (`subtitleId`); linked subtitles aren't listed on their own.
+  - `musicTracks` (`MusicTrack`, the Music section): background music nodes pick. The same track goes on across nodes, another crossfades, none fades out. Menus and answer screens have their own `ScreenMusic`.
   - `info` (title and description), `settings` (`VideoSettings`, the defaults of the first color), `colorDefaults` (other colors' defaults), `variables`
 - `Node` is a sealed freezed union:
-  - `OriginNode` (exactly one, can't be deleted or copied; holds the menu and pause menu music), `SimpleVideoNode` and `BranchedVideoNode` (a branched node's `question` text shows only while its Show Question setting is on).
+  - `OriginNode` (exactly one, can't be deleted or copied), `SimpleVideoNode` and `BranchedVideoNode` (a branched node's `question` text shows only while its Show Question setting is on).
   - `ChangeVariableNode` and `CompareNode` (logic nodes; outputs `next`, or `true`/`false`). Their problems come from `core/graph/logic_check.dart`, which uses the protocol's expression parser.
   - `CommentNode` (never exported). With `attachedTo` it is drawn above that node by `CommentFrame` and takes its width; its own position is then unused.
   - A branched node has `choices`; each choice's `id` is also its output port key.
-  - Per-node `VideoSettingsOverride` overrides the project settings (or the node's color's defaults). Everything a video node can set is a setting: playback, Show Question, music (`MusicCue`), pause music, the answer screen. `kFmvSettingTypes` are the ones written as `.fmv` overrides; the exporter resolves the rest per node.
+  - Per-node `VideoSettingsOverride` overrides the project settings (or the node's color's defaults). Everything a video node can set is a setting: playback, Show Question, its music track (`musicTrackId`: a track, `kKeepMusic` or `kNoMusicTrack`), the answer screen. `kFmvSettingTypes` are the ones written as `.fmv` overrides; the exporter resolves the rest per node.
 - All edits are pure functions in `core/graph/`:
   - `graph_ops.dart`: nodes, edges, choices, media, color defaults
   - `fragment.dart`: copy/paste
@@ -118,7 +120,7 @@ lib/
   - `core/protocol/fmv_exporter.dart` only maps a `ProjectDocument` to an `FmvProject`: nodes reachable from the origin, with sequential ids from `001` (playback starts at the first node), and only connected choices.
   - Any change to the package is a protocol change for both apps; `test/core/golden/` pins the Maker's output.
   - Keep the package Dart 3.5-compatible.
-  - Newer optional keys (`question`, `subtitles`, `music`, `pauseMusic`, `menuMusic`, "Screens", "Variables") are written only when set; older Players ignore them. Color defaults are folded into each node's `overrides`.
+  - Newer optional keys (`question`, `subtitles`, `musicTrack`, "MusicTracks", screen `music`, "Screens", "Variables"; older files' `music`, `pauseMusic`, `menuMusic` are still read by the Player) are written only when set; older Players ignore them. Color defaults are folded into each node's `overrides`.
   - Logic nodes (`"type": "change"`/`"compare"`) need a Player that knows them; `FmvVariableState` is the shared runtime, and `parseInlineMarkdown` the shared bold/italic reader.
   - The package also has the SubRip parser (`parseSrt`), so both apps read subtitles alike.
   - Variables are exported by name.
