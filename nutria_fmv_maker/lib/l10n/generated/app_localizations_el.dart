@@ -593,7 +593,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenRenameHint => 'Όνομα στυλ';
 
   @override
-  String get screenPresets => 'Διατάξεις';
+  String get screenPresets => 'Έτοιμες Διατάξεις';
 
   @override
   String get screenPresetClassicMenu => 'Κλασική';
@@ -686,6 +686,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get screenTextHint => 'Δικό του κείμενο (αλλιώς το προεπιλεγμένο)…';
+
+  @override
+  String get screenPreviewTextHint =>
+      'Κείμενο προεπισκόπησης (αλλιώς το προεπιλεγμένο)…';
 
   @override
   String get screenWidth => 'Πλάτος';
@@ -864,7 +868,17 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get screenFullScreenPreview =>
-      'Προεπισκόπηση σε Πλήρη Οθόνη (Esc για κλείσιμο)';
+      'Προεπισκόπηση στο παράθυρο (Esc για κλείσιμο)';
+
+  @override
+  String get screenRealFullScreenPreview =>
+      'Προεπισκόπηση σε πλήρη οθόνη (Esc για κλείσιμο)';
+
+  @override
+  String get screenBackdropNode => 'Επιλεγμένος κόμβος';
+
+  @override
+  String get screenPreviewSettings => 'Ρυθμίσεις από';
 
   @override
   String get screenPercentNote =>
@@ -874,7 +888,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenText => 'Κείμενο';
 
   @override
-  String get screenBackdrop => 'Από πίσω';
+  String get screenBackdrop => 'Φόντο προεπισκόπησης';
 
   @override
   String get screenBackdropNone => 'Τίποτα';

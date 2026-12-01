@@ -9,6 +9,7 @@ import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
+import 'package:nutria_fmv_maker/features/screens/widgets/screens_side_panel.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -95,9 +96,15 @@ String _timerModeLabel(FmvTimerMode mode, AppLocalizations t) => switch (mode) {
   FmvTimerMode.fromMiddle => t.screenTimerFromMiddle,
 };
 
-/// The Screen section.
+/// The designer's settings. With [inspector], the right panel: the
+/// selected element and its style, or a style picked from the list (a hint
+/// while nothing is). Otherwise, for the Design section: the lists
+/// ([ScreenLists]) and the screen's own settings (background, how it comes
+/// and goes).
 class ScreenPanel extends ConsumerStatefulWidget {
-  const ScreenPanel({super.key});
+  const ScreenPanel({super.key, this.inspector = false});
+
+  final bool inspector;
 
   @override
   ConsumerState<ScreenPanel> createState() => _ScreenPanelState();
@@ -227,79 +234,101 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
         if (m.kind == MediaKind.font) m,
     ];
     final gap = SizedBox(height: theme.dPanelPadding);
+    final general = !ref.watch(
+      collapsedDesignGroupsProvider.select((c) => c.contains('screen')),
+    );
     final rows = <Widget>[
-      NutriaText(text: screenLabel(screen, t), textStyle: NutriaTextStyle.bold),
-      NutriaText(text: t.screenBackground, state: NutriaTextState.inactive),
-      Row(
-        children: [
-          Expanded(
-            child: NutriaSearchMenu(
-              label:
-                  doc.mediaById(screen.backgroundId)?.fileName ??
-                  t.screenNoBackground,
-              isPlaceholder: screen.backgroundId == null,
-              options: [for (final m in backgrounds) m.fileName],
-              searchHint: t.logicSearchVariables,
-              onSelected: (i) => editor.setScreenBackground(backgrounds[i].id),
-              onOpenChanged: menuOpen,
+      DesignGroupHeader(groupKey: 'screen', text: screenLabel(screen, t)),
+      if (general) ...[
+        NutriaText(text: t.screenBackground, state: NutriaTextState.inactive),
+        Row(
+          children: [
+            Expanded(
+              child: NutriaSearchMenu(
+                label:
+                    doc.mediaById(screen.backgroundId)?.fileName ??
+                    t.screenNoBackground,
+                isPlaceholder: screen.backgroundId == null,
+                options: [for (final m in backgrounds) m.fileName],
+                searchHint: t.logicSearchVariables,
+                onSelected: (i) =>
+                    editor.setScreenBackground(backgrounds[i].id),
+                onOpenChanged: menuOpen,
+              ),
             ),
-          ),
-          if (screen.backgroundId != null) ...[
-            SizedBox(width: theme.dPanelPadding),
-            NutriaButton.icon(
-              icon: Icons.close,
-              tooltip: t.screenRemoveBackground,
-              onTap: () => editor.setScreenBackground(null),
-            ),
+            if (screen.backgroundId != null) ...[
+              SizedBox(width: theme.dPanelPadding),
+              NutriaButton.icon(
+                icon: Icons.close,
+                tooltip: t.screenRemoveBackground,
+                onTap: () => editor.setScreenBackground(null),
+              ),
+            ],
           ],
+        ),
+        // How answers come and go over the video.
+        if (screen.kind == ScreenKind.choice) ...[
+          NutriaText(
+            text: t.screenOverlayNote,
+            state: NutriaTextState.inactive,
+            maxLines: 3,
+            sizeMultiplier: 0.85,
+          ),
+          _seconds(
+            t.screenFadeIn,
+            screen.fadeInMs,
+            (ms, {mergeKey}) => editor.editScreenMotion(
+              (s) => s.copyWith(fadeInMs: ms),
+              mergeKey: mergeKey,
+            ),
+          ),
+          NutriaText(
+            text: t.screenFadeInNote,
+            state: NutriaTextState.inactive,
+            maxLines: 3,
+            sizeMultiplier: 0.85,
+          ),
+          _seconds(
+            t.screenFadeOut,
+            screen.fadeOutMs,
+            (ms, {mergeKey}) => editor.editScreenMotion(
+              (s) => s.copyWith(fadeOutMs: ms),
+              mergeKey: mergeKey,
+            ),
+          ),
+          _choose(
+            t.screenEntrance,
+            FmvScreenEntrance.values,
+            screen.entrance,
+            (e) => _entranceLabel(e, t),
+            (e) => editor.editScreenMotion((s) => s.copyWith(entrance: e)),
+          ),
+          _choose(
+            t.screenEffect,
+            FmvScreenEffect.values,
+            screen.effect,
+            (e) => _effectLabel(e, t),
+            (e) => editor.editScreenMotion((s) => s.copyWith(effect: e)),
+          ),
         ],
-      ),
-      // How answers come and go over the video.
-      if (screen.kind == ScreenKind.choice) ...[
-        NutriaText(
-          text: t.screenOverlayNote,
-          state: NutriaTextState.inactive,
-          maxLines: 3,
-          sizeMultiplier: 0.85,
-        ),
-        _seconds(
-          t.screenFadeIn,
-          screen.fadeInMs,
-          (ms, {mergeKey}) => editor.editScreenMotion(
-            (s) => s.copyWith(fadeInMs: ms),
-            mergeKey: mergeKey,
-          ),
-        ),
-        NutriaText(
-          text: t.screenFadeInNote,
-          state: NutriaTextState.inactive,
-          maxLines: 3,
-          sizeMultiplier: 0.85,
-        ),
-        _seconds(
-          t.screenFadeOut,
-          screen.fadeOutMs,
-          (ms, {mergeKey}) => editor.editScreenMotion(
-            (s) => s.copyWith(fadeOutMs: ms),
-            mergeKey: mergeKey,
-          ),
-        ),
-        _choose(
-          t.screenEntrance,
-          FmvScreenEntrance.values,
-          screen.entrance,
-          (e) => _entranceLabel(e, t),
-          (e) => editor.editScreenMotion((s) => s.copyWith(entrance: e)),
-        ),
-        _choose(
-          t.screenEffect,
-          FmvScreenEffect.values,
-          screen.effect,
-          (e) => _effectLabel(e, t),
-          (e) => editor.editScreenMotion((s) => s.copyWith(effect: e)),
-        ),
       ],
     ];
+    if (!widget.inspector) {
+      // The Design section: the lists, then this screen's settings.
+      return NutriaScrollArea(
+        padding: EdgeInsets.symmetric(horizontal: theme.dSectionPadding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ScreenLists(),
+            SizedBox(height: theme.dSectionPadding),
+            for (final (i, row) in rows.indexed) ...[if (i > 0) gap, row],
+          ],
+        ),
+      );
+    }
+    // The inspector: what's selected.
+    rows.clear();
 
     /// The rows that change [style] (every element in it changes). For a
     /// timer ([forTimer]), text settings are left out and the colours are
@@ -507,6 +536,7 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
 
     if (element != null) {
       final style = doc.styleOf(element);
+      final isQuestion = element.kind == ScreenElementKind.question;
       final styleIds = [for (final s in doc.styles) s.id];
       String styleName(String id) =>
           doc.styles.where((s) => s.id == id).firstOrNull?.name ?? id;
@@ -514,7 +544,6 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
       final isChoices = element.kind == ScreenElementKind.choices;
       final isTimer = element.kind == ScreenElementKind.timer;
       rows.addAll([
-        SizedBox(height: theme.dSectionPadding),
         Row(
           children: [
             Expanded(
@@ -539,7 +568,7 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
             key: ValueKey('text-${element.id}'),
             text: element.text ?? '',
             markdown: true,
-            hint: t.screenTextHint,
+            hint: isQuestion ? t.screenPreviewTextHint : t.screenTextHint,
             onFocusChanged: (f) {
               if (f) _textSession = Object();
             },
@@ -688,7 +717,6 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
     } else if (pickedStyle != null) {
       final builtIn = ScreenOps.isBuiltInStyle(pickedStyle.id);
       rows.addAll([
-        SizedBox(height: theme.dSectionPadding),
         Row(
           children: [
             Expanded(
@@ -733,7 +761,7 @@ class _ScreenPanelState extends ConsumerState<ScreenPanel> {
       );
     }
     return NutriaScrollArea(
-      padding: EdgeInsets.symmetric(horizontal: theme.dSectionPadding),
+      padding: EdgeInsets.all(theme.dSectionPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

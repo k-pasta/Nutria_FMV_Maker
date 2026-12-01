@@ -590,7 +590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenRenameHint => 'Style name';
 
   @override
-  String get screenPresets => 'Layouts';
+  String get screenPresets => 'Layout Presets';
 
   @override
   String get screenPresetClassicMenu => 'Classic';
@@ -683,6 +683,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenTextHint => 'Own text (else the default)…';
+
+  @override
+  String get screenPreviewTextHint => 'Preview text (else the default)…';
 
   @override
   String get screenWidth => 'Width';
@@ -860,7 +863,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenImportedFonts => 'Imported fonts';
 
   @override
-  String get screenFullScreenPreview => 'Full-Screen Preview (Esc closes it)';
+  String get screenFullScreenPreview => 'Preview in the window (Esc closes it)';
+
+  @override
+  String get screenRealFullScreenPreview =>
+      'Preview in full screen (Esc closes it)';
+
+  @override
+  String get screenBackdropNode => 'Selected node';
+
+  @override
+  String get screenPreviewSettings => 'Settings from';
 
   @override
   String get screenPercentNote =>
@@ -870,7 +883,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenText => 'Text';
 
   @override
-  String get screenBackdrop => 'Behind';
+  String get screenBackdrop => 'Preview background';
 
   @override
   String get screenBackdropNone => 'Nothing';

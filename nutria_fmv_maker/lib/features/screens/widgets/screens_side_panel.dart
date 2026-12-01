@@ -1,6 +1,7 @@
-// The right panel of the screen designer: which screen to design (and new
-// answer screens), the styles, and ready-made layouts for the screen.
-// Screens and styles are renamed here (double-click or right-click).
+// The lists of the screen designer, in the Design section: which screen to
+// design (and new answer screens), the styles, and layout presets for the
+// screen, each a group that can be collapsed. Screens and styles are
+// renamed here (double-click or right-click).
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,6 @@ import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_confirm_dialog.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_scroll_area.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 
@@ -38,15 +38,15 @@ String screenPresetLabel(ScreenPreset preset, AppLocalizations t) =>
       ScreenPreset.classicSaves => t.screenPresetClassicSaves,
     };
 
-/// The right panel while designing screens.
-class ScreensSidePanel extends ConsumerStatefulWidget {
-  const ScreensSidePanel({super.key});
+/// The screens, styles and layout presets, for the Design section.
+class ScreenLists extends ConsumerStatefulWidget {
+  const ScreenLists({super.key});
 
   @override
-  ConsumerState<ScreensSidePanel> createState() => _ScreensSidePanelState();
+  ConsumerState<ScreenLists> createState() => _ScreenListsState();
 }
 
-class _ScreensSidePanelState extends ConsumerState<ScreensSidePanel> {
+class _ScreenListsState extends ConsumerState<ScreenLists> {
   /// What is being renamed: `('screen', id)`, `('style', id)` or `null`.
   (String, String)? _renaming;
   Object _renameSession = Object();
@@ -132,95 +132,132 @@ class _ScreensSidePanelState extends ConsumerState<ScreensSidePanel> {
       child: NutriaText(text: '+ $label'),
     );
 
+    final collapsed = ref.watch(collapsedDesignGroupsProvider);
     final rows = <Widget>[
-      _Header(text: t.screenScreens),
-      for (final kind in ScreenKind.values) ...[
-        for (final s in doc.screensOf(kind)) screenEntry(s),
-        if (kind == ScreenKind.choice) addButton(kind, t.screenNewChoiceScreen),
-      ],
-      _Header(text: t.screenStyles),
-      for (final style in doc.styles)
-        _ListEntry(
-          label: style.name,
-          detail: t.screenStyleUses(doc.usesOfStyle(style.id)),
-          selected: style.id == (elementStyle ?? selectedStyle),
-          renaming: _renaming == ('style', style.id),
-          renameHint: t.screenRenameHint,
-          onRenamed: (name) => editor.renameScreenStyle(
-            style.id,
-            name,
-            mergeKey: _renameSession,
-          ),
-          onRenameDone: _stopRenaming,
-          // With an element selected, clicking a style gives it that style;
-          // otherwise it picks the style to edit.
-          onTap: () {
-            final element = ref.read(selectedScreenElementProvider);
-            if (element != null) {
-              editor.setScreenElementStyle(element, style.id);
-            } else {
-              ref.read(selectedScreenStyleProvider.notifier).select(style.id);
-            }
-          },
-          onDoubleTap: () => _rename('style', style.id),
-          menu: [
-            NutriaContextMenuItem(
-              icon: Icons.edit,
-              label: t.screenRename,
-              onSelected: () => _rename('style', style.id),
-            ),
-            if (!ScreenOps.isBuiltInStyle(style.id))
-              NutriaContextMenuItem(
-                icon: Icons.delete,
-                label: t.screenDeleteStyle,
-                onSelected: () => editor.removeScreenStyle(style.id),
-              ),
-          ],
-          onMenuOpenChanged: menuOpen,
-        ),
-      NutriaButton(
-        onTap: () => editor.addScreenStyle(
-          t.screenNewStyleName(doc.styles.length + 1),
-          fromId: elementStyle ?? selectedStyle ?? 'button',
-        ),
-        child: NutriaText(text: '+ ${t.screenNewStyle}'),
-      ),
-      _Header(text: t.screenPresets),
-      for (final preset in ScreenPreset.values)
-        if (preset.kind == screen.kind)
-          NutriaButton(
-            onTap: () => apply(preset),
-            child: NutriaText(text: screenPresetLabel(preset, t)),
-          ),
-    ];
-    return NutriaScrollArea(
-      padding: EdgeInsets.all(theme.dSectionPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0)
-              SizedBox(
-                height: rows[i] is _Header
-                    ? theme.dSectionPadding * 2
-                    : theme.dPanelPadding,
-              ),
-            rows[i],
-          ],
+      DesignGroupHeader(groupKey: 'screens', text: t.screenScreens),
+      if (!collapsed.contains('screens'))
+        for (final kind in ScreenKind.values) ...[
+          for (final s in doc.screensOf(kind)) screenEntry(s),
+          if (kind == ScreenKind.choice)
+            addButton(kind, t.screenNewChoiceScreen),
         ],
-      ),
+      DesignGroupHeader(groupKey: 'styles', text: t.screenStyles),
+      if (!collapsed.contains('styles')) ...[
+        for (final style in doc.styles)
+          _ListEntry(
+            label: style.name,
+            detail: t.screenStyleUses(doc.usesOfStyle(style.id)),
+            selected: style.id == (elementStyle ?? selectedStyle),
+            renaming: _renaming == ('style', style.id),
+            renameHint: t.screenRenameHint,
+            onRenamed: (name) => editor.renameScreenStyle(
+              style.id,
+              name,
+              mergeKey: _renameSession,
+            ),
+            onRenameDone: _stopRenaming,
+            // With an element selected, clicking a style gives it that style;
+            // otherwise it picks the style to edit.
+            onTap: () {
+              final element = ref.read(selectedScreenElementProvider);
+              if (element != null) {
+                editor.setScreenElementStyle(element, style.id);
+              } else {
+                ref.read(selectedScreenStyleProvider.notifier).select(style.id);
+              }
+            },
+            onDoubleTap: () => _rename('style', style.id),
+            menu: [
+              NutriaContextMenuItem(
+                icon: Icons.edit,
+                label: t.screenRename,
+                onSelected: () => _rename('style', style.id),
+              ),
+              if (!ScreenOps.isBuiltInStyle(style.id))
+                NutriaContextMenuItem(
+                  icon: Icons.delete,
+                  label: t.screenDeleteStyle,
+                  onSelected: () => editor.removeScreenStyle(style.id),
+                ),
+            ],
+            onMenuOpenChanged: menuOpen,
+          ),
+        NutriaButton(
+          onTap: () => editor.addScreenStyle(
+            t.screenNewStyleName(doc.styles.length + 1),
+            fromId: elementStyle ?? selectedStyle ?? 'button',
+          ),
+          child: NutriaText(text: '+ ${t.screenNewStyle}'),
+        ),
+      ],
+      DesignGroupHeader(groupKey: 'presets', text: t.screenPresets),
+      if (!collapsed.contains('presets'))
+        for (final preset in ScreenPreset.values)
+          if (preset.kind == screen.kind)
+            NutriaButton(
+              onTap: () => apply(preset),
+              child: NutriaText(text: screenPresetLabel(preset, t)),
+            ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0)
+            SizedBox(
+              height: rows[i] is DesignGroupHeader
+                  ? theme.dSectionPadding
+                  : theme.dPanelPadding,
+            ),
+          rows[i],
+        ],
+      ],
     );
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.text});
+/// The title of a designer group, with a triangle: clicking it collapses
+/// or expands the group ([groupKey] in [collapsedDesignGroupsProvider]).
+class DesignGroupHeader extends ConsumerWidget {
+  const DesignGroupHeader({
+    super.key,
+    required this.groupKey,
+    required this.text,
+  });
 
+  final String groupKey;
   final String text;
 
   @override
-  Widget build(BuildContext context) =>
-      NutriaText(text: text, textStyle: NutriaTextStyle.bold);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.appTheme;
+    final collapsed = ref.watch(
+      collapsedDesignGroupsProvider.select((c) => c.contains(groupKey)),
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () =>
+            ref.read(collapsedDesignGroupsProvider.notifier).toggle(groupKey),
+        child: SizedBox(
+          height: theme.dButtonHeight,
+          child: Row(
+            children: [
+              Icon(
+                collapsed ? Icons.arrow_right : Icons.arrow_drop_down,
+                size: theme.dButtonHeight * 0.75,
+                color: theme.cText,
+              ),
+              Expanded(
+                child: NutriaText(text: text, textStyle: NutriaTextStyle.bold),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A row to pick from a list: [label], a faint [detail] at the end, and the

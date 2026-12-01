@@ -222,7 +222,7 @@ void main() {
     expect(find.byTooltip('Story Graph (Ctrl+1)'), findsOneWidget);
 
     Finder inPanel(String text) => find.descendant(
-      of: find.byType(ScreensSidePanel),
+      of: find.byType(ScreenLists),
       matching: find.text(text),
     );
     await tester.tap(inPanel('Choice Screen'));
@@ -275,11 +275,11 @@ void main() {
     );
   });
 
-  testWidgets('new answer screens are added and renamed in the right panel', (
-    tester,
-  ) async {
+  testWidgets('new answer screens are added and renamed in the Design '
+      'section', (tester) async {
     final c = await pumpApp(tester);
     c.read(editorViewProvider.notifier).show(EditorView.screens);
+    c.read(panelLayoutProvider.notifier).showSection(LeftPanelSection.screen);
     await tester.pumpAndSettle();
     await tester.tap(find.text('+ New Choice Screen'));
     await tester.pumpAndSettle();
@@ -287,11 +287,21 @@ void main() {
     expect(screen.kind, ScreenKind.choice);
     expect(screen.name, 'Choice Screen 2');
 
-    await tester.tap(find.text('Choice Screen 2'));
+    final entry = find.descendant(
+      of: find.byType(ScreenLists),
+      matching: find.text('Choice Screen 2'),
+    );
+    await tester.tap(entry);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(find.text('Choice Screen 2'));
+    await tester.tap(entry);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(EditableText).last, 'Crossroads');
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ScreenLists),
+        matching: find.byType(EditableText),
+      ),
+      'Crossroads',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(c.read(designedScreenProvider).name, 'Crossroads');

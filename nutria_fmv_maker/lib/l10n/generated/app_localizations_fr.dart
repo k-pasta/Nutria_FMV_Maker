@@ -595,7 +595,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenRenameHint => 'Nom du style';
 
   @override
-  String get screenPresets => 'Dispositions';
+  String get screenPresets => 'Dispositions prédéfinies';
 
   @override
   String get screenPresetClassicMenu => 'Classique';
@@ -688,6 +688,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get screenTextHint => 'Texte propre (sinon par défaut)…';
+
+  @override
+  String get screenPreviewTextHint => 'Texte d\'aperçu (sinon par défaut)…';
 
   @override
   String get screenWidth => 'Largeur';
@@ -866,7 +869,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get screenFullScreenPreview =>
-      'Aperçu plein écran (Échap pour fermer)';
+      'Aperçu dans la fenêtre (Échap pour fermer)';
+
+  @override
+  String get screenRealFullScreenPreview =>
+      'Aperçu en plein écran (Échap pour fermer)';
+
+  @override
+  String get screenBackdropNode => 'Nœud sélectionné';
+
+  @override
+  String get screenPreviewSettings => 'Réglages de';
 
   @override
   String get screenPercentNote =>
@@ -876,7 +889,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenText => 'Texte';
 
   @override
-  String get screenBackdrop => 'Derrière';
+  String get screenBackdrop => 'Arrière-plan de l\'aperçu';
 
   @override
   String get screenBackdropNone => 'Rien';

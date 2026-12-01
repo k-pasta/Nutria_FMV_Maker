@@ -24,6 +24,9 @@ abstract interface class WindowControls {
   /// Moves the window with the mouse, from a press on the title area.
   void startDragging();
 
+  /// Makes the window fill the whole screen (no taskbar), or back.
+  Future<void> setFullScreen(bool on);
+
   /// Asks to close: calls the close handler, which decides (unsaved work).
   void close();
 
@@ -76,6 +79,12 @@ class NativeWindowControls with WindowListener implements WindowControls {
 
   @override
   void startDragging() => windowManager.startDragging();
+
+  @override
+  Future<void> setFullScreen(bool on) async {
+    await windowManager.ensureInitialized();
+    await windowManager.setFullScreen(on);
+  }
 
   @override
   void close() => onWindowClose();

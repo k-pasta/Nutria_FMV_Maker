@@ -285,6 +285,69 @@ abstract class _$ChoiceScenarioNotifier extends $Notifier<ChoiceScenario> {
   }
 }
 
+/// The designer's groups (screens, styles, layout presets, the screen's
+/// settings) that are collapsed, by key. Not saved.
+
+@ProviderFor(CollapsedDesignGroups)
+final collapsedDesignGroupsProvider = CollapsedDesignGroupsProvider._();
+
+/// The designer's groups (screens, styles, layout presets, the screen's
+/// settings) that are collapsed, by key. Not saved.
+final class CollapsedDesignGroupsProvider
+    extends $NotifierProvider<CollapsedDesignGroups, Set<String>> {
+  /// The designer's groups (screens, styles, layout presets, the screen's
+  /// settings) that are collapsed, by key. Not saved.
+  CollapsedDesignGroupsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'collapsedDesignGroupsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$collapsedDesignGroupsHash();
+
+  @$internal
+  @override
+  CollapsedDesignGroups create() => CollapsedDesignGroups();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<String>>(value),
+    );
+  }
+}
+
+String _$collapsedDesignGroupsHash() =>
+    r'54ac35da526886d2ccd0491a9aefab182a8643b5';
+
+/// The designer's groups (screens, styles, layout presets, the screen's
+/// settings) that are collapsed, by key. Not saved.
+
+abstract class _$CollapsedDesignGroups extends $Notifier<Set<String>> {
+  Set<String> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Set<String>, Set<String>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Set<String>, Set<String>>,
+              Set<String>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(DesignerBackdropNotifier)
 final designerBackdropProvider = DesignerBackdropNotifierProvider._();
 
@@ -318,7 +381,7 @@ final class DesignerBackdropNotifierProvider
 }
 
 String _$designerBackdropNotifierHash() =>
-    r'f245e1a1bb57716039f9313622b1b6530380104c';
+    r'ded743824a12688f3f95c51af991537b905118f9';
 
 abstract class _$DesignerBackdropNotifier
     extends $Notifier<DesignerBackdropState> {
@@ -338,6 +401,171 @@ abstract class _$DesignerBackdropNotifier
     return element.handleCreate(ref, build);
   }
 }
+
+/// The branched video node the designer previews with: the last one
+/// selected on the story graph (alone), while it exists. Its video plays
+/// behind the answers, and its settings, question and answers are used.
+
+@ProviderFor(PreviewNode)
+final previewNodeProvider = PreviewNodeProvider._();
+
+/// The branched video node the designer previews with: the last one
+/// selected on the story graph (alone), while it exists. Its video plays
+/// behind the answers, and its settings, question and answers are used.
+final class PreviewNodeProvider
+    extends $NotifierProvider<PreviewNode, String?> {
+  /// The branched video node the designer previews with: the last one
+  /// selected on the story graph (alone), while it exists. Its video plays
+  /// behind the answers, and its settings, question and answers are used.
+  PreviewNodeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'previewNodeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$previewNodeHash();
+
+  @$internal
+  @override
+  PreviewNode create() => PreviewNode();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+}
+
+String _$previewNodeHash() => r'1e0c72841b65680a9ad47ce82f8e741912940ec3';
+
+/// The branched video node the designer previews with: the last one
+/// selected on the story graph (alone), while it exists. Its video plays
+/// behind the answers, and its settings, question and answers are used.
+
+abstract class _$PreviewNode extends $Notifier<String?> {
+  String? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String?, String?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String?, String?>,
+              String?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(PreviewSettingsSourceNotifier)
+final previewSettingsSourceProvider = PreviewSettingsSourceNotifierProvider._();
+
+final class PreviewSettingsSourceNotifierProvider
+    extends
+        $NotifierProvider<
+          PreviewSettingsSourceNotifier,
+          PreviewSettingsSource
+        > {
+  PreviewSettingsSourceNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'previewSettingsSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$previewSettingsSourceNotifierHash();
+
+  @$internal
+  @override
+  PreviewSettingsSourceNotifier create() => PreviewSettingsSourceNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PreviewSettingsSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PreviewSettingsSource>(value),
+    );
+  }
+}
+
+String _$previewSettingsSourceNotifierHash() =>
+    r'ff13be7caca71a3835664df6d21473ec865f6253';
+
+abstract class _$PreviewSettingsSourceNotifier
+    extends $Notifier<PreviewSettingsSource> {
+  PreviewSettingsSource build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<PreviewSettingsSource, PreviewSettingsSource>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PreviewSettingsSource, PreviewSettingsSource>,
+              PreviewSettingsSource,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(previewSetup)
+final previewSetupProvider = PreviewSetupProvider._();
+
+final class PreviewSetupProvider
+    extends $FunctionalProvider<PreviewSetup, PreviewSetup, PreviewSetup>
+    with $Provider<PreviewSetup> {
+  PreviewSetupProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'previewSetupProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$previewSetupHash();
+
+  @$internal
+  @override
+  $ProviderElement<PreviewSetup> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PreviewSetup create(Ref ref) {
+    return previewSetup(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PreviewSetup value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PreviewSetup>(value),
+    );
+  }
+}
+
+String _$previewSetupHash() => r'daba02e0ae068d21d04e26b7c9db80a715a898b5';
 
 /// The selected element of the screen being designed, or `null`.
 

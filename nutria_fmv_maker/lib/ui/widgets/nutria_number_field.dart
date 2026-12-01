@@ -73,6 +73,7 @@ class _NutriaNumberFieldState extends State<NutriaNumberField> {
     _focus.dispose();
     super.dispose();
   }
+
   bool _dragging = false;
 
   /// Screen pixels dragged since the last step.

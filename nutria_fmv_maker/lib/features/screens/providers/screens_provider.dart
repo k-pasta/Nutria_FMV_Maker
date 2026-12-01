@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
+import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
+import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'screens_provider.g.dart';
@@ -84,30 +86,34 @@ class ChoiceScenarioNotifier extends _$ChoiceScenarioNotifier {
   );
 }
 
+/// The designer's groups (screens, styles, layout presets, the screen's
+/// settings) that are collapsed, by key. Not saved.
+@Riverpod(keepAlive: true)
+class CollapsedDesignGroups extends _$CollapsedDesignGroups {
+  @override
+  Set<String> build() => const {};
+
+  void toggle(String key) {
+    final next = {...state};
+    if (!next.remove(key)) next.add(key);
+    state = next;
+  }
+}
+
 /// What the designer shows behind answer screens, where the Player shows
 /// the video: nothing, the video player's frame (taken when the designer
-/// opens), or an imported video looping without sound.
-enum DesignerBackdrop { none, frame, video }
+/// opens), or the video of the preview node ([PreviewNode]).
+enum DesignerBackdrop { none, frame, node }
 
-/// The backdrop, the video it plays, and the frame taken. Not saved.
-typedef DesignerBackdropState = ({
-  DesignerBackdrop kind,
-  String? videoId,
-  Uint8List? frame,
-});
+/// The backdrop and the frame taken. Not saved.
+typedef DesignerBackdropState = ({DesignerBackdrop kind, Uint8List? frame});
 
 @Riverpod(keepAlive: true)
 class DesignerBackdropNotifier extends _$DesignerBackdropNotifier {
   @override
-  DesignerBackdropState build() =>
-      (kind: DesignerBackdrop.none, videoId: null, frame: null);
+  DesignerBackdropState build() => (kind: DesignerBackdrop.none, frame: null);
 
-  void show(DesignerBackdrop kind) =>
-      state = (kind: kind, videoId: state.videoId, frame: state.frame);
-
-  /// Plays imported video [id] behind the screen.
-  void showVideo(String id) =>
-      state = (kind: DesignerBackdrop.video, videoId: id, frame: state.frame);
+  void show(DesignerBackdrop kind) => state = (kind: kind, frame: state.frame);
 
   /// The video player's frame, taken as the designer opens; shown at once
   /// unless another backdrop was picked.
@@ -117,10 +123,66 @@ class DesignerBackdropNotifier extends _$DesignerBackdropNotifier {
       kind: state.kind == DesignerBackdrop.none
           ? DesignerBackdrop.frame
           : state.kind,
-      videoId: state.videoId,
       frame: frame,
     );
   }
+}
+
+/// The branched video node the designer previews with: the last one
+/// selected on the story graph (alone), while it exists. Its video plays
+/// behind the answers, and its settings, question and answers are used.
+@Riverpod(keepAlive: true)
+class PreviewNode extends _$PreviewNode {
+  @override
+  String? build() {
+    ref.listen(selectionProvider.select((s) => s.selected), (_, selected) {
+      if (selected.length != 1) return;
+      final id = selected.single;
+      if (ref.read(documentProvider).document.nodes[id] is BranchedVideoNode) {
+        state = id;
+      }
+    });
+    return null;
+  }
+
+  void clear() => state = null;
+}
+
+/// Where the designer's preview takes its settings when there is no
+/// preview node (or [useNode] is off): the defaults of color [swatch] (0
+/// for the project's).
+typedef PreviewSettingsSource = ({bool useNode, int swatch});
+
+@Riverpod(keepAlive: true)
+class PreviewSettingsSourceNotifier extends _$PreviewSettingsSourceNotifier {
+  @override
+  PreviewSettingsSource build() => (useNode: true, swatch: 0);
+
+  void useNode() => state = (useNode: true, swatch: state.swatch);
+
+  void useDefaults(int swatch) => state = (useNode: false, swatch: swatch);
+}
+
+/// What the designer previews answer screens with: the preview node's
+/// settings, question and answers (when it's used and exists), or a
+/// Defaults group's settings with sample text.
+typedef PreviewSetup = ({BranchedVideoNode? node, VideoSettings settings});
+
+@riverpod
+PreviewSetup previewSetup(Ref ref) {
+  final doc = ref.watch(projectDocumentProvider);
+  final source = ref.watch(previewSettingsSourceProvider);
+  final node = switch (doc.nodes[ref.watch(previewNodeProvider)]) {
+    final BranchedVideoNode n when source.useNode => n,
+    _ => null,
+  };
+  if (node != null) {
+    return (
+      node: node,
+      settings: node.overrides.applyTo(doc.defaultsFor(node.swatch)),
+    );
+  }
+  return (node: null, settings: doc.defaultsFor(source.swatch));
 }
 
 /// The selected element of the screen being designed, or `null`.

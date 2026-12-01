@@ -6,9 +6,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
+import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
@@ -16,10 +15,12 @@ import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
+import 'package:nutria_fmv_maker/services/window_service.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_number_field.dart';
@@ -77,27 +78,47 @@ Map<String, String> screenTexts(AppLocalizations t) => {
 };
 
 /// What the designer shows on [screen]: the project's title and
-/// description, and sample answers, question, saves and settings by
-/// [scenario], with elements that have nothing to show still drawn.
+/// description; on answer screens the preview node's question and answers
+/// (see [PreviewSetup]) or, without one or where they're empty, samples by
+/// [scenario]; sample saves and settings. Elements with nothing to show are
+/// still drawn, so they can be placed.
 ScreenContent designerContent(
   ProjectDocument doc,
   ScreenDesign screen,
   ChoiceScenario scenario,
-  AppLocalizations t,
-) {
+  AppLocalizations t, {
+  PreviewSetup? setup,
+}) {
   final answering = screen.kind == ScreenKind.choice;
+  final node = setup?.node;
+  final nodeAnswers = [
+    for (final c in node?.choices ?? const <Choice>[])
+      if (c.text.trim().isNotEmpty) c.text,
+  ];
+  final nodeQuestion = node != null && setup!.settings.showQuestion
+      ? node.question.trim()
+      : '';
   return ScreenContent(
     title: doc.info.title,
     description: doc.info.description,
-    question: answering && scenario.question ? t.screenSampleQuestion : null,
+    question: !answering
+        ? null
+        : nodeQuestion.isNotEmpty
+        ? nodeQuestion
+        : scenario.question
+        ? t.screenSampleQuestion
+        : null,
     answers: [
       if (answering)
-        for (var i = 1; i <= scenario.answers; i++)
-          scenario.longText
-              ? t.screenSampleLongAnswer(i)
-              : t.screenSampleAnswer(i),
+        if (nodeAnswers.isNotEmpty)
+          ...nodeAnswers
+        else
+          for (var i = 1; i <= scenario.answers; i++)
+            scenario.longText
+                ? t.screenSampleLongAnswer(i)
+                : t.screenSampleAnswer(i),
     ],
-    timeLeft: 0.6,
+    timeLeft: (setup?.settings.showTimer ?? true) ? 0.6 : null,
     volume: 70,
     subtitles: switch (doc.info.languages.firstOrNull) {
       final code? => fmvLanguageLabel(code),
@@ -136,7 +157,6 @@ class ScreensView extends ConsumerWidget {
     final doc = ref.watch(projectDocumentProvider);
     final editor = ref.read(graphEditorProvider);
     final required = kRequiredScreenElements[screen.kind]!;
-    final answering = screen.kind == ScreenKind.choice;
     return ColoredBox(
       color: theme.cBackground,
       child: Padding(
@@ -180,33 +200,26 @@ class ScreensView extends ConsumerWidget {
                                 kind: kind,
                                 onTap: () => editor.addScreenElement(kind),
                               ),
-                          NutriaButton.icon(
-                            icon: Icons.fullscreen,
-                            tooltip: t.screenFullScreenPreview,
-                            onTap: () => showScreenPreview(
-                              context,
-                              doc: doc,
-                              screen: screen,
-                              scenario: ref.read(choiceScenarioProvider),
-                              fonts: loadedFonts(ref, doc),
-                              t: t,
-                            ),
-                          ),
                         ],
                       ),
-                      if (answering) ...[
-                        SizedBox(height: theme.dPanelPadding),
-                        const _ScenarioBar(),
-                      ],
                     ],
                   ),
                 ),
               ),
-              SizedBox(height: theme.dSectionPadding * 2),
+              SizedBox(height: theme.dSectionPadding),
               const Expanded(
                 child: Center(
                   child: AspectRatio(aspectRatio: 16 / 9, child: _Stage()),
                 ),
+              ),
+              SizedBox(height: theme.dPanelPadding),
+              // Like the tray: in a small window it scrolls rather than
+              // squeezing the stage.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight * 0.25,
+                ),
+                child: const SingleChildScrollView(child: _PreviewBar()),
               ),
             ],
           ),
@@ -216,61 +229,94 @@ class ScreensView extends ConsumerWidget {
   }
 }
 
-/// Shows [screen] filling the window, as the viewer sees it (answers light
-/// up under the mouse). Escape or a click outside the answers closes it.
+/// Shows the screen being designed filling the window, as the viewer sees
+/// it (answers light up under the mouse), with the bar's preview choices.
+/// With [realFullScreen], the window fills the whole screen meanwhile.
+/// Escape or a click closes it.
 Future<void> showScreenPreview(
-  BuildContext context, {
-  required ProjectDocument doc,
-  required ScreenDesign screen,
-  required ChoiceScenario scenario,
-  required Map<String, String> fonts,
-  required AppLocalizations t,
-}) => Navigator.of(context).push(
-  PageRouteBuilder<void>(
-    opaque: true,
-    pageBuilder: (context, _, _) {
-      final content = designerContent(doc, screen, scenario, t);
-      void close() => Navigator.of(context).pop();
-      return CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): close},
-        child: Focus(
-          autofocus: true,
-          child: ColoredBox(
-            color: const Color(0xFF000000),
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: GestureDetector(
-                  onTap: close,
-                  child: ScreenView(
-                    screen: fmvScreenOf(doc, screen),
-                    background: ScreenBackground.of(doc, screen),
-                    fontFamilyOf: (path) => fonts[path],
-                    content: ScreenContent(
-                      title: content.title,
-                      description: content.description,
-                      question: content.question,
-                      answers: content.answers,
-                      timeLeft: content.timeLeft,
-                      volume: content.volume,
-                      subtitles: content.subtitles,
-                      fullScreen: content.fullScreen,
-                      saves: content.saves,
-                      texts: content.texts,
-                      // Clickable, so they light up as in the Player.
-                      onAnswer: (_) {},
-                      onButton: (_) {},
-                    ),
+  BuildContext context,
+  WidgetRef ref, {
+  bool realFullScreen = false,
+}) async {
+  final window = ref.read(windowControlsProvider);
+  if (realFullScreen) await window.setFullScreen(true);
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    PageRouteBuilder<void>(
+      opaque: true,
+      pageBuilder: (context, _, _) {
+        void close() => Navigator.of(context).pop();
+        return CallbackShortcuts(
+          bindings: {const SingleActivator(LogicalKeyboardKey.escape): close},
+          child: Focus(
+            autofocus: true,
+            child: ColoredBox(
+              color: const Color(0xFF000000),
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: GestureDetector(
+                    onTap: close,
+                    child: const _LivePreview(),
                   ),
                 ),
               ),
             ),
           ),
+        );
+      },
+    ),
+  );
+  if (realFullScreen) await window.setFullScreen(false);
+}
+
+/// The screen being designed as the viewer sees it, over the backdrop.
+class _LivePreview extends ConsumerWidget {
+  const _LivePreview();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final doc = ref.watch(projectDocumentProvider);
+    final screen = ref.watch(designedScreenProvider);
+    final content = designerContent(
+      doc,
+      screen,
+      ref.watch(choiceScenarioProvider),
+      t,
+      setup: ref.watch(previewSetupProvider),
+    );
+    final fonts = loadedFonts(ref, doc);
+    return Stack(
+      children: [
+        if (screen.kind == ScreenKind.choice)
+          const Positioned.fill(child: _Backdrop()),
+        Positioned.fill(
+          child: ScreenView(
+            screen: fmvScreenOf(doc, screen),
+            background: ScreenBackground.of(doc, screen),
+            fontFamilyOf: (path) => fonts[path],
+            content: ScreenContent(
+              title: content.title,
+              description: content.description,
+              question: content.question,
+              answers: content.answers,
+              timeLeft: content.timeLeft,
+              volume: content.volume,
+              subtitles: content.subtitles,
+              fullScreen: content.fullScreen,
+              saves: content.saves,
+              texts: content.texts,
+              // Clickable, so they light up as in the Player.
+              onAnswer: (_) {},
+              onButton: (_) {},
+            ),
+          ),
         ),
-      );
-    },
-  ),
-);
+      ],
+    );
+  }
+}
 
 /// A tray button: a click adds the element, a drag places it.
 class _TrayButton extends StatelessWidget {
@@ -308,60 +354,124 @@ class _TrayButton extends StatelessWidget {
   }
 }
 
-/// How the answer screens are previewed: number of answers, long answers,
-/// with or without a question. Only changes the preview.
-class _ScenarioBar extends ConsumerWidget {
-  const _ScenarioBar();
+/// Below the stage: how the screen is previewed (on the left) and the
+/// full-screen previews (on the right). For answer screens: the number of
+/// answers, long answers and the question (toggles), what's behind the
+/// screen, and where the settings come from.
+class _PreviewBar extends ConsumerWidget {
+  const _PreviewBar();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The two buttons at the right take this much.
+        final room =
+            constraints.maxWidth -
+            theme.dButtonHeight * 2 -
+            theme.dPanelPadding * 3;
+        double cell(double width) => width.clamp(0, room.clamp(0, width));
+        return _bar(context, ref, cell);
+      },
+    );
+  }
+
+  Widget _bar(
+    BuildContext context,
+    WidgetRef ref,
+    double Function(double width) cell,
+  ) {
+    final theme = context.appTheme;
     final t = AppLocalizations.of(context);
+    final screen = ref.watch(designedScreenProvider);
+    final answering = screen.kind == ScreenKind.choice;
     final scenario = ref.watch(choiceScenarioProvider);
     final notifier = ref.read(choiceScenarioProvider.notifier);
-    String yesNo(bool v) => v ? t.essentialsYes : t.essentialsNo;
-    Widget cell(Widget child) => SizedBox(width: 220, child: child);
+    final setup = ref.watch(previewSetupProvider);
+    final usesNodeAnswers =
+        setup.node?.choices.any((c) => c.text.trim().isNotEmpty) ?? false;
+    Widget toggle(String label, bool on, VoidCallback onTap) => NutriaButton(
+      isAccented: on,
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: theme.dTextfieldPadding),
+        child: NutriaText(
+          text: label,
+          state: on ? NutriaTextState.onAccent : NutriaTextState.normal,
+        ),
+      ),
+    );
+    // The preview choices on the left, the full-screen buttons on the
+    // right; in a narrow window the buttons go below.
     return Wrap(
-      spacing: theme.dSectionPadding,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.end,
       runSpacing: theme.dPanelPadding,
-      alignment: WrapAlignment.center,
       children: [
-        cell(
-          NutriaSettingRow(
-            label: t.screenPreviewAnswers,
-            value: '',
-            field: NutriaNumberField(
-              text: '${scenario.answers}',
-              onStep: (d) => notifier.setAnswers(scenario.answers + d),
-              onChanged: (text) {
-                if (int.tryParse(text) case final n?) notifier.setAnswers(n);
-              },
+        Wrap(
+          spacing: theme.dPanelPadding,
+          runSpacing: theme.dPanelPadding,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (answering) ...[
+              if (!usesNodeAnswers) ...[
+                SizedBox(
+                  width: cell(180),
+                  child: NutriaSettingRow(
+                    label: t.screenPreviewAnswers,
+                    value: '',
+                    field: NutriaNumberField(
+                      text: '${scenario.answers}',
+                      onStep: (d) => notifier.setAnswers(scenario.answers + d),
+                      onChanged: (text) {
+                        if (int.tryParse(text) case final n?) {
+                          notifier.setAnswers(n);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                toggle(
+                  t.screenPreviewLong,
+                  scenario.longText,
+                  notifier.toggleLongText,
+                ),
+              ],
+              toggle(
+                t.screenPreviewQuestion,
+                scenario.question,
+                notifier.toggleQuestion,
+              ),
+              SizedBox(width: cell(240), child: const _BackdropPicker()),
+              SizedBox(width: cell(280), child: const _SettingsSourcePicker()),
+            ],
+          ],
+        ),
+        Wrap(
+          spacing: theme.dPanelPadding,
+          runSpacing: theme.dPanelPadding,
+          children: [
+            NutriaButton.icon(
+              icon: Icons.fit_screen,
+              tooltip: t.screenFullScreenPreview,
+              onTap: () => showScreenPreview(context, ref),
             ),
-          ),
+            NutriaButton.icon(
+              icon: Icons.fullscreen,
+              tooltip: t.screenRealFullScreenPreview,
+              onTap: () =>
+                  showScreenPreview(context, ref, realFullScreen: true),
+            ),
+          ],
         ),
-        cell(
-          NutriaSettingRow(
-            label: t.screenPreviewLong,
-            value: yesNo(scenario.longText),
-            onTap: notifier.toggleLongText,
-          ),
-        ),
-        cell(
-          NutriaSettingRow(
-            label: t.screenPreviewQuestion,
-            value: yesNo(scenario.question),
-            onTap: notifier.toggleQuestion,
-          ),
-        ),
-        cell(const _BackdropPicker()),
       ],
     );
   }
 }
 
-/// Picks what the designer shows behind answer screens (see
-/// [DesignerBackdrop]): nothing, the video player's frame, or an imported
-/// video.
+/// Picks the preview background: nothing, the video player's frame, or the
+/// preview node's video.
 class _BackdropPicker extends ConsumerWidget {
   const _BackdropPicker();
 
@@ -370,45 +480,73 @@ class _BackdropPicker extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final backdrop = ref.watch(designerBackdropProvider);
     final notifier = ref.read(designerBackdropProvider.notifier);
-    final videos = [
-      for (final m in ref.watch(mediaAssetsProvider))
-        if (m.isVideo) m,
+    final hasNode = ref.watch(previewSetupProvider).node != null;
+    final kinds = [
+      DesignerBackdrop.none,
+      if (backdrop.frame != null) DesignerBackdrop.frame,
+      if (hasNode) DesignerBackdrop.node,
     ];
-    final label = switch (backdrop.kind) {
+    String name(DesignerBackdrop kind) => switch (kind) {
       DesignerBackdrop.none => t.screenBackdropNone,
       DesignerBackdrop.frame => t.screenBackdropFrame,
-      DesignerBackdrop.video =>
-        videos.where((v) => v.id == backdrop.videoId).firstOrNull?.fileName ??
-            t.screenBackdropNone,
+      DesignerBackdrop.node => t.screenBackdropNode,
     };
+    final current = kinds.contains(backdrop.kind)
+        ? backdrop.kind
+        : DesignerBackdrop.none;
     return NutriaSettingRow(
       label: t.screenBackdrop,
       value: '',
       field: NutriaSearchMenu(
-        label: label,
-        options: [
-          t.screenBackdropNone,
-          if (backdrop.frame != null) t.screenBackdropFrame,
-          for (final v in videos) v.fileName,
-        ],
+        label: name(current),
+        options: [for (final k in kinds) name(k)],
         searchHint: t.logicSearchVariables,
-        onSelected: (i) {
-          final frame = backdrop.frame != null ? 1 : 0;
-          if (i == 0) {
-            notifier.show(DesignerBackdrop.none);
-          } else if (i <= frame) {
-            notifier.show(DesignerBackdrop.frame);
-          } else {
-            notifier.showVideo(videos[i - 1 - frame].id);
-          }
-        },
+        onSelected: (i) => notifier.show(kinds[i]),
         onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
       ),
     );
   }
 }
 
-/// The designer's backdrop behind an answer screen, filling the stage.
+/// Picks where the preview's settings come from: the preview node (the
+/// last branched node selected), or a Defaults group.
+class _SettingsSourcePicker extends ConsumerWidget {
+  const _SettingsSourcePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final doc = ref.watch(projectDocumentProvider);
+    final source = ref.watch(previewSettingsSourceProvider);
+    final notifier = ref.read(previewSettingsSourceProvider.notifier);
+    final node = doc.nodes[ref.watch(previewNodeProvider)];
+    final swatches = [0, ...doc.colorDefaults.keys.toList()..sort()];
+    String groupName(int swatch) =>
+        swatch == 0 ? t.defaultsFirstColor : t.defaultsColor(swatch + 1);
+    final options = <(String, VoidCallback)>[
+      if (node != null) (nodeLabel(doc, node, t), notifier.useNode),
+      for (final swatch in swatches)
+        (groupName(swatch), () => notifier.useDefaults(swatch)),
+    ];
+    final label = source.useNode && node != null
+        ? nodeLabel(doc, node, t)
+        : groupName(swatches.contains(source.swatch) ? source.swatch : 0);
+    return NutriaSettingRow(
+      label: t.screenPreviewSettings,
+      value: '',
+      field: NutriaSearchMenu(
+        label: label,
+        options: [for (final (name, _) in options) name],
+        searchHint: t.logicSearchVariables,
+        onSelected: (i) => options[i].$2(),
+        onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
+      ),
+    );
+  }
+}
+
+/// The designer's backdrop behind an answer screen, filling the stage: the
+/// video player's frame, or a still of the preview node's video.
 class _Backdrop extends ConsumerWidget {
   const _Backdrop();
 
@@ -420,53 +558,20 @@ class _Backdrop extends ConsumerWidget {
         final frame = backdrop.frame;
         if (frame == null) return const SizedBox.shrink();
         return Image.memory(frame, fit: BoxFit.cover, gaplessPlayback: true);
-      case DesignerBackdrop.video:
+      case DesignerBackdrop.node:
+        final videoId = ref.watch(previewSetupProvider).node?.videoId;
         final path = ref.watch(
-          mediaAssetProvider(backdrop.videoId ?? '').select((a) => a?.path),
+          mediaAssetProvider(videoId ?? '').select((a) => a?.path),
         );
         if (path == null) return const SizedBox.shrink();
-        return _LoopingVideo(key: ValueKey(path), path: path);
+        final bytes = ref.watch(videoThumbnailProvider(path)).value;
+        return bytes == null
+            ? const SizedBox.shrink()
+            : Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true);
       case DesignerBackdrop.none:
         return const SizedBox.shrink();
     }
   }
-}
-
-/// A video playing on a loop without sound.
-class _LoopingVideo extends StatefulWidget {
-  const _LoopingVideo({super.key, required this.path});
-
-  final String path;
-
-  @override
-  State<_LoopingVideo> createState() => _LoopingVideoState();
-}
-
-class _LoopingVideoState extends State<_LoopingVideo> {
-  final Player _player = Player();
-  late final VideoController _controller = VideoController(_player);
-
-  @override
-  void initState() {
-    super.initState();
-    _player
-      ..setVolume(0)
-      ..setPlaylistMode(PlaylistMode.single)
-      ..open(Media(widget.path));
-  }
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Video(
-    controller: _controller,
-    controls: NoVideoControls,
-    fit: BoxFit.cover,
-  );
 }
 
 /// The screen: the background, the elements and, while dragging, the
@@ -548,7 +653,13 @@ class _Stage extends ConsumerWidget {
                       child: ScreenView(
                         screen: fmvScreenOf(doc, screen),
                         background: ScreenBackground.of(doc, screen),
-                        content: designerContent(doc, screen, scenario, t),
+                        content: designerContent(
+                          doc,
+                          screen,
+                          scenario,
+                          t,
+                          setup: ref.watch(previewSetupProvider),
+                        ),
                         fontFamilyOf: (path) => fonts[path],
                         // Still while designing; the preview plays it.
                         animate: false,

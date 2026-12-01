@@ -204,6 +204,9 @@ class FakeWindowControls implements WindowControls {
   void startDragging() => calls.add('drag');
 
   @override
+  Future<void> setFullScreen(bool on) async => calls.add('fullScreen $on');
+
+  @override
   void close() => calls.add('close');
 }
 

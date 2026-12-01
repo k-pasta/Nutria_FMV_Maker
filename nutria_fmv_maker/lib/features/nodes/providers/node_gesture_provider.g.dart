@@ -48,7 +48,7 @@ final class NodeGestureNotifierProvider
 }
 
 String _$nodeGestureNotifierHash() =>
-    r'7208d43e663bbbd62f2229c0473b59fbec923204';
+    r'e20cafc20e1c638758f1084cb09472acfb6da60a';
 
 /// Handles clicks and drags on nodes. Each widget callback calls exactly one
 /// method here. Modifier keys are passed in by the widget.

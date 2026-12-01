@@ -3,7 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
-import 'package:nutria_fmv_maker/features/screens/widgets/screens_side_panel.dart';
+import 'package:nutria_fmv_maker/features/screens/widgets/screen_panel.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/widgets/left_panel.dart';
 import 'package:nutria_fmv_maker/features/video_preview/widgets/video_preview_panel.dart';
@@ -34,9 +34,9 @@ class SidePanels extends ConsumerWidget {
       onOpenRequested: (side, total) => panels.toggle(_side(side), total),
       onWindowResized: panels.windowResized,
       left: const LeftPanel(),
-      // The screen designer has its own right panel.
+      // The screen designer's inspector: the selected element or style.
       right: ref.watch(editorViewProvider) == EditorView.screens
-          ? const ScreensSidePanel()
+          ? const ScreenPanel(inspector: true)
           : const VideoPreviewPanel(),
     );
   }

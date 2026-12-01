@@ -1141,7 +1141,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenPresets.
   ///
   /// In en, this message translates to:
-  /// **'Layouts'**
+  /// **'Layout Presets'**
   String get screenPresets;
 
   /// No description provided for @screenPresetClassicMenu.
@@ -1311,6 +1311,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Own text (else the default)…'**
   String get screenTextHint;
+
+  /// No description provided for @screenPreviewTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview text (else the default)…'**
+  String get screenPreviewTextHint;
 
   /// No description provided for @screenWidth.
   ///
@@ -1651,8 +1657,26 @@ abstract class AppLocalizations {
   /// No description provided for @screenFullScreenPreview.
   ///
   /// In en, this message translates to:
-  /// **'Full-Screen Preview (Esc closes it)'**
+  /// **'Preview in the window (Esc closes it)'**
   String get screenFullScreenPreview;
+
+  /// No description provided for @screenRealFullScreenPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview in full screen (Esc closes it)'**
+  String get screenRealFullScreenPreview;
+
+  /// No description provided for @screenBackdropNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected node'**
+  String get screenBackdropNode;
+
+  /// No description provided for @screenPreviewSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings from'**
+  String get screenPreviewSettings;
 
   /// No description provided for @screenPercentNote.
   ///
@@ -1669,7 +1693,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenBackdrop.
   ///
   /// In en, this message translates to:
-  /// **'Behind'**
+  /// **'Preview background'**
   String get screenBackdrop;
 
   /// No description provided for @screenBackdropNone.
