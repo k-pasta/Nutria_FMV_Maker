@@ -50,6 +50,7 @@ class FmvProject {
     this.pauseScreen = const FmvMenuScreen(),
     this.settingsScreen = const FmvMenuScreen(),
     this.savesScreen = const FmvMenuScreen(),
+    this.subtitlesScreen = const FmvMenuScreen(),
     this.screens = const {},
   });
 
@@ -76,6 +77,11 @@ class FmvProject {
   final FmvMenuScreen settingsScreen;
   final FmvMenuScreen savesScreen;
 
+  /// How subtitles look and where they go ("Screens" → "subtitles"): its
+  /// "caption" element. Empty: the Player's own. (Added after the first
+  /// screens.)
+  final FmvMenuScreen subtitlesScreen;
+
   /// More answer screens, by id ("Screens" → "more"), for nodes whose
   /// `screen` names one; the others use [choiceScreen]. (Added after the
   /// first screens.)
@@ -99,6 +105,7 @@ class FmvProject {
             !pauseScreen.isEmpty ||
             !settingsScreen.isEmpty ||
             !savesScreen.isEmpty ||
+            !subtitlesScreen.isEmpty ||
             screens.isNotEmpty)
           'Screens': {
             if (!menuScreen.isEmpty) 'menu': menuScreen.toJson(),
@@ -106,6 +113,7 @@ class FmvProject {
             if (!pauseScreen.isEmpty) 'pause': pauseScreen.toJson(),
             if (!settingsScreen.isEmpty) 'settings': settingsScreen.toJson(),
             if (!savesScreen.isEmpty) 'saves': savesScreen.toJson(),
+            if (!subtitlesScreen.isEmpty) 'subtitles': subtitlesScreen.toJson(),
             if (screens.isNotEmpty)
               'more': {
                 for (final entry in screens.entries)
@@ -139,6 +147,8 @@ class FmvProject {
       settingsScreen:
           FmvMenuScreen.fromJson(_map(_map(json['Screens'])['settings'])),
       savesScreen: FmvMenuScreen.fromJson(_map(_map(json['Screens'])['saves'])),
+      subtitlesScreen:
+          FmvMenuScreen.fromJson(_map(_map(json['Screens'])['subtitles'])),
       screens: {
         for (final entry in _map(_map(json['Screens'])['more']).entries)
           entry.key: FmvMenuScreen.fromJson(_map(entry.value)),

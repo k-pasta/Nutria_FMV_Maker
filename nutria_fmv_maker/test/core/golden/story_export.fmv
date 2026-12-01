@@ -444,6 +444,26 @@
           }
         }
       ]
+    },
+    "subtitles": {
+      "elements": [
+        {
+          "kind": "caption",
+          "x": 0.5,
+          "y": 0.88,
+          "width": 0.8,
+          "style": {
+            "fontSize": 0.042,
+            "bold": false,
+            "textColor": "#FFFFFFFF",
+            "backgroundColor": "#FF000000",
+            "backgroundOpacity": 0.6,
+            "radius": 0.008,
+            "padding": 0.008,
+            "fontFamily": "inter"
+          }
+        }
+      ]
     }
   }
 }

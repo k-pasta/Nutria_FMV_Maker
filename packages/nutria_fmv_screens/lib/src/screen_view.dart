@@ -28,6 +28,7 @@ const kScreenTexts = {
   'off': 'Off',
   'noSaves': 'No saved games',
   'text': 'Text',
+  'caption': 'Subtitles',
 };
 
 /// The element kinds that are buttons.
@@ -90,6 +91,7 @@ class ScreenContent {
     this.saves = const [],
     this.onSaveSlot,
     this.showEmpty = false,
+    this.caption,
   });
 
   final String? title;
@@ -133,6 +135,9 @@ class ScreenContent {
   /// The saves screen: one label per saved game, and picking one.
   final List<String> saves;
   final ValueChanged<int>? onSaveSlot;
+
+  /// The subtitle shown now (the "caption" element), or `null` for none.
+  final String? caption;
 
   /// For the designer: elements with nothing to show (no question, no
   /// timer, …) are drawn anyway, with their name, so they can be placed.
@@ -320,6 +325,7 @@ class ScreenView extends StatelessWidget {
       'fullScreen' => content.fullScreen != null,
       'saves' => true,
       'text' => element.text?.trim().isNotEmpty ?? false,
+      'caption' => content.caption?.trim().isNotEmpty ?? false,
       final kind => kScreenButtonKinds.contains(kind),
     };
   }
@@ -412,6 +418,12 @@ class _ElementView extends StatelessWidget {
               : const SizedBox.shrink();
         }
         return _timer(left);
+      case 'caption':
+        final value = content.caption;
+        if (value == null || value.trim().isEmpty) {
+          return placeholder(content.text('caption'));
+        }
+        return box(text(value));
       case 'text':
         final value = element.text;
         if (value == null || value.trim().isEmpty) {

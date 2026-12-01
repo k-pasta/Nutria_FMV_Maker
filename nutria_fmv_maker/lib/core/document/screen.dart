@@ -26,7 +26,13 @@ enum ScreenKind {
 
   /// The saved games, to load or save over. There when a menu has a Load or
   /// Save button.
-  saves;
+  saves,
+
+  /// How subtitles look and where they show: over the video, like answers.
+  subtitles;
+
+  /// Whether the screen shows over the playing video (answers, subtitles).
+  bool get overVideo => this == choice || this == subtitles;
 
   /// Whether a project can have more than one screen of this kind.
   bool get isMultiple => this == choice;
@@ -63,10 +69,14 @@ enum ScreenElementKind {
   /// The author's own text, not clickable. The only kind a screen can have
   /// more than one of.
   text,
+
+  /// Where subtitles show (on the subtitles screen), in their style.
+  caption,
 }
 
 /// The elements each kind of screen can have, in the order of its tray.
 const kScreenElementKinds = {
+  ScreenKind.subtitles: [ScreenElementKind.caption],
   ScreenKind.menu: [
     ScreenElementKind.title,
     ScreenElementKind.description,
@@ -114,6 +124,7 @@ const kScreenElementKinds = {
 /// removed, so the tray doesn't offer them. (A screen has at most one of
 /// every kind but [ScreenElementKind.text] anyway.)
 const kRequiredScreenElements = {
+  ScreenKind.subtitles: {ScreenElementKind.caption},
   ScreenKind.menu: {ScreenElementKind.start},
   ScreenKind.choice: {
     ScreenElementKind.question,
@@ -195,6 +206,16 @@ const kDefaultScreenStyles = [
     radius: 0.015,
     padding: 0.015,
   ),
+  // Subtitles: readable over any video.
+  ScreenStyle(
+    id: 'subtitle',
+    name: 'Subtitles',
+    fontSize: 0.042,
+    builtInFont: 'inter',
+    backgroundOpacity: 0.6,
+    radius: 0.008,
+    padding: 0.008,
+  ),
   // Text on a dark backing, for text over busy backgrounds (the question in
   // the middle of a pie of answers).
   ScreenStyle(
@@ -212,6 +233,7 @@ const kDefaultScreenStyles = [
 String defaultStyleIdFor(ScreenElementKind kind) => switch (kind) {
   ScreenElementKind.title => 'heading',
   ScreenElementKind.description || ScreenElementKind.question => 'text',
+  ScreenElementKind.caption => 'subtitle',
   _ => 'button',
 };
 

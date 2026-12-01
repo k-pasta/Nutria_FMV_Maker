@@ -736,6 +736,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenKindSaves => 'Saved Games Screen';
 
   @override
+  String get screenKindSubtitles => 'Subtitles';
+
+  @override
+  String get screenCaption => 'Subtitles';
+
+  @override
+  String get screenSampleCaption => 'This is how the *subtitles* look.';
+
+  @override
+  String get screenPresetClassicSubtitles => 'At the Bottom';
+
+  @override
   String get screenKindEndChoiceHint =>
       'Shown over the last frame when a video waits for an answer (Pause on End).';
 

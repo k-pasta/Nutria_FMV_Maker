@@ -93,6 +93,7 @@ const _$ScreenElementKindEnumMap = {
   ScreenElementKind.fullScreen: 'fullScreen',
   ScreenElementKind.saves: 'saves',
   ScreenElementKind.text: 'text',
+  ScreenElementKind.caption: 'caption',
 };
 
 const _$FmvChoiceLayoutEnumMap = {
@@ -175,6 +176,7 @@ const _$ScreenKindEnumMap = {
   ScreenKind.pause: 'pause',
   ScreenKind.settings: 'settings',
   ScreenKind.saves: 'saves',
+  ScreenKind.subtitles: 'subtitles',
 };
 
 const _$FmvScreenEntranceEnumMap = {

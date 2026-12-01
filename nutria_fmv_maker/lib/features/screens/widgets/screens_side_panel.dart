@@ -36,6 +36,7 @@ String screenPresetLabel(ScreenPreset preset, AppLocalizations t) =>
       ScreenPreset.cornerPause => t.screenPresetCornerPause,
       ScreenPreset.classicSettings => t.screenPresetClassicSettings,
       ScreenPreset.classicSaves => t.screenPresetClassicSaves,
+      ScreenPreset.classicSubtitles => t.screenPresetClassicSubtitles,
     };
 
 /// The screens, styles and layout presets, for the Design section.

@@ -311,7 +311,8 @@ class FmvScreenStyle {
 ///   the viewer chooses;
 /// - settings: "volume", "subtitles" (the language) and "fullScreen";
 /// - "saves": the saved games, to load (or save over);
-/// - "text": the author's own [text], not clickable.
+/// - "text": the author's own [text], not clickable;
+/// - "caption": where (and how) subtitles show, on the subtitles screen.
 ///
 /// A radial "choices" element turns its pie by [rotation] degrees.
 ///

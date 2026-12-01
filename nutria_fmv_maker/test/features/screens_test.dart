@@ -53,6 +53,7 @@ void main() {
         ScreenKind.menu,
         ScreenKind.choice,
         ScreenKind.pause,
+        ScreenKind.subtitles,
         // The classic menu has Settings and Load, so these come along.
         ScreenKind.settings,
         ScreenKind.saves,

@@ -189,6 +189,10 @@ FmvExport exportFmv(
       settingsScreen: document.hasSettingsScreen
           ? fmvScreenOf(document, document.screenOf(ScreenKind.settings))
           : const FmvMenuScreen(),
+      subtitlesScreen: fmvScreenOf(
+        document,
+        document.screenOf(ScreenKind.subtitles),
+      ),
       savesScreen: document.hasSavesScreen
           ? fmvScreenOf(document, document.screenOf(ScreenKind.saves))
           : const FmvMenuScreen(),

@@ -21,7 +21,8 @@ enum ScreenPreset {
   classicPause(ScreenKind.pause),
   cornerPause(ScreenKind.pause),
   classicSettings(ScreenKind.settings),
-  classicSaves(ScreenKind.saves);
+  classicSaves(ScreenKind.saves),
+  classicSubtitles(ScreenKind.subtitles);
 
   const ScreenPreset(this.kind);
 
@@ -34,6 +35,7 @@ enum ScreenPreset {
     ScreenKind.pause => classicPause,
     ScreenKind.settings => classicSettings,
     ScreenKind.saves => classicSaves,
+    ScreenKind.subtitles => classicSubtitles,
   };
 }
 
@@ -181,6 +183,9 @@ List<_Place> _presetPlaces(ScreenPreset preset) => switch (preset) {
     ),
     _at(ScreenElementKind.back, 0.5, 0.85, 0.22),
   ],
+  ScreenPreset.classicSubtitles => [
+    _at(ScreenElementKind.caption, 0.5, 0.88, 0.8),
+  ],
   ScreenPreset.classicSaves => [
     _at(ScreenElementKind.title, 0.5, 0.18, 0.7),
     _at(ScreenElementKind.saves, 0.5, 0.5, 0.45),
@@ -283,6 +288,7 @@ extension ScreenOps on ProjectDocument {
     ensure(ScreenKind.menu);
     ensure(ScreenKind.choice);
     ensure(ScreenKind.pause);
+    ensure(ScreenKind.subtitles);
     var doc = copyWith(screens: list);
     if (doc.hasSettingsScreen) {
       if (!list.any((s) => s.kind == ScreenKind.settings)) {

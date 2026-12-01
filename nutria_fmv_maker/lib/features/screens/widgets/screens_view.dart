@@ -52,6 +52,7 @@ String screenElementLabel(ScreenElementKind kind, AppLocalizations t) =>
       ScreenElementKind.fullScreen => t.screenFullScreen,
       ScreenElementKind.saves => t.screenSaves,
       ScreenElementKind.text => t.screenText,
+      ScreenElementKind.caption => t.screenCaption,
     };
 
 /// The name of screen [kind].
@@ -61,6 +62,7 @@ String screenKindLabel(ScreenKind kind, AppLocalizations t) => switch (kind) {
   ScreenKind.pause => t.screenKindPause,
   ScreenKind.settings => t.screenKindSettings,
   ScreenKind.saves => t.screenKindSaves,
+  ScreenKind.subtitles => t.screenKindSubtitles,
 };
 
 /// The name of [screen]: the author's, or its kind's.
@@ -126,6 +128,7 @@ ScreenContent designerContent(
     },
     fullScreen: true,
     saves: [t.screenSampleSave],
+    caption: t.screenSampleCaption,
     texts: screenTexts(t),
     showEmpty: true,
   );
@@ -289,8 +292,7 @@ class _LivePreview extends ConsumerWidget {
     final fonts = loadedFonts(ref, doc);
     return Stack(
       children: [
-        if (screen.kind == ScreenKind.choice)
-          const Positioned.fill(child: _Backdrop()),
+        if (screen.kind.overVideo) const Positioned.fill(child: _Backdrop()),
         Positioned.fill(
           child: ScreenView(
             screen: fmvScreenOf(doc, screen),
@@ -630,7 +632,7 @@ class _Stage extends ConsumerWidget {
               child: ClipRect(
                 child: Stack(
                   children: [
-                    if (screen.kind == ScreenKind.choice)
+                    if (screen.kind.overVideo)
                       const Positioned.fill(child: _Backdrop()),
                     if (screen.backgroundId == null)
                       // At the top, where elements rarely are.
@@ -639,7 +641,7 @@ class _Stage extends ConsumerWidget {
                         child: Padding(
                           padding: EdgeInsets.all(theme.dPanelPadding),
                           child: Text(
-                            screen.kind == ScreenKind.choice
+                            screen.kind.overVideo
                                 ? t.screenVideoBehind
                                 : t.screenDropBackground,
                             style: TextStyle(

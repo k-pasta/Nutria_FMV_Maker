@@ -741,6 +741,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenKindSaves => 'Écran des sauvegardes';
 
   @override
+  String get screenKindSubtitles => 'Sous-titres';
+
+  @override
+  String get screenCaption => 'Sous-titres';
+
+  @override
+  String get screenSampleCaption => 'Voici l\'allure des *sous-titres*.';
+
+  @override
+  String get screenPresetClassicSubtitles => 'En bas';
+
+  @override
   String get screenKindEndChoiceHint =>
       'Affiché sur la dernière image quand une vidéo attend une réponse (Pause à la fin).';
 

@@ -740,6 +740,18 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenKindSaves => 'Οθόνη Αποθηκεύσεων';
 
   @override
+  String get screenKindSubtitles => 'Υπότιτλοι';
+
+  @override
+  String get screenCaption => 'Υπότιτλοι';
+
+  @override
+  String get screenSampleCaption => 'Έτσι φαίνονται οι *υπότιτλοι*.';
+
+  @override
+  String get screenPresetClassicSubtitles => 'Στο Κάτω Μέρος';
+
+  @override
   String get screenKindEndChoiceHint =>
       'Εμφανίζεται πάνω στο τελευταίο καρέ όταν ένα βίντεο περιμένει απάντηση (Παύση στο Τέλος).';
 

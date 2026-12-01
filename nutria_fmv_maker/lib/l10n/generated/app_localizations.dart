@@ -1408,6 +1408,30 @@ abstract class AppLocalizations {
   /// **'Saved Games Screen'**
   String get screenKindSaves;
 
+  /// No description provided for @screenKindSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get screenKindSubtitles;
+
+  /// No description provided for @screenCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get screenCaption;
+
+  /// No description provided for @screenSampleCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how the *subtitles* look.'**
+  String get screenSampleCaption;
+
+  /// No description provided for @screenPresetClassicSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'At the Bottom'**
+  String get screenPresetClassicSubtitles;
+
   /// No description provided for @screenKindEndChoiceHint.
   ///
   /// In en, this message translates to:
