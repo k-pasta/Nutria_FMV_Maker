@@ -40,6 +40,12 @@ dependencies:
     path: ../packages/nutria_fmv_screens
   window_manager: ^0.5.1
 
+dependency_overrides:
+  # Windows gamepads: the version that reads controllers with winmm, part of
+  # Windows. Later ones need Microsoft's GameInput SDK, which isn't free
+  # software (see docs/design-decisions.md, eighth round).
+  gamepads_windows: 0.1.4+1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
