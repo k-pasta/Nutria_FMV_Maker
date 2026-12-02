@@ -35,6 +35,13 @@ cd ../packages/nutria_fmv_protocol && dart test
 cd ../packages/nutria_fmv_screens && flutter test
 cd ../packages/nutria_fmv_playback && flutter test
 
+# The Player's runtime, which "Export as a game" copies: builds the Player and puts it
+# in windows/runtime (git-ignored; installed next to the Maker's program as runtime/)
+powershell -File tool/bundle_runtime.ps1
+
+# New strings in all three languages (see the script for the JSON it takes)
+python tool/add_l10n.py strings.json
+
 # Frame timings on a generated 300-node project, profile mode, both themes:
 flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --target=integration_test/drag_performance_test.dart
 # results: build/integration_response_data.json
@@ -145,6 +152,14 @@ lib/
   - Logic nodes (`"type": "change"`/`"compare"`) need a Player that knows them; `FmvVariableState` is the shared runtime, and `parseInlineMarkdown` the shared bold/italic reader.
   - The package also has the SubRip parser (`parseSrt`), so both apps read subtitles alike.
   - Variables are exported by name.
+
+### Games (Export > A game for Windows)
+- The Player's runtime folder is copied next to the story's bundle (`story.fmvpack`), its program renamed after the story (`gameFileName`). The Player plays a bundle found next to it, and has no "Open a story" button then.
+- **The icon** is the image picked in Project Info (`ProjectInfo.iconId`).
+  - It is drawn at `kGameIconSizes` by `IconRenderer` (dart:ui) and written into the program by `WindowsExeIconWriter` (kernel32 `UpdateResource` over `dart:ffi`; the runner's icon group is 101, US English).
+- **The optional `.zip`** is written by the protocol's zip writer, compressed except for the bundle.
+- **Without a runtime** (`gameRuntimeProvider`, `runtime/` next to the program), the export dialog explains why games can't be made. It isn't offered off Windows.
+- The runtime carries `LICENSE.txt`, `NOTICE.txt` (where the source is) and `THIRD_PARTY_NOTICES.txt`; the GPL requires them.
 
 ### UI, theme, shortcuts
 - **Theme:** `AppTheme` (`ui/theme/app_theme.dart`) is a `ThemeExtension` holding every color (`c…`) and size (`d…`); widgets read it with `context.appTheme`. Presets are in `app_theme_presets.dart` (dark is the default, light, and "custom", the seed of a future accessible theme).

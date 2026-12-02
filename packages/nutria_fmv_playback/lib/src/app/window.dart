@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The window the story plays in.
 abstract interface class PlayerWindow {
+  /// Shows [title] (the story's) as the window's title.
+  Future<void> setTitle(String title);
+
   Future<bool> isFullScreen();
 
   Future<void> setFullScreen(bool fullScreen);
@@ -14,10 +17,29 @@ abstract interface class PlayerWindow {
   Future<void> quit();
 }
 
-/// Overridden by the app that plays (and in tests).
-final playerWindowProvider = Provider<PlayerWindow>(
-  (ref) => throw UnimplementedError('playerWindowProvider is set by the app'),
-);
+/// The app that plays overrides it; without, nothing changes the window
+/// and Quit does nothing.
+final playerWindowProvider = Provider<PlayerWindow>((ref) => const _NoWindow());
+
+/// Whether the viewer can open other stories (the "Open a Story" button):
+/// not in a game exported from the Maker, which plays only its own.
+final canOpenStoriesProvider = Provider<bool>((ref) => true);
+
+class _NoWindow implements PlayerWindow {
+  const _NoWindow();
+
+  @override
+  Future<void> setTitle(String title) async {}
+
+  @override
+  Future<bool> isFullScreen() async => false;
+
+  @override
+  Future<void> setFullScreen(bool fullScreen) async {}
+
+  @override
+  Future<void> quit() async {}
+}
 
 /// Whether the window fills the screen.
 class FullScreenNotifier extends Notifier<bool> {

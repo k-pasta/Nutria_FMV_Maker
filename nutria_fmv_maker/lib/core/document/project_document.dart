@@ -30,6 +30,11 @@ abstract class ProjectInfo with _$ProjectInfo {
     /// The story's languages as codes (see `kFmvLanguageNames`), the main one
     /// first. Empty: not said (one language).
     @Default(<String>[]) List<String> languages,
+
+    /// The image (a media id) the story's game uses as its icon; `null`:
+    /// Nutria's. Not part of the .fmv: it's written into the game's
+    /// program.
+    String? iconId,
   }) = _ProjectInfo;
 
   factory ProjectInfo.fromJson(Map<String, dynamic> json) =>

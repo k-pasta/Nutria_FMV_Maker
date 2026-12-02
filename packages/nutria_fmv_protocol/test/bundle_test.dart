@@ -50,4 +50,32 @@ void main() {
     expect(result.exitCode, 0, reason: '${result.stderr}');
     expect('${result.stdout}'.trim(), kFmvBundleStory);
   });
+
+  test('a zip with compressed files: other tools unpack it', () async {
+    final source = File('${dir.path}/text.txt')
+      ..writeAsStringSync('Nutria ' * 5000);
+    final path = '${dir.path}/game.zip';
+    final writer = await FmvBundleWriter.create(path);
+    await writer.addFile('Game/text.txt', source.path, deflate: true);
+    await writer.addFile('Game/same.txt', source.path);
+    await writer.close();
+    expect(
+      File(path).lengthSync(),
+      lessThan(source.lengthSync() * 2),
+      reason: 'one copy compressed',
+    );
+    final out = Directory('${dir.path}/out')..createSync();
+    final result = await Process.run('tar', ['-xf', path, '-C', out.path]);
+    if (result.exitCode != 0 && '${result.stderr}'.contains('not found')) {
+      markTestSkipped('no tar here');
+      return;
+    }
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+    for (final name in ['text.txt', 'same.txt']) {
+      expect(
+        File('${out.path}/Game/$name').readAsStringSync(),
+        source.readAsStringSync(),
+      );
+    }
+  });
 }

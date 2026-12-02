@@ -21,6 +21,8 @@ const _zip64LocatorSignature = 0x07064b50;
 const _zip64ExtraId = 0x0001;
 const _max32 = 0xFFFFFFFF;
 const _max16 = 0xFFFF;
+const _stored = 0;
+const _deflated = 8;
 
 /// One file in a bundle: where its bytes start and how many there are.
 class FmvBundleEntry {
@@ -36,6 +38,10 @@ class FmvBundleEntry {
 
 /// Writes a bundle: [addText] and [addFile] in order (the story first, so
 /// readers find it at once), then [close].
+///
+/// It also writes ordinary zip files (a game exported for sharing), whose
+/// files can be compressed ([addFile] with `deflate`). Bundles never are:
+/// [FmvBundle] reads stored files only.
 class FmvBundleWriter {
   FmvBundleWriter._(this._out);
 
@@ -53,41 +59,50 @@ class FmvBundleWriter {
 
   Future<void> _addBytes(String name, List<int> bytes) async {
     final start = await _out.position();
-    await _writeLocalHeader(name);
+    await _writeLocalHeader(name, _stored);
     final crc = Crc32()..add(bytes);
     await _out.writeFrom(bytes);
-    await _finish(name, start, bytes.length, crc.value);
+    await _finish(name, start, bytes.length, bytes.length, crc.value, _stored);
   }
 
-  /// Adds the file at [source] as [name], copying it in chunks;
-  /// [onProgress] gets the bytes copied so far.
+  /// Adds the file at [source] as [name], copying it in chunks, compressed
+  /// with [deflate] (not in bundles); [onProgress] gets the bytes read so
+  /// far.
   Future<void> addFile(
     String name,
     String source, {
+    bool deflate = false,
     void Function(int copied)? onProgress,
   }) async {
+    final method = deflate ? _deflated : _stored;
     final start = await _out.position();
-    await _writeLocalHeader(name);
+    await _writeLocalHeader(name, method);
     final crc = Crc32();
     var length = 0;
-    await for (final chunk in File(source).openRead()) {
+    var written = 0;
+    final read = File(source).openRead().map((chunk) {
       crc.add(chunk);
-      await _out.writeFrom(chunk);
       length += chunk.length;
       onProgress?.call(length);
+      return chunk;
+    });
+    await for (final chunk
+        in deflate ? read.transform(ZLibCodec(raw: true).encoder) : read) {
+      await _out.writeFrom(chunk);
+      written += chunk.length;
     }
-    await _finish(name, start, length, crc.value);
+    await _finish(name, start, length, written, crc.value, method);
   }
 
   /// A local header with room for a ZIP64 record; sizes and CRC are filled
   /// in by [_finish] once the data is written.
-  Future<void> _writeLocalHeader(String name) async {
+  Future<void> _writeLocalHeader(String name, int method) async {
     final nameBytes = utf8.encode(name);
     final header = _Bytes()
       ..u32(_localSignature)
       ..u16(45) // version needed: ZIP64
       ..u16(0x0800) // UTF-8 names
-      ..u16(0) // stored
+      ..u16(method)
       ..u16(0)
       ..u16(0x21) // time and date: 1980-01-01
       ..u32(0) // crc, later
@@ -103,7 +118,16 @@ class FmvBundleWriter {
     await _out.writeFrom(header.take());
   }
 
-  Future<void> _finish(String name, int start, int length, int crc) async {
+  /// Fills in the local header of the file at [start] ([length] bytes,
+  /// [written] of them once compressed) and records it for the directory.
+  Future<void> _finish(
+    String name,
+    int start,
+    int length,
+    int written,
+    int crc,
+    int method,
+  ) async {
     final end = await _out.position();
     final nameLength = utf8.encode(name).length;
     // The CRC, then the sizes in the ZIP64 record.
@@ -112,7 +136,7 @@ class FmvBundleWriter {
     await _out.setPosition(start + 30 + nameLength + 4);
     await _out.writeFrom((_Bytes()
           ..u64(length)
-          ..u64(length))
+          ..u64(written))
         .take());
     await _out.setPosition(end);
 
@@ -123,7 +147,7 @@ class FmvBundleWriter {
             ..u16(45)
             ..u16(45)
             ..u16(0x0800)
-            ..u16(0)
+            ..u16(method)
             ..u16(0)
             ..u16(0x21)
             ..u32(crc)
@@ -140,7 +164,7 @@ class FmvBundleWriter {
             ..u16(_zip64ExtraId)
             ..u16(24)
             ..u64(length)
-            ..u64(length)
+            ..u64(written)
             ..u64(start))
           .take(),
     );

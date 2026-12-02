@@ -163,6 +163,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'La première est la langue principale. S\'il y en a plusieurs, lier des sous-titres demande leur langue.';
 
   @override
+  String get projectIcon => 'Icône du jeu';
+
+  @override
+  String get projectIconNone => 'L\'icône de Nutria';
+
+  @override
+  String get projectIconNote =>
+      'L\'icône de l\'histoire exportée comme jeu. Les images carrées rendent le mieux.';
+
+  @override
+  String get projectRemoveIcon => 'Utiliser l\'icône de Nutria';
+
+  @override
   String get projectOverview => 'Aperçu';
 
   @override
@@ -244,6 +257,29 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get exportBundleDetail =>
       'L\'histoire et tous ses fichiers dans un seul fichier, que le Player lit tel quel (c\'est un zip non compressé).';
+
+  @override
+  String get exportGame => 'Un jeu pour Windows';
+
+  @override
+  String get exportGameDetail =>
+      'Un dossier avec le programme propre à l\'histoire (.exe), qui la lit sans le Player. Copiez ou partagez le dossier entier.';
+
+  @override
+  String get exportGameNoRuntime =>
+      'Cette copie du Maker n\'inclut pas le runtime du Player, à partir duquel les jeux sont faits.';
+
+  @override
+  String get exportGameZip => 'Créer aussi un .zip à partager';
+
+  @override
+  String notifyGameExported(String name) {
+    return 'Jeu exporté : $name';
+  }
+
+  @override
+  String get notifyGameIconFailed =>
+      'Jeu exporté, mais son icône n\'a pas pu être définie : il a celle de Nutria';
 
   @override
   String exportProgress(Object percent) {

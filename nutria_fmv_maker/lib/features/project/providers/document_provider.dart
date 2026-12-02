@@ -4,7 +4,11 @@ import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/history/document_timeline.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
+import 'package:nutria_fmv_maker/core/protocol/game_export.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
+import 'package:nutria_fmv_maker/services/exe_icon.dart';
+import 'package:nutria_fmv_maker/services/game_runtime.dart';
+import 'package:nutria_fmv_maker/services/icon_renderer.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,6 +18,18 @@ part 'document_provider.freezed.dart';
 part 'document_provider.g.dart';
 
 /// Makes unique ids for nodes, choices and videos. Override in tests.
+/// What an export did: its [outcome], where it went ([path]: the story, or
+/// a game's folder), the story's problems ([issues]), the files that
+/// couldn't be found ([missing]), and whether a game's icon couldn't be
+/// written ([iconFailed]).
+typedef ExportResult = ({
+  FileOutcome outcome,
+  String? path,
+  List<ExportIssue> issues,
+  List<String> missing,
+  bool iconFailed,
+});
+
 @Riverpod(keepAlive: true)
 String Function() idGenerator(Ref ref) => const Uuid().v4;
 
@@ -131,36 +147,24 @@ class DocumentNotifier extends _$DocumentNotifier {
   /// Exports the story for the Player in [mode] (see [ExportMode]), with
   /// [onProgress] (0 to 1) while files are copied. Problems such as nodes
   /// without a video don't stop the export; they're returned so the UI can
-  /// report them, with the files that couldn't be found ([missing]).
-  Future<
-    ({
-      FileOutcome outcome,
-      String? path,
-      List<ExportIssue> issues,
-      List<String> missing,
-    })
-  >
-  export({
+  /// report them, with the files that couldn't be found ([missing]). A game
+  /// ([ExportMode.game]) also makes a .zip of itself with [zip], and says
+  /// whether its icon couldn't be written ([iconFailed]).
+  Future<ExportResult> export({
     ExportMode mode = ExportMode.folder,
+    bool zip = false,
     void Function(double done)? onProgress,
   }) async {
+    if (mode == ExportMode.game) {
+      return _exportGame(zip: zip, onProgress: onProgress);
+    }
     final path = await _files.pickExportPath(
       mode: mode,
       suggestedName: _suggestedName(),
     );
-    if (path == null) {
-      return (
-        outcome: FileOutcome.cancelled,
-        path: null,
-        issues: const <ExportIssue>[],
-        missing: const <String>[],
-      );
-    }
+    if (path == null) return _cancelled;
     final plan = planExport(state.document, mode, exportDir: p.dirname(path));
-    final export = exportFmv(
-      plan.document,
-      allowSingleChoice: ref.read(preferencesProvider).allowNoBrainers,
-    );
+    final export = _exportOf(plan);
     final missing = await _files.writeExport(
       path,
       mode,
@@ -173,6 +177,88 @@ class DocumentNotifier extends _$DocumentNotifier {
       path: path,
       issues: export.issues,
       missing: missing,
+      iconFailed: false,
+    );
+  }
+
+  static const ExportResult _cancelled = (
+    outcome: FileOutcome.cancelled,
+    path: null,
+    issues: <ExportIssue>[],
+    missing: <String>[],
+    iconFailed: false,
+  );
+
+  FmvExport _exportOf(ExportPlan plan) => exportFmv(
+    plan.document,
+    allowSingleChoice: ref.read(preferencesProvider).allowNoBrainers,
+  );
+
+  /// A game: the Player's runtime copied into a folder picked for it and
+  /// renamed after the story, its icon written in, the story as a bundle
+  /// next to it, and (with [zip]) all of it zipped. The progress is shared
+  /// between the steps by how much each copies.
+  Future<ExportResult> _exportGame({
+    required bool zip,
+    void Function(double done)? onProgress,
+  }) async {
+    final runtime = ref.read(gameRuntimeProvider).folder;
+    if (runtime == null) return _cancelled;
+    final parent = await _files.pickFolder();
+    if (parent == null) return _cancelled;
+    final document = state.document;
+    final name = gameFileName(document.info.title, fallback: _suggestedName());
+    final folder = _files.gameFolder(parent, name);
+    final plan = planExport(document, ExportMode.bundle, exportDir: folder);
+    final export = _exportOf(plan);
+
+    final runtimeSize = _files.sizeOfFolder(runtime);
+    final mediaSize = _files.sizeOfFiles([for (final c in plan.copies) c.from]);
+    final total = (runtimeSize + mediaSize) * (zip ? 2 : 1);
+    var start = 0;
+    void Function(double) step(int size) {
+      final from = start;
+      start += size;
+      return (done) =>
+          onProgress?.call(total == 0 ? 1 : (from + done * size) / total);
+    }
+
+    final exe = await _files.copyRuntime(
+      runtime,
+      folder,
+      p.basename(folder),
+      onProgress: step(runtimeSize),
+    );
+    var iconFailed = false;
+    if (document.mediaById(document.info.iconId) case final icon?) {
+      final images = await ref
+          .read(iconRendererProvider)
+          .render(icon.path, kGameIconSizes);
+      iconFailed =
+          images.isEmpty ||
+          !await ref.read(exeIconWriterProvider).setIcon(exe, images);
+    }
+    final missing = await _files.writeExport(
+      p.join(folder, kGameStoryFile),
+      ExportMode.bundle,
+      export.project.encode(),
+      plan.copies,
+      onProgress: step(mediaSize),
+    );
+    if (zip) {
+      await _files.zipFolder(
+        folder,
+        '$folder.zip',
+        onProgress: step(runtimeSize + mediaSize),
+      );
+    }
+    onProgress?.call(1);
+    return (
+      outcome: FileOutcome.done,
+      path: folder,
+      issues: export.issues,
+      missing: missing,
+      iconFailed: iconFailed,
     );
   }
 

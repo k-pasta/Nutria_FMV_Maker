@@ -161,6 +161,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The first is the main language. With more than one, linking subtitles asks which language they are in.';
 
   @override
+  String get projectIcon => 'Game Icon';
+
+  @override
+  String get projectIconNone => 'Nutria\'s icon';
+
+  @override
+  String get projectIconNote =>
+      'The icon of the story exported as a game. Square images look best.';
+
+  @override
+  String get projectRemoveIcon => 'Use Nutria\'s icon';
+
+  @override
   String get projectOverview => 'Overview';
 
   @override
@@ -241,6 +254,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exportBundleDetail =>
       'The story and all its files in one file, which the Player plays as it is (it\'s an uncompressed zip).';
+
+  @override
+  String get exportGame => 'A game for Windows';
+
+  @override
+  String get exportGameDetail =>
+      'A folder with the story\'s own program (.exe), which plays it without the Player. Copy or share the whole folder.';
+
+  @override
+  String get exportGameNoRuntime =>
+      'This copy of the Maker doesn\'t include the Player\'s runtime, which games are made from.';
+
+  @override
+  String get exportGameZip => 'Also make a .zip to share';
+
+  @override
+  String notifyGameExported(String name) {
+    return 'Game exported: $name';
+  }
+
+  @override
+  String get notifyGameIconFailed =>
+      'Game exported, but its icon couldn\'t be set: it uses Nutria\'s';
 
   @override
   String exportProgress(Object percent) {

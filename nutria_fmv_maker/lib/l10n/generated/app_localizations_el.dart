@@ -161,6 +161,19 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η πρώτη είναι η κύρια γλώσσα. Με περισσότερες από μία, η σύνδεση υποτίτλων ρωτά σε ποια γλώσσα είναι.';
 
   @override
+  String get projectIcon => 'Εικονίδιο Παιχνιδιού';
+
+  @override
+  String get projectIconNone => 'Το εικονίδιο της Nutria';
+
+  @override
+  String get projectIconNote =>
+      'Το εικονίδιο της ιστορίας όταν εξάγεται ως παιχνίδι. Οι τετράγωνες εικόνες δείχνουν καλύτερα.';
+
+  @override
+  String get projectRemoveIcon => 'Χρήση του εικονιδίου της Nutria';
+
+  @override
   String get projectOverview => 'Επισκόπηση';
 
   @override
@@ -243,6 +256,29 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get exportBundleDetail =>
       'Η ιστορία και όλα της τα αρχεία σε ένα αρχείο, που το Player παίζει όπως είναι (είναι ένα ασυμπίεστο zip).';
+
+  @override
+  String get exportGame => 'Παιχνίδι για Windows';
+
+  @override
+  String get exportGameDetail =>
+      'Ένας φάκελος με το δικό της πρόγραμμα (.exe), που παίζει την ιστορία χωρίς τον Player. Αντιγράψτε ή μοιραστείτε όλο τον φάκελο.';
+
+  @override
+  String get exportGameNoRuntime =>
+      'Αυτό το αντίγραφο του Maker δεν περιέχει το runtime του Player, από το οποίο φτιάχνονται τα παιχνίδια.';
+
+  @override
+  String get exportGameZip => 'Φτιάξε και ένα .zip για μοίρασμα';
+
+  @override
+  String notifyGameExported(String name) {
+    return 'Το παιχνίδι εξήχθη: $name';
+  }
+
+  @override
+  String get notifyGameIconFailed =>
+      'Το παιχνίδι εξήχθη, αλλά το εικονίδιό του δεν ορίστηκε: έχει της Nutria';
 
   @override
   String exportProgress(Object percent) {

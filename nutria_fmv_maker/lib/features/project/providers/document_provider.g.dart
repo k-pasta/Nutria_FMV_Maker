@@ -8,12 +8,9 @@ part of 'document_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Makes unique ids for nodes, choices and videos. Override in tests.
 
 @ProviderFor(idGenerator)
 final idGeneratorProvider = IdGeneratorProvider._();
-
-/// Makes unique ids for nodes, choices and videos. Override in tests.
 
 final class IdGeneratorProvider
     extends
@@ -23,7 +20,6 @@ final class IdGeneratorProvider
           String Function()
         >
     with $Provider<String Function()> {
-  /// Makes unique ids for nodes, choices and videos. Override in tests.
   IdGeneratorProvider._()
     : super(
         from: null,
@@ -99,7 +95,7 @@ final class DocumentNotifierProvider
   }
 }
 
-String _$documentNotifierHash() => r'e4dba1395576e7e19762d0aba1f6bbb687d8373d';
+String _$documentNotifierHash() => r'108830f84d3584e827b11a76a02a4824519403ea';
 
 /// Owns the open project. **Every** document change goes through [apply] (or a
 /// transaction), which is what makes undo/redo work for every edit.

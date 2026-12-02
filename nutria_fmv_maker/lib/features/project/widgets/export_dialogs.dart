@@ -1,5 +1,5 @@
-// The export's dialogs: how to export (a folder, relative paths or one
-// bundle file), and its progress while media are copied.
+// The export's dialogs: how to export (a folder, relative paths, one
+// bundle file or a game), and its progress while media are copied.
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -7,20 +7,29 @@ import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_modal.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 
-/// Asks how to export; `null` if cancelled.
-Future<ExportMode?> showExportModeDialog(BuildContext context) {
+/// How to export, as picked in [showExportModeDialog]: [zip] is for a game.
+typedef ExportChoice = ({ExportMode mode, bool zip});
+
+/// Asks how to export; `null` if cancelled. A game is offered with
+/// [game]: `true` when it can be made, `false` (shown, with why not) when
+/// this copy of the Maker has no runtime, `null` (not shown) off Windows.
+Future<ExportChoice?> showExportModeDialog(BuildContext context, {bool? game}) {
   final t = AppLocalizations.of(context);
   String title(ExportMode mode) => switch (mode) {
     ExportMode.folder => t.exportFolder,
     ExportMode.relative => t.exportRelative,
     ExportMode.bundle => t.exportBundle,
+    ExportMode.game => t.exportGame,
   };
   String detail(ExportMode mode) => switch (mode) {
     ExportMode.folder => t.exportFolderDetail,
     ExportMode.relative => t.exportRelativeDetail,
     ExportMode.bundle => t.exportBundleDetail,
+    ExportMode.game =>
+      game == true ? t.exportGameDetail : t.exportGameNoRuntime,
   };
-  return showDialog<ExportMode>(
+  var zip = false;
+  return showDialog<ExportChoice>(
     context: context,
     barrierColor: context.appTheme.cDimmer,
     builder: (context) {
@@ -32,21 +41,37 @@ Future<ExportMode?> showExportModeDialog(BuildContext context) {
           onClose: () => Navigator.of(context).pop(),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                NutriaText(text: t.exportHow, state: NutriaTextState.accented),
-                for (final mode in ExportMode.values) ...[
-                  SizedBox(height: theme.dPanelPadding),
-                  _ModeOption(
-                    title: title(mode),
-                    detail: detail(mode),
-                    isDefault: mode == ExportMode.folder,
-                    onTap: () => Navigator.of(context).pop(mode),
+            child: StatefulBuilder(
+              builder: (context, setState) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NutriaText(
+                    text: t.exportHow,
+                    state: NutriaTextState.accented,
                   ),
+                  for (final mode in ExportMode.values)
+                    if (mode != ExportMode.game || game != null) ...[
+                      SizedBox(height: theme.dPanelPadding),
+                      _ModeOption(
+                        title: title(mode),
+                        detail: detail(mode),
+                        isDefault: mode == ExportMode.folder,
+                        onTap: mode == ExportMode.game && game != true
+                            ? null
+                            : () => Navigator.of(
+                                context,
+                              ).pop((mode: mode, zip: zip)),
+                      ),
+                    ],
+                  if (game == true)
+                    _Check(
+                      label: t.exportGameZip,
+                      value: zip,
+                      onChanged: (v) => setState(() => zip = v),
+                    ),
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -55,8 +80,46 @@ Future<ExportMode?> showExportModeDialog(BuildContext context) {
   );
 }
 
+/// A checkbox and its label, a click on either toggling it.
+class _Check extends StatelessWidget {
+  const _Check({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: EdgeInsets.only(top: theme.dPanelPadding),
+          child: Row(
+            children: [
+              Icon(
+                value ? Icons.check_box : Icons.check_box_outline_blank,
+                color: value ? theme.cAccent : theme.cTextInactive,
+                size: theme.dButtonHeight * 0.6,
+              ),
+              SizedBox(width: theme.dPanelPadding),
+              Expanded(child: NutriaText(text: label)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// One way to export: its name and what it gives, as a card to click (the
-/// usual choice accented).
+/// usual choice accented; one that can't be used, with no [onTap], faded).
 class _ModeOption extends StatelessWidget {
   const _ModeOption({
     required this.title,
@@ -68,14 +131,15 @@ class _ModeOption extends StatelessWidget {
   final String title;
   final String detail;
   final bool isDefault;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final state = isDefault ? NutriaTextState.onAccent : null;
+    final enabled = onTap != null;
     return MouseRegion(
-      cursor: SystemMouseCursors.click,
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -91,7 +155,11 @@ class _ModeOption extends StatelessWidget {
               NutriaText(
                 text: title,
                 textStyle: NutriaTextStyle.bold,
-                state: state ?? NutriaTextState.normal,
+                state:
+                    state ??
+                    (enabled
+                        ? NutriaTextState.normal
+                        : NutriaTextState.inactive),
               ),
               NutriaText(
                 text: detail,

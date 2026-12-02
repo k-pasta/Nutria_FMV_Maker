@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutria_fmv_playback/src/app/music_runner.dart';
 import 'package:nutria_fmv_playback/src/app/playthrough_state.dart';
 import 'package:nutria_fmv_playback/src/app/settings.dart';
+import 'package:nutria_fmv_playback/src/app/window.dart';
 import 'package:nutria_fmv_playback/src/core/music_director.dart';
 import 'package:nutria_fmv_playback/src/core/save_game.dart';
 import 'package:nutria_fmv_playback/src/core/story.dart';
@@ -101,6 +102,9 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     await _media.close();
     _media = opened!.media;
     _story = Story(project);
+    if (project.info.title case final title? when title.trim().isNotEmpty) {
+      await ref.read(playerWindowProvider).setTitle(plainTextOf(title));
+    }
     state = Playthrough(
       phase: Phase.menu,
       storyPath: path,

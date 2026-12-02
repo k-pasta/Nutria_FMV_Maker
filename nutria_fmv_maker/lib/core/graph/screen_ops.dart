@@ -42,8 +42,11 @@ enum ScreenPreset {
   };
 }
 
-/// One element of a preset: what, where (center), how wide, and (for the
-/// answers) how they're laid out.
+/// The line new credits screens end with. The author can delete it.
+const kMadeWithNutriaFmv = 'Made with Nutria FMV';
+
+/// One element of a preset: what, where (center), how wide, (for the
+/// answers) how they're laid out, and (for texts) what it says.
 typedef _Place = ({
   ScreenElementKind kind,
   double x,
@@ -51,6 +54,7 @@ typedef _Place = ({
   double width,
   FmvChoiceLayout layout,
   String? styleId,
+  String? text,
 });
 
 _Place _at(
@@ -60,7 +64,15 @@ _Place _at(
   double width, [
   FmvChoiceLayout layout = FmvChoiceLayout.vertical,
   String? styleId,
-]) => (kind: kind, x: x, y: y, width: width, layout: layout, styleId: styleId);
+]) => (
+  kind: kind,
+  x: x,
+  y: y,
+  width: width,
+  layout: layout,
+  styleId: styleId,
+  text: null,
+);
 
 /// A column of [kinds] at [x], from [top] down, [step] apart.
 List<_Place> _column(
@@ -191,6 +203,15 @@ List<_Place> _presetPlaces(ScreenPreset preset) => switch (preset) {
   ],
   ScreenPreset.classicCredits => [
     _at(ScreenElementKind.title, 0.5, 0.18, 0.7),
+    (
+      kind: ScreenElementKind.text,
+      x: 0.5,
+      y: 0.72,
+      width: 0.6,
+      layout: FmvChoiceLayout.vertical,
+      styleId: null,
+      text: kMadeWithNutriaFmv,
+    ),
     _at(ScreenElementKind.back, 0.5, 0.85, 0.22),
   ],
   ScreenPreset.classicSaves => [
@@ -211,6 +232,7 @@ List<ScreenElement> _elementsOf(ScreenPreset preset, String Function() newId) =>
           width: p.width,
           layout: p.layout,
           styleId: p.styleId,
+          text: p.text,
         ),
     ];
 

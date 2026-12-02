@@ -459,6 +459,13 @@ class GraphEditor extends DocumentEditor {
     mergeKey: mergeKey,
   );
 
+  /// The image (a media id) the story's game uses as its icon; `null`:
+  /// Nutria's.
+  void setProjectIcon(String? mediaId) => document.apply(
+    'Game icon',
+    (d) => d.copyWith(info: d.info.copyWith(iconId: mediaId)),
+  );
+
   /// Adds language [code] to the story (last, or first if it's the only).
   void addLanguage(String code) => document.apply(
     'Add language',

@@ -106,3 +106,10 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# The Player's runtime, which "Export as a game" copies. It is put in
+# windows/runtime by tool/bundle_runtime.ps1; without it, games can't be made.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
+  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/runtime"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)
+endif()

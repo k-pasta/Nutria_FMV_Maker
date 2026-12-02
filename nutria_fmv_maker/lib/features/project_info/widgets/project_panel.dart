@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/app/app_commands.dart';
+import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/project_info/providers/project_overview_provider.dart';
@@ -59,7 +60,12 @@ class _ProjectPanelState extends ConsumerState<ProjectPanel> {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
     final editor = ref.read(graphEditorProvider);
-    final info = ref.watch(projectDocumentProvider.select((d) => d.info));
+    final doc = ref.watch(projectDocumentProvider);
+    final info = doc.info;
+    final images = [
+      for (final m in doc.media)
+        if (m.kind == MediaKind.image) m,
+    ];
     final menuOpen = ref.read(overlayProvider.notifier).setContextMenuOpen;
     final addable = [
       for (final code in kFmvLanguageNames.keys)
@@ -141,6 +147,30 @@ class _ProjectPanelState extends ConsumerState<ProjectPanel> {
         onOpenChanged: menuOpen,
       ),
       _Note(text: t.projectLanguagesNote),
+      _Header(text: t.projectIcon),
+      Row(
+        children: [
+          Expanded(
+            child: NutriaSearchMenu(
+              label: doc.mediaById(info.iconId)?.fileName ?? t.projectIconNone,
+              isPlaceholder: info.iconId == null,
+              options: [for (final m in images) m.fileName],
+              searchHint: t.logicSearchVariables,
+              onSelected: (i) => editor.setProjectIcon(images[i].id),
+              onOpenChanged: menuOpen,
+            ),
+          ),
+          if (info.iconId != null) ...[
+            SizedBox(width: theme.dPanelPadding),
+            NutriaButton.icon(
+              icon: Icons.close,
+              tooltip: t.projectRemoveIcon,
+              onTap: () => editor.setProjectIcon(null),
+            ),
+          ],
+        ],
+      ),
+      _Note(text: t.projectIconNote),
       _Header(text: t.projectProblems),
       const _Problems(),
       _Header(text: t.projectOverview),

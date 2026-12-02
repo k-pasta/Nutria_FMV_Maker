@@ -20,6 +20,11 @@ enum ExportMode {
 
   /// One .fmvpack file with the story and the files.
   bundle,
+
+  /// A game for Windows: a folder with the Player's runtime renamed after
+  /// the story, and the story as a bundle next to it (see
+  /// `game_export.dart`).
+  game,
 }
 
 /// A file the export copies: from [from] (on disk) to [to] (relative to the

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/app/app_info.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
+import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 import 'package:nutria_fmv_maker/features/canvas/canvas_framing.dart';
@@ -30,6 +31,7 @@ import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart'
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
+import 'package:nutria_fmv_maker/services/game_runtime.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_confirm_dialog.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
@@ -192,18 +194,32 @@ class AppCommands {
       if (go != true) return;
     }
     if (!_context.mounted) return;
-    final mode = await showExportModeDialog(_context);
-    if (mode == null || !_context.mounted) return;
+    final choice = await showExportModeDialog(
+      _context,
+      game: Platform.isWindows
+          ? _ref.read(gameRuntimeProvider).folder != null
+          : null,
+    );
+    if (choice == null || !_context.mounted) return;
     final result = await runWithExportProgress(
       _context,
-      (onProgress) => _document.export(mode: mode, onProgress: onProgress),
+      (onProgress) => _document.export(
+        mode: choice.mode,
+        zip: choice.zip,
+        onProgress: onProgress,
+      ),
     );
     if (result.outcome == FileOutcome.cancelled) return;
+    final isGame = choice.mode == ExportMode.game;
     _notify(
-      result.missing.isNotEmpty
+      isGame && result.iconFailed
+          ? _t.notifyGameIconFailed
+          : result.missing.isNotEmpty
           ? _t.notifyExportMissing(result.missing.length)
           : result.issues.isEmpty
-          ? _t.notifyExported(p.basename(result.path!))
+          ? isGame
+                ? _t.notifyGameExported(p.basename(result.path!))
+                : _t.notifyExported(p.basename(result.path!))
           : result.issues.any((i) => i.type == ExportIssueType.invalidLogic)
           ? _t.notifyExportLogicIssues
           : result.issues.every((i) => i.type == ExportIssueType.singleChoice)

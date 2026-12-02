@@ -1342,3 +1342,72 @@ Next steps, the refactor and the Android port are in
 - **Still to do:** the music rules (`MusicDirector`) are in the playback
   package now, so the Maker can use them when it gets its Play mode.
   Nothing in the Maker duplicates them today.
+
+### `.exe` export done (Export > A game for Windows)
+
+**What it makes:**
+- A folder named after the story (`The Night/The Night.exe`, the Player's
+  DLLs and `data/`, `story.fmvpack`, `LICENSE.txt`, `NOTICE.txt`,
+  `THIRD_PARTY_NOTICES.txt`).
+- Optionally, `The Night.zip` next to it: 33 MB for the runtime, against
+  79 MB unpacked.
+- **The folder name:** it comes from the title, without characters Windows
+  forbids or bold/italic marks. A folder already there that isn't an
+  earlier export of the game is never written into: the game goes to
+  `The Night (2)` instead.
+
+**The icon:**
+- It's the image picked in Project Info > Game Icon. Without one, the game
+  has the Player's icon.
+- Flutter's own decoder draws it at 16 to 256 px, so there's no image
+  library.
+- It's written into the program with Windows' resource API through
+  `dart:ffi`, so Explorer, the taskbar and the window all show it.
+- I checked this on a real build: the renamed, re-iconed game starts,
+  finds its story and shows the story's (Greek) title.
+
+**The Player in a game:**
+- With no arguments and a `story.fmvpack` (or `<exe name>.fmvpack`) next
+  to it, it plays that story.
+- There's no "Open a story" button, and if the story is missing it says
+  where it should be.
+- The window takes the story's title, in the Player too.
+- The runner's file properties no longer say "com.example".
+
+**Where the runtime comes from:**
+- `tool/bundle_runtime.ps1` builds the Player and puts it in
+  `windows/runtime` (git-ignored). The Maker's CMake installs it next to
+  its program, in debug and release builds alike.
+- Without it, the export dialog shows the game option greyed out, with
+  why. Off Windows, it isn't offered.
+
+**Licences:**
+- A game is the Player, which is GPL, so it carries the licence and says
+  where the source is.
+- Flutter's library notices are unpacked into `THIRD_PARTY_NOTICES.txt`.
+- That file doesn't list mpv and FFmpeg, which media_kit downloads as a
+  DLL, so `NOTICE.txt` names them and where their source is.
+- The story itself isn't covered.
+
+**Credits:** new credits screens get a "Made with Nutria FMV" text line,
+which can be deleted like any text.
+
+**Not done:**
+- The game's file properties (product name, version) still say Nutria
+  FMV Player. Changing them means rewriting the version resource; a later
+  step.
+- The exe isn't signed, so Windows SmartScreen warns on first start, as
+  for any unsigned download. Signing needs a certificate, which costs
+  money and is the author's own choice.
+
+**Also:** the strings script now lives in the repo, as `tool/add_l10n.py`
+(R6).
+
+**The apps' icon:**
+- Both apps still had Flutter's default icon, so a game without its own
+  icon would have shown the Flutter logo.
+- The Maker and the Player now use the mascot (`nutria_logo_light.svg`,
+  the pink outline), drawn at 16 to 256 px. The white version disappears
+  on Explorer's light background.
+- Replace `windows/runner/resources/app_icon.ico` in both repositories if
+  you draw a dedicated icon.

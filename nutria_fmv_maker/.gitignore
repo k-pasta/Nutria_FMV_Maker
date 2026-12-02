@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/release
 # Widget Preview related
 .widget_preview/
+
+# The Player's runtime for games (tool/bundle_runtime.ps1)
+/windows/runtime/

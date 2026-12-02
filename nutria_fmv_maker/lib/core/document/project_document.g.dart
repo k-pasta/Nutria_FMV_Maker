@@ -12,6 +12,7 @@ _ProjectInfo _$ProjectInfoFromJson(Map<String, dynamic> json) => _ProjectInfo(
   languages:
       (json['languages'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const <String>[],
+  iconId: json['iconId'] as String?,
 );
 
 Map<String, dynamic> _$ProjectInfoToJson(_ProjectInfo instance) =>
@@ -19,6 +20,7 @@ Map<String, dynamic> _$ProjectInfoToJson(_ProjectInfo instance) =>
       'title': instance.title,
       'description': instance.description,
       'languages': instance.languages,
+      'iconId': instance.iconId,
     };
 
 _ProjectDocument _$ProjectDocumentFromJson(Map<String, dynamic> json) =>

@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
@@ -21,7 +22,7 @@ import '../core/fixtures.dart';
 
 /// Project files kept in a map instead of on disk.
 class MemoryProjectFiles extends ProjectFileService {
-  MemoryProjectFiles() : super(const _NoDialogs());
+  MemoryProjectFiles() : super(const NoFileDialogs());
 
   final Map<String, ProjectDocument> files = {};
   String? nextSavePath;
@@ -102,8 +103,9 @@ class MemoryProjectFiles extends ProjectFileService {
   }
 }
 
-class _NoDialogs implements FileDialogs {
-  const _NoDialogs();
+/// File dialogs that are always cancelled.
+class NoFileDialogs implements FileDialogs {
+  const NoFileDialogs();
   @override
   Future<String?> pickFile({required List<String> extensions}) async => null;
   @override
@@ -234,7 +236,10 @@ class Harness {
   final FakePlayer player;
 
   /// A container whose document is [storyFixture] (loaded, so not dirty).
-  static Future<Harness> create({Preferences? preferences}) async {
+  static Future<Harness> create({
+    Preferences? preferences,
+    List<Override> overrides = const [],
+  }) async {
     SharedPreferences.setMockInitialValues({
       if (preferences != null) 'preferences': jsonEncode(preferences.toJson()),
     });
@@ -248,6 +253,7 @@ class Harness {
         previewPlayerProvider.overrideWithValue(player),
         idGeneratorProvider.overrideWithValue(sequentialIds('new')),
         mediaFilesProvider.overrideWithValue(FakeMediaFiles()),
+        ...overrides,
       ],
     );
     files.files['story.nfmv'] = storyFixture();

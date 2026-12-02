@@ -376,6 +376,30 @@ abstract class AppLocalizations {
   /// **'The first is the main language. With more than one, linking subtitles asks which language they are in.'**
   String get projectLanguagesNote;
 
+  /// No description provided for @projectIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Game Icon'**
+  String get projectIcon;
+
+  /// No description provided for @projectIconNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutria\'s icon'**
+  String get projectIconNone;
+
+  /// No description provided for @projectIconNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The icon of the story exported as a game. Square images look best.'**
+  String get projectIconNote;
+
+  /// No description provided for @projectRemoveIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Nutria\'s icon'**
+  String get projectRemoveIcon;
+
   /// No description provided for @projectOverview.
   ///
   /// In en, this message translates to:
@@ -495,6 +519,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The story and all its files in one file, which the Player plays as it is (it\'s an uncompressed zip).'**
   String get exportBundleDetail;
+
+  /// No description provided for @exportGame.
+  ///
+  /// In en, this message translates to:
+  /// **'A game for Windows'**
+  String get exportGame;
+
+  /// No description provided for @exportGameDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder with the story\'s own program (.exe), which plays it without the Player. Copy or share the whole folder.'**
+  String get exportGameDetail;
+
+  /// No description provided for @exportGameNoRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of the Maker doesn\'t include the Player\'s runtime, which games are made from.'**
+  String get exportGameNoRuntime;
+
+  /// No description provided for @exportGameZip.
+  ///
+  /// In en, this message translates to:
+  /// **'Also make a .zip to share'**
+  String get exportGameZip;
+
+  /// No description provided for @notifyGameExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Game exported: {name}'**
+  String notifyGameExported(String name);
+
+  /// No description provided for @notifyGameIconFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Game exported, but its icon couldn\'t be set: it uses Nutria\'s'**
+  String get notifyGameIconFailed;
 
   /// No description provided for @exportProgress.
   ///

@@ -90,6 +90,10 @@
   "projectMakeMain": "Make Main Language",
   "projectRemoveLanguage": "Remove this language",
   "projectLanguagesNote": "The first is the main language. With more than one, linking subtitles asks which language they are in.",
+  "projectIcon": "Game Icon",
+  "projectIconNone": "Nutria's icon",
+  "projectIconNote": "The icon of the story exported as a game. Square images look best.",
+  "projectRemoveIcon": "Use Nutria's icon",
   "projectOverview": "Overview",
   "projectProblems": "Problems",
   "projectNoProblems": "None in the part of the story the origin reaches.",
@@ -143,6 +147,19 @@
   "exportRelativeDetail": "Just the .fmv, pointing to the files where they are (relative paths). Files on another drive are copied into media.",
   "exportBundle": "One bundle file (.fmvpack)",
   "exportBundleDetail": "The story and all its files in one file, which the Player plays as it is (it's an uncompressed zip).",
+  "exportGame": "A game for Windows",
+  "exportGameDetail": "A folder with the story's own program (.exe), which plays it without the Player. Copy or share the whole folder.",
+  "exportGameNoRuntime": "This copy of the Maker doesn't include the Player's runtime, which games are made from.",
+  "exportGameZip": "Also make a .zip to share",
+  "notifyGameExported": "Game exported: {name}",
+  "@notifyGameExported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyGameIconFailed": "Game exported, but its icon couldn't be set: it uses Nutria's",
   "exportProgress": "Exporting… {percent}%",
   "notifyExportMissing": "Exported, but {count} files weren't found and were left out",
   "editSelectOutsideMain": "Select Nodes Outside the Main Branch",

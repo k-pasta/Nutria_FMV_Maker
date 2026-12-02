@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
+import 'package:nutria_fmv_maker/core/protocol/game_export.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 import 'package:nutria_fmv_maker/services/file_dialogs.dart';
 import 'package:nutria_fmv_maker/services/windows_open_dialog.dart';
@@ -177,6 +178,96 @@ class ProjectFileService {
     }
     onProgress?.call(1);
     return missing;
+  });
+
+  /// The total size of the files of [paths] that exist, in bytes.
+  int sizeOfFiles(Iterable<String> paths) => [
+    for (final path in paths)
+      if (File(path).existsSync()) File(path).lengthSync(),
+  ].fold(0, (a, b) => a + b);
+
+  /// The size of everything in [folder], in bytes.
+  int sizeOfFolder(String folder) => Directory(folder)
+      .listSync(recursive: true)
+      .whereType<File>()
+      .fold(0, (sum, f) => sum + f.lengthSync());
+
+  /// Where a game named [name] goes in [parent]: `<parent>/<name>`, unless
+  /// something other than an earlier export of a game (with its
+  /// [kGameStoryFile]) is there; then `<name> (2)`, and so on. Nothing the
+  /// user made is overwritten.
+  String gameFolder(String parent, String name) {
+    for (var n = 1; ; n++) {
+      final folder = p.join(parent, n == 1 ? name : '$name ($n)');
+      final dir = Directory(folder);
+      if (!dir.existsSync() ||
+          dir.listSync().isEmpty ||
+          File(p.join(folder, kGameStoryFile)).existsSync()) {
+        return folder;
+      }
+    }
+  }
+
+  /// Copies the Player's [runtime] folder into [folder], its program
+  /// ([kRuntimeExe]) as `<exeName>.exe`, and returns that program's path.
+  /// Files copied by an earlier export that haven't changed are kept; the
+  /// program is always copied anew (its icon is written afterwards).
+  Future<String> copyRuntime(
+    String runtime,
+    String folder,
+    String exeName, {
+    void Function(double done)? onProgress,
+  }) => _guard(folder, () async {
+    final files = Directory(
+      runtime,
+    ).listSync(recursive: true).whereType<File>().toList();
+    final total = files.fold(0, (sum, f) => sum + f.lengthSync());
+    final exe = p.join(folder, '$exeName.exe');
+    var done = 0;
+    for (final file in files) {
+      final relative = p.relative(file.path, from: runtime);
+      final isExe = relative.toLowerCase() == kRuntimeExe;
+      final target = File(isExe ? exe : p.join(folder, relative));
+      if (isExe || !_upToDate(file, target)) {
+        await target.parent.create(recursive: true);
+        await file.copy(target.path);
+      }
+      done += file.lengthSync();
+      onProgress?.call(total == 0 ? 1 : done / total);
+    }
+    return exe;
+  });
+
+  /// Zips [folder] as [zipPath], its files under the folder's own name, so
+  /// unzipping gives the folder. Everything is compressed but the bundle.
+  Future<void> zipFolder(
+    String folder,
+    String zipPath, {
+    void Function(double done)? onProgress,
+  }) => _guard(zipPath, () async {
+    final files = Directory(
+      folder,
+    ).listSync(recursive: true).whereType<File>().toList();
+    final total = files.fold(0, (sum, f) => sum + f.lengthSync());
+    final root = p.basename(folder);
+    final writer = await FmvBundleWriter.create(zipPath);
+    var before = 0;
+    for (final file in files) {
+      final name = [
+        root,
+        ...p.split(p.relative(file.path, from: folder)),
+      ].join('/');
+      await writer.addFile(
+        name,
+        file.path,
+        deflate: compressInGameZip(name),
+        onProgress: (n) =>
+            onProgress?.call(total == 0 ? 1 : (before + n) / total),
+      );
+      before += file.lengthSync();
+    }
+    await writer.close();
+    onProgress?.call(1);
   });
 
   /// Whether [target] already is [source] or a copy of it made since it
