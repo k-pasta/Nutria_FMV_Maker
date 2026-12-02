@@ -13,7 +13,11 @@ The Flutter project lives in `nutria_fmv_maker/`, not at the repo root. Run ever
 
 The `.fmv` format itself is the pure-Dart package `packages/nutria_fmv_protocol/` (no dependencies, SDK `^3.5` so the Player can use it), which the Maker depends on by path.
 
-How designed screens are drawn is the Flutter package `packages/nutria_fmv_screens/` (`ScreenView` with a `ScreenContent`, answer layouts, timers, blur), shared with the Player so the designer shows exactly what viewers see. Answer input is shared too: `ChoiceInput` (arrows by layout, Enter/Space, 1 to 9; an `actions` stream for a future gamepad) and the fixed looks for hovered, focused, pressed and picked answers. It also ships the five built-in fonts (SIL OFL, with their licences; `builtInFontStyle`, `registerScreenFontLicences`). The Player gets both packages from GitHub (`git:` with `path:`).
+How designed screens are drawn is the Flutter package `packages/nutria_fmv_screens/` (`ScreenView` with a `ScreenContent`, answer layouts, timers, blur), shared with the Player so the designer shows exactly what viewers see. Answer input is shared too: `ChoiceInput` (arrows by layout, Enter/Space, 1 to 9; an `actions` stream for a future gamepad) and the fixed looks for hovered, focused, pressed and picked answers. It also ships the five built-in fonts (SIL OFL, with their licences; `builtInFontStyle`, `registerScreenFontLicences`).
+
+Playing a story is the Flutter package `packages/nutria_fmv_playback/`: `PlayerHome` inside `PlayerKeys`, run by `playthroughProvider`. The app provides `storyFilesProvider` and `playerWindowProvider` (full screen and quitting). The Player app is a thin shell around it; the Maker's Play mode and the Android app will use it too.
+
+The Player gets all three packages from GitHub (`git:` with `path:`), so a push to `main` is what it builds against.
 
 ## Commands
 
@@ -26,9 +30,10 @@ flutter test                       # unit + widget tests
 flutter test test/features/node_widgets_test.dart --plain-name "<test name>"
 dart run build_runner build --delete-conflicting-outputs   # after changing @riverpod / @freezed / JSON models
 
-# The shared packages
+# The shared packages (each from nutria_fmv_maker/)
 cd ../packages/nutria_fmv_protocol && dart test
 cd ../packages/nutria_fmv_screens && flutter test
+cd ../packages/nutria_fmv_playback && flutter test
 
 # Frame timings on a generated 300-node project, profile mode, both themes:
 flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --target=integration_test/drag_performance_test.dart
@@ -117,6 +122,16 @@ lib/
   - The stage draws with the shared `ScreenView` (`fmvScreenOf` converts a design, `designerContent` gives sample content); `decorate` adds selection and dragging. Element ids are unique across screens, so element ops (`screen_ops.dart`) find the screen themselves.
   - Element positions and sizes are fractions of the screen; style sizes are fractions of its height.
   - `selectedScreenProvider`, `selectedScreenStyleProvider`, `choiceScenarioProvider` (the preview's answer count, long answers, question) and `designerBackdropProvider` (what's shown behind answer screens) are editor-only.
+
+### Playback (`packages/nutria_fmv_playback`)
+- `PlaythroughNotifier` is the `VideoListener` of the video engine.
+  - Positions decide when the answers appear (`fmvAnswersLeadMs` before the end, the rule the designer's preview uses too).
+  - The end of a video takes the picked answer (or the default one, or waits with "pause on end"), and `Story.resolve` follows change/compare nodes to the next video.
+  - The engine reports a video's end once, and only for the video playing.
+- **Ahead of time:** after a video starts, the videos that can come next (`Story.upcoming`, which looks through logic nodes on a copy of the variables) are loaded, so they start without a gap.
+- **Saves** store the video node playing and the variables as they were when it started; loading plays that video again.
+- **Media** are found by the protocol's `fmvMediaCandidates`, or served from inside a `.fmvpack` over 127.0.0.1 with byte ranges.
+- No codegen: providers are plain `Provider`/`NotifierProvider`. The app overrides `storyFilesProvider` and `playerWindowProvider`.
 
 ### File formats
 - **`.nfmv`** (`core/serialization/nfmv_codec.dart`): the `ProjectDocument` JSON with `formatVersion` (`kNfmvFormatVersion`), plus media paths relative to the project file.

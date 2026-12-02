@@ -1316,3 +1316,29 @@ Next steps, the refactor and the Android port are in
 - **The credits stay in the notifier:** they are two methods tied to its
   state and to the end of the video, and a notifier of their own would
   have to share both.
+
+### R3: shared rules and the playback package
+- **Rules in the protocol:**
+  - where media are looked for: `fmvMediaCandidates` and
+    `kFmvMediaFolder`, with plain string paths, so the protocol keeps
+    having no dependencies;
+  - when answers appear: `fmvAnswersLeadMs`;
+  - the timer's share left: `fmvTimeLeft`.
+
+  The Player and the designer's preview both use them now.
+- **One fix came out of it:** with the timer on and no choosing time, the
+  Player divided by zero; now it shows no timer.
+- **`packages/nutria_fmv_playback`:** the Player's playback, screens and
+  keys moved here.
+  - It isn't named `nutria_fmv_player`, as planned: that's the Player
+    app's own package name, and the two would clash.
+  - The app provides `storyFilesProvider` and `playerWindowProvider` (a
+    small `PlayerWindow`: full screen and quit). The Player gives its
+    `window_manager` window. The Maker's Play mode and Android will give
+    theirs.
+  - The Player app is now `main.dart` and `desktop_window.dart`. It gets
+    the package from GitHub like the other two.
+  - The files' history stays in the Player repo; they start fresh here.
+- **Still to do:** the music rules (`MusicDirector`) are in the playback
+  package now, so the Maker can use them when it gets its Play mode.
+  Nothing in the Maker duplicates them today.
