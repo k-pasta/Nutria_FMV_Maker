@@ -1271,3 +1271,48 @@ Next steps, the refactor and the Android port are in
   2. R3: shared rules and the player package.
   3. The `.exe` export.
   4. Android.
+
+### R1 done: the big files split (no behaviour change)
+
+**Maker:**
+- **`screen_panel.dart`** became five files:
+  - `screen_rows.dart`: `FractionRow`, `SecondsRow`, `ChoiceRow`, `EffectSpeedRow`, `SpacedRows`, and the enum labels;
+  - `screen_settings_rows.dart`;
+  - `element_inspector.dart`;
+  - `style_inspector.dart`;
+  - `screen_panel.dart` itself, which now only dispatches.
+
+  The rows are widgets, each with its own typing session (one undo step
+  per focus, as before).
+- **`GraphEditor`** became four editors over a shared `DocumentEditor`:
+  - `GraphEditor`;
+  - `ScreenEditor` (`addScreenEffect` became `addEffect`,
+    `setScreenElementWidth` became `setElementWidth`, …);
+  - `MediaEditor` (`importFiles`, `relink`, subtitles; tracks with
+    `addTrack`, `editTrack`, `removeTrack`, `setNodeMusic`);
+  - `VariableEditor` (`add`, `remove`, `rename`, `setType`, …).
+
+  `pickVideoFor` (a node command) and the value drags stay in
+  `GraphEditor`.
+- **`screens_view.dart`** became five files: `designer_content.dart`,
+  `screen_stage.dart`, `preview_bar.dart`, `screen_preview.dart`, and the
+  view itself. The old `screen_setting_rows.dart` became
+  `answer_screen_rows.dart`, so it isn't confused with the screen's own
+  settings.
+
+**Screens package:**
+- **`screen_view.dart`** became five files: `screen_content.dart`, the
+  view, `element_view.dart`, `answers.dart`, and `screen_box.dart`.
+- The public API is unchanged, except that only `ScreenBox` is exported
+  from `screen_box.dart` (the blink is internal).
+
+**Player:**
+- **The screens** moved to `ui/screens/`, one file each.
+- **Full screen and quitting** moved to `app/window.dart`. This is the
+  seam for Android's version later.
+- **The playthrough's state** moved to `playthrough_state.dart`.
+- **The menu music** became an extension on `FmvProject`, and running
+  music commands moved to `music_runner.dart`.
+- **The credits stay in the notifier:** they are two methods tied to its
+  state and to the end of the video, and a notifier of their own would
+  have to share both.
