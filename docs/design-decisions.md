@@ -1411,3 +1411,40 @@ which can be deleted like any text.
   on Explorer's light background.
 - Replace `windows/runner/resources/app_icon.ico` in both repositories if
   you draw a dedicated icon.
+
+## Twelfth round (2026-12-02): the rest of the refactor
+
+### R2: setting rows
+- **One definition per video setting** (`VideoSetting` in
+  `video_settings.dart`). Overriding, resetting, applying, comparing and
+  the rows all go through it. It replaces about ten `switch` tables, and a
+  test checks that each setting touches only itself.
+- **One family of rows for every panel** (`setting_rows.dart`):
+  `ChoiceRow`, `SwitchRow`, `NumberRow`, `SearchRow`. `VideoSettingRows`
+  shows all of a video's settings, in Defaults and on nodes.
+- **Small differences you may notice:**
+  - Every yes/no setting now lists its values on right-click. Music's
+    Loop, a style's Bold and a compare node's expression switch didn't.
+  - Typing a music volume or fade again after leaving the field is its
+    own undo step.
+
+### R5: tests by feature
+- `test/features/` has a folder per feature. The tests of `round7`,
+  `round8` and `field_fixes` moved to the files about their features.
+
+### R4: not done
+- Typed ids would touch about 280 signatures and the ids in some 50 test
+  files, and every id would need wrapping. Some fields hold two kinds on
+  purpose. It would add boilerplate; the plan's "no cost" was about
+  running time. Waiting for your decision.
+
+### Also
+- **App id:** `com.rigascg.nutriafmv` (you own rigascg.com), with `.maker`
+  and `.player` for the desktop apps. Not applied yet.
+- **Player settings moved:** the Player's new company name moved its saves
+  and settings from `%APPDATA%\com.example\nutria_fmv_player` to
+  `%APPDATA%\Nutria FMV\Nutria FMV Player`. Games share that folder.
+- **Proprietary file:** `d3dcompiler_47.dll` (Microsoft's) comes with
+  media_kit's ANGLE download, in the Windows builds and every game. Not
+  removed yet. ANGLE is media_kit's, not Flutter's as the eleventh round
+  implied.
