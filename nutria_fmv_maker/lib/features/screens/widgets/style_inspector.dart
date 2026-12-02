@@ -8,15 +8,13 @@ import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/project_settings/widgets/setting_rows.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screen_rows.dart';
-import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_color_picker.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_setting_row.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
@@ -222,36 +220,29 @@ class _StyleRowsState extends ConsumerState<StyleRows> {
             onChanged: (v, {mergeKey}) =>
                 editMerged((s) => s.copyWith(fontSize: v), mergeKey: mergeKey),
           ),
-          NutriaSettingRow(
+          SwitchRow(
             label: t.screenBold,
-            value: style.bold ? t.essentialsYes : t.essentialsNo,
-            onTap: () => edit((s) => s.copyWith(bold: !s.bold)),
+            value: style.bold,
+            onChanged: (bold) => edit((s) => s.copyWith(bold: bold)),
           ),
-          NutriaSettingRow(
+          SearchRow(
             label: t.screenFont,
-            value: '',
-            field: NutriaSearchMenu(
-              label: fontLabel,
-              isPlaceholder: style.fontId == null && style.builtInFont == null,
-              options: [
-                t.screenDefaultFont,
-                for (final name in builtIn) kFmvBuiltInFonts[name]!,
-                for (final f in fonts) f.fileName,
-              ],
-              searchHint: t.logicSearchVariables,
-              onSelected: (i) => edit(
-                (s) => switch (i) {
-                  0 => s.copyWith(fontId: null, builtInFont: null),
-                  _ when i <= builtIn.length => s.copyWith(
-                    fontId: null,
-                    builtInFont: builtIn[i - 1],
-                  ),
-                  _ => s.copyWith(fontId: fonts[i - 1 - builtIn.length].id),
-                },
-              ),
-              onOpenChanged: ref
-                  .read(overlayProvider.notifier)
-                  .setContextMenuOpen,
+            text: fontLabel,
+            isPlaceholder: style.fontId == null && style.builtInFont == null,
+            options: [
+              t.screenDefaultFont,
+              for (final name in builtIn) kFmvBuiltInFonts[name]!,
+              for (final f in fonts) f.fileName,
+            ],
+            onSelected: (i) => edit(
+              (s) => switch (i) {
+                0 => s.copyWith(fontId: null, builtInFont: null),
+                _ when i <= builtIn.length => s.copyWith(
+                  fontId: null,
+                  builtInFont: builtIn[i - 1],
+                ),
+                _ => s.copyWith(fontId: fonts[i - 1 - builtIn.length].id),
+              },
             ),
           ),
         ],

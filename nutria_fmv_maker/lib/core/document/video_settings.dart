@@ -28,23 +28,19 @@ enum VideoSettingType {
   music,
 
   /// The answer screen the node uses.
-  choiceScreen;
-
-  /// Music settings, which have their own rows (a track picker).
-  bool get isMusic => this == music;
-
-  /// Screen settings, which have their own rows (a list of the screens).
-  bool get isScreen => this == choiceScreen;
+  choiceScreen,
 }
 
-/// The settings shown as ordinary setting rows (not music or screens).
-const kPlaybackSettingTypes = [
+/// The settings in the order the editor lists them.
+const kVideoSettingOrder = [
   VideoSettingType.selectionTime,
   VideoSettingType.pauseOnEnd,
   VideoSettingType.showTimer,
   VideoSettingType.showQuestion,
   VideoSettingType.videoFit,
   VideoSettingType.defaultSelection,
+  VideoSettingType.choiceScreen,
+  VideoSettingType.music,
 ];
 
 /// The settings the `.fmv` format has as playback settings ("overrides").
@@ -91,16 +87,7 @@ abstract class VideoSettings with _$VideoSettings {
       _$VideoSettingsFromJson(json);
 
   /// The value of setting [type], for comparing two sets of settings.
-  Object valueOf(VideoSettingType type) => switch (type) {
-    VideoSettingType.selectionTime => selectionTimeMs,
-    VideoSettingType.pauseOnEnd => pauseOnEnd,
-    VideoSettingType.showTimer => showTimer,
-    VideoSettingType.showQuestion => showQuestion,
-    VideoSettingType.videoFit => videoFit,
-    VideoSettingType.defaultSelection => defaultSelection,
-    VideoSettingType.music => musicTrackId,
-    VideoSettingType.choiceScreen => choiceScreenId,
-  };
+  Object valueOf(VideoSettingType type) => VideoSetting.of(type).read(this);
 }
 
 /// A node's deviations from the project [VideoSettings]. A `null` field means
@@ -123,53 +110,23 @@ abstract class VideoSettingsOverride with _$VideoSettingsOverride {
   factory VideoSettingsOverride.fromJson(Map<String, dynamic> json) =>
       _$VideoSettingsOverrideFromJson(json);
 
-  /// The setting types this override actually changes, in display order.
+  /// The setting types this override actually changes.
   List<VideoSettingType> get activeTypes => [
-    if (selectionTimeMs != null) VideoSettingType.selectionTime,
-    if (pauseOnEnd != null) VideoSettingType.pauseOnEnd,
-    if (showTimer != null) VideoSettingType.showTimer,
-    if (showQuestion != null) VideoSettingType.showQuestion,
-    if (videoFit != null) VideoSettingType.videoFit,
-    if (defaultSelection != null) VideoSettingType.defaultSelection,
-    if (musicTrackId != null) VideoSettingType.music,
-    if (choiceScreenId != null) VideoSettingType.choiceScreen,
+    for (final type in VideoSettingType.values)
+      if (VideoSetting.of(type).readOverride(this) != null) type,
   ];
 
   bool get isEmpty => activeTypes.isEmpty;
 
   /// Returns [base] with every non-null field of this override applied.
-  VideoSettings applyTo(VideoSettings base) => base.copyWith(
-    selectionTimeMs: selectionTimeMs ?? base.selectionTimeMs,
-    pauseOnEnd: pauseOnEnd ?? base.pauseOnEnd,
-    showTimer: showTimer ?? base.showTimer,
-    showQuestion: showQuestion ?? base.showQuestion,
-    videoFit: videoFit ?? base.videoFit,
-    defaultSelection: defaultSelection ?? base.defaultSelection,
-    musicTrackId: musicTrackId ?? base.musicTrackId,
-    choiceScreenId: choiceScreenId ?? base.choiceScreenId,
-  );
+  VideoSettings applyTo(VideoSettings base) => [
+    for (final type in VideoSettingType.values) VideoSetting.of(type),
+  ].fold(base, (settings, setting) => setting.apply(this, settings));
 
   /// Starts overriding [type], copying its current value from [base] so the
   /// effective behavior doesn't change until the user edits it.
   VideoSettingsOverride enable(VideoSettingType type, VideoSettings base) =>
-      switch (type) {
-        VideoSettingType.selectionTime => copyWith(
-          selectionTimeMs: base.selectionTimeMs,
-        ),
-        VideoSettingType.pauseOnEnd => copyWith(pauseOnEnd: base.pauseOnEnd),
-        VideoSettingType.showTimer => copyWith(showTimer: base.showTimer),
-        VideoSettingType.showQuestion => copyWith(
-          showQuestion: base.showQuestion,
-        ),
-        VideoSettingType.videoFit => copyWith(videoFit: base.videoFit),
-        VideoSettingType.defaultSelection => copyWith(
-          defaultSelection: base.defaultSelection,
-        ),
-        VideoSettingType.music => copyWith(musicTrackId: base.musicTrackId),
-        VideoSettingType.choiceScreen => copyWith(
-          choiceScreenId: base.choiceScreenId,
-        ),
-      };
+      VideoSetting.of(type).enable(this, base);
 
   /// This override, plus every setting of [types] it leaves alone in which
   /// [layer] differs from [base]. Used to export a node whose color has its
@@ -190,14 +147,134 @@ abstract class VideoSettingsOverride with _$VideoSettingsOverride {
   }
 
   /// Stops overriding [type] (falls back to the project default).
-  VideoSettingsOverride disable(VideoSettingType type) => switch (type) {
-    VideoSettingType.selectionTime => copyWith(selectionTimeMs: null),
-    VideoSettingType.pauseOnEnd => copyWith(pauseOnEnd: null),
-    VideoSettingType.showTimer => copyWith(showTimer: null),
-    VideoSettingType.showQuestion => copyWith(showQuestion: null),
-    VideoSettingType.videoFit => copyWith(videoFit: null),
-    VideoSettingType.defaultSelection => copyWith(defaultSelection: null),
-    VideoSettingType.music => copyWith(musicTrackId: null),
-    VideoSettingType.choiceScreen => copyWith(choiceScreenId: null),
+  VideoSettingsOverride disable(VideoSettingType type) =>
+      VideoSetting.of(type).writeOverride(this, null);
+}
+
+/// What one setting is: where it's kept in [VideoSettings] and in a
+/// [VideoSettingsOverride]. Everything that works on "a setting of a type"
+/// (overriding, comparing, the editor's rows) goes through these, so a new
+/// setting is its two fields and one entry here.
+///
+/// The functions are private fields behind methods: read through a
+/// `VideoSetting<Object>`, a function-typed field of a narrower type would
+/// fail at runtime.
+class VideoSetting<T extends Object> {
+  const VideoSetting._(
+    this.type,
+    this._read,
+    this._write,
+    this._readOverride,
+    this._writeOverride,
+  );
+
+  final VideoSettingType type;
+  final T Function(VideoSettings s) _read;
+  final VideoSettings Function(VideoSettings s, T value) _write;
+  final T? Function(VideoSettingsOverride o) _readOverride;
+  final VideoSettingsOverride Function(VideoSettingsOverride o, T? value)
+  _writeOverride;
+
+  T read(VideoSettings settings) => _read(settings);
+
+  VideoSettings write(VideoSettings settings, T value) =>
+      _write(settings, value);
+
+  /// The overriding value, or `null` when it isn't overridden.
+  T? readOverride(VideoSettingsOverride override) => _readOverride(override);
+
+  /// Overrides it with [value], or with `null` stops overriding it.
+  VideoSettingsOverride writeOverride(
+    VideoSettingsOverride override,
+    T? value,
+  ) => _writeOverride(override, value);
+
+  /// Overrides it with its value in [base].
+  VideoSettingsOverride enable(
+    VideoSettingsOverride override,
+    VideoSettings base,
+  ) => _writeOverride(override, _read(base));
+
+  /// [base] with the overriding value, if there's one.
+  VideoSettings apply(VideoSettingsOverride override, VideoSettings base) =>
+      switch (_readOverride(override)) {
+        final value? => _write(base, value),
+        null => base,
+      };
+
+  static final selectionTime = VideoSetting<int>._(
+    VideoSettingType.selectionTime,
+    (s) => s.selectionTimeMs,
+    (s, v) => s.copyWith(selectionTimeMs: v),
+    (o) => o.selectionTimeMs,
+    (o, v) => o.copyWith(selectionTimeMs: v),
+  );
+
+  static final pauseOnEnd = VideoSetting<bool>._(
+    VideoSettingType.pauseOnEnd,
+    (s) => s.pauseOnEnd,
+    (s, v) => s.copyWith(pauseOnEnd: v),
+    (o) => o.pauseOnEnd,
+    (o, v) => o.copyWith(pauseOnEnd: v),
+  );
+
+  static final showTimer = VideoSetting<bool>._(
+    VideoSettingType.showTimer,
+    (s) => s.showTimer,
+    (s, v) => s.copyWith(showTimer: v),
+    (o) => o.showTimer,
+    (o, v) => o.copyWith(showTimer: v),
+  );
+
+  static final showQuestion = VideoSetting<bool>._(
+    VideoSettingType.showQuestion,
+    (s) => s.showQuestion,
+    (s, v) => s.copyWith(showQuestion: v),
+    (o) => o.showQuestion,
+    (o, v) => o.copyWith(showQuestion: v),
+  );
+
+  static final videoFit = VideoSetting<VideoFit>._(
+    VideoSettingType.videoFit,
+    (s) => s.videoFit,
+    (s, v) => s.copyWith(videoFit: v),
+    (o) => o.videoFit,
+    (o, v) => o.copyWith(videoFit: v),
+  );
+
+  static final defaultSelection = VideoSetting<DefaultSelectionMethod>._(
+    VideoSettingType.defaultSelection,
+    (s) => s.defaultSelection,
+    (s, v) => s.copyWith(defaultSelection: v),
+    (o) => o.defaultSelection,
+    (o, v) => o.copyWith(defaultSelection: v),
+  );
+
+  static final music = VideoSetting<String>._(
+    VideoSettingType.music,
+    (s) => s.musicTrackId,
+    (s, v) => s.copyWith(musicTrackId: v),
+    (o) => o.musicTrackId,
+    (o, v) => o.copyWith(musicTrackId: v),
+  );
+
+  static final choiceScreen = VideoSetting<String>._(
+    VideoSettingType.choiceScreen,
+    (s) => s.choiceScreenId,
+    (s, v) => s.copyWith(choiceScreenId: v),
+    (o) => o.choiceScreenId,
+    (o, v) => o.copyWith(choiceScreenId: v),
+  );
+
+  /// The setting of [type].
+  static VideoSetting<Object> of(VideoSettingType type) => switch (type) {
+    VideoSettingType.selectionTime => selectionTime,
+    VideoSettingType.pauseOnEnd => pauseOnEnd,
+    VideoSettingType.showTimer => showTimer,
+    VideoSettingType.showQuestion => showQuestion,
+    VideoSettingType.videoFit => videoFit,
+    VideoSettingType.defaultSelection => defaultSelection,
+    VideoSettingType.music => music,
+    VideoSettingType.choiceScreen => choiceScreen,
   };
 }

@@ -8,13 +8,13 @@ import 'package:nutria_fmv_maker/features/nodes/widgets/video_node_views.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/project_settings/widgets/setting_rows.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_setting_row.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
@@ -584,13 +584,11 @@ class LogicNodeExpansion extends ConsumerWidget {
     final simple = ref.watch(preferencesProvider.select((p) => p.simpleMath));
     final children = <Widget>[
       if (node is CompareNode && (!simple || node.expression != null))
-        NutriaSettingRow(
+        SwitchRow(
           label: t.logicUseExpression,
-          value: node.expression != null ? t.essentialsYes : t.essentialsNo,
-          onTap: () => editor.setCompareExpression(
-            node.id,
-            node.expression == null ? '' : null,
-          ),
+          value: node.expression != null,
+          onChanged: (on) =>
+              editor.setCompareExpression(node.id, on ? '' : null),
         ),
       SwatchPicker(
         selected: node.swatch,

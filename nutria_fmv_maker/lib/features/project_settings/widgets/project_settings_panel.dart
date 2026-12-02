@@ -2,15 +2,11 @@
 // the first color and, optionally, per color. Saved in the project.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nutria_fmv_maker/core/document/video_setting_steps.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
-import 'package:nutria_fmv_maker/features/nodes/widgets/music_rows.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
-import 'package:nutria_fmv_maker/features/project_settings/widgets/video_setting_row.dart';
-import 'package:nutria_fmv_maker/features/screens/widgets/answer_screen_rows.dart';
-import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
+import 'package:nutria_fmv_maker/features/project_settings/widgets/video_setting_rows.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
@@ -151,42 +147,12 @@ class _DefaultsRows extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.appTheme;
     final editor = ref.read(graphEditorProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final type in kPlaybackSettingTypes) ...[
-          if (type.index > 0) SizedBox(height: theme.dPanelPadding),
-          VideoSettingRow(
-            onDragStart: editor.beginValueDrag,
-            onDragEnd: editor.endValueDrag,
-            type: type,
-            settings: settings,
-            onStep: (direction) =>
-                editor.editDefaults(swatch, (s) => s.step(type, direction)),
-            onChanged: (next, {mergeKey}) =>
-                editor.editDefaults(swatch, (_) => next, mergeKey: mergeKey),
-            onMenuOpenChanged: ref
-                .read(overlayProvider.notifier)
-                .setContextMenuOpen,
-          ),
-        ],
-        for (final row in screenSettingRows(
-          context,
-          ref,
-          settings: settings,
-          onChanged: (_, next) => editor.editDefaults(swatch, (_) => next),
-        )) ...[SizedBox(height: theme.dPanelPadding), row],
-        SizedBox(height: theme.dPanelPadding),
-        musicPickRow(
-          context,
-          ref,
-          trackId: settings.musicTrackId,
-          onPicked: (id) =>
-              editor.editDefaults(swatch, (s) => s.copyWith(musicTrackId: id)),
-        ),
-      ],
+    return VideoSettingRows(
+      types: VideoSettingType.values,
+      settings: settings,
+      onChanged: (_, edit, {mergeKey}) =>
+          editor.editDefaults(swatch, edit, mergeKey: mergeKey),
     );
   }
 }

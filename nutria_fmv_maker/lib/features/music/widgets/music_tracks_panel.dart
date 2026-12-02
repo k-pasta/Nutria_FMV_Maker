@@ -127,9 +127,7 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
             ],
           ),
           gap,
-          audioRow(
-            context,
-            ref,
+          AudioRow(
             label: t.musicFile,
             audioId: track.audioId.isEmpty ? null : track.audioId,
             onPicked: (id) => mediaEditor.editTrack(
@@ -137,14 +135,12 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
               (x) => x.copyWith(audioId: id ?? ''),
             ),
           ),
-          for (final row in musicPlayRows(
-            context,
-            ref,
+          gap,
+          MusicPlayRows(
             volume: track.volume,
             loop: track.loop,
             fadeInMs: track.fadeInMs,
             fadeOutMs: track.fadeOutMs,
-            mergeKey: ('track', track.id),
             onChanged: ({volume, loop, fadeInMs, fadeOutMs, mergeKey}) =>
                 mediaEditor.editTrack(
                   track.id,
@@ -156,7 +152,7 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
                   ),
                   mergeKey: mergeKey,
                 ),
-          )) ...[gap, row],
+          ),
         ],
       ),
     );

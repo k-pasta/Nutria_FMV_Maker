@@ -8,18 +8,14 @@ import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/project_settings/widgets/setting_rows.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/designer_content.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screen_rows.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/style_inspector.dart';
-import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_number_field.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_setting_row.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
@@ -47,7 +43,6 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
     final screenEditor = ref.read(screenEditorProvider);
     final doc = ref.watch(projectDocumentProvider);
     final element = widget.element;
@@ -120,28 +115,17 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
           ),
         ],
         if (isChoices && element.layout == FmvChoiceLayout.radial)
-          NutriaSettingRow(
+          NumberRow(
             label: t.screenRotation,
-            value: '',
-            field: NutriaNumberField(
-              text: '${element.rotation.round()}',
-              onStep: (d) => screenEditor.setElementRotation(
-                element.id,
-                element.rotation + d * 5,
-              ),
-              onDragStart: editor.beginValueDrag,
-              onDragEnd: editor.endValueDrag,
-              onFocusChanged: _onFocus,
-              onChanged: (text) {
-                final degrees = NutriaNumberField.parse(text);
-                if (degrees != null) {
-                  screenEditor.setElementRotation(
-                    element.id,
-                    degrees,
-                    mergeKey: _typing,
-                  );
-                }
-              },
+            text: '${element.rotation.round()}',
+            onStep: (d) => screenEditor.setElementRotation(
+              element.id,
+              element.rotation + d * 5,
+            ),
+            onTyped: (degrees, {mergeKey}) => screenEditor.setElementRotation(
+              element.id,
+              degrees,
+              mergeKey: mergeKey,
             ),
           ),
         if (!(isChoices && element.layout == FmvChoiceLayout.columns))
@@ -240,17 +224,12 @@ class _CreditsLink extends ConsumerWidget {
       final MediaAsset m => m.fileName,
       _ => t.screenCreditsNothing,
     };
-    return NutriaSettingRow(
+    return SearchRow(
       label: t.screenCreditsOpens,
-      value: '',
-      field: NutriaSearchMenu(
-        label: label,
-        isError: target == null,
-        options: [for (final (name, _) in options) name],
-        searchHint: t.logicSearchVariables,
-        onSelected: (i) => options[i].$2(),
-        onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
-      ),
+      text: label,
+      isError: target == null,
+      options: [for (final (name, _) in options) name],
+      onSelected: (i) => options[i].$2(),
     );
   }
 }
