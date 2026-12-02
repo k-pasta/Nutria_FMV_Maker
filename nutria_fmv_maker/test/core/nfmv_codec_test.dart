@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
+import 'package:nutria_fmv_maker/core/document/screen.dart';
+import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 
 import 'fixtures.dart';
@@ -106,5 +108,37 @@ void main() {
         reason: source,
       );
     }
+  });
+
+  test('version 5: pause choice screens and node music and questions move', () {
+    final doc = storyFixture();
+    final json = jsonDecode(NfmvCodec.encode(doc)) as Map<String, dynamic>;
+    json['formatVersion'] = 5;
+    (json['settings'] as Map<String, dynamic>)
+      ..['pauseOnEnd'] = true
+      ..['endChoiceScreenId'] = 'end';
+    json['screens'] = [
+      ...json['screens'] as List,
+      {'id': 'end', 'kind': 'endChoice', 'elements': <Object>[]},
+    ];
+    final nodes = json['nodes'] as Map<String, dynamic>;
+    final branched =
+        nodes.values.firstWhere((n) => (n as Map)['type'] == 'branchedVideo')
+            as Map<String, dynamic>;
+    branched['question'] = 'Left or right?';
+    branched['music'] = {'audioId': 'song', 'loop': true};
+
+    final read = NfmvCodec.decode(jsonEncode(json));
+    expect(read.screenById('end')!.kind, ScreenKind.choice);
+    expect(read.screenById('end')!.name, 'Pause Choice Screen');
+    expect(read.settings.choiceScreenId, 'end', reason: 'it waited');
+    final node = read.nodes[branched['id']]! as BranchedVideoNode;
+    expect(node.question, 'Left or right?');
+    expect(node.overrides.showQuestion, isTrue);
+    // Version 8: the music cue became a track the node picks.
+    expect(node.overrides.musicTrackId, read.musicTracks.single.id);
+    expect(read.musicTracks.single.audioId, 'song');
+    expect(read.musicTracks.single.loop, isTrue);
+    expect(read.formatVersion, kNfmvFormatVersion);
   });
 }

@@ -108,4 +108,16 @@ void main() {
       expect(export.project.toJson()['ProjectInfo'], isEmpty);
     });
   });
+
+  test('the question shows by its setting; music comes from the defaults', () {
+    var doc = storyFixture();
+    final node = doc.nodes.values.whereType<BranchedVideoNode>().first;
+    doc = doc.setQuestion(node.id, 'Which way?');
+    String? question() => exportFmv(
+      doc,
+    ).project.nodes.values.firstWhere((n) => n.isBranched).question;
+    expect(question(), isNull, reason: 'Show Question is off by default');
+    doc = doc.editDefaults(0, (s) => s.copyWith(showQuestion: true));
+    expect(question(), 'Which way?');
+  });
 }

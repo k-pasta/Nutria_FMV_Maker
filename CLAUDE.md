@@ -89,6 +89,7 @@ lib/
   - `ChangeVariableNode` and `CompareNode` (logic nodes; outputs `next`, or `true`/`false`). Their problems come from `core/graph/logic_check.dart`, which uses the protocol's expression parser.
   - `CommentNode` (never exported). With `attachedTo` it is drawn above that node by `CommentFrame` and takes its width; its own position is then unused.
   - A branched node has `choices`; each choice's `id` is also its output port key.
+  - Each video setting is defined once, as a `VideoSetting` (`core/document/video_settings.dart`): to add one, add its fields, its enum value, its `VideoSetting` and its row (`VideoSettingRows`); overriding, comparing and exporting per node follow.
   - Per-node `VideoSettingsOverride` overrides the project settings (or the node's color's defaults). Everything a video node can set is a setting: playback, Show Question, its music track (`musicTrackId`: a track, `kKeepMusic` or `kNoMusicTrack`), the answer screen. `kFmvSettingTypes` are the ones written as `.fmv` overrides; the exporter resolves the rest per node.
 - All edits are pure functions in `core/graph/`:
   - `graph_ops.dart`: nodes, edges, choices, media, color defaults
@@ -172,6 +173,7 @@ lib/
   - `NutriaButton` (give icon-only buttons a `tooltip`; a test checks this) and `NutriaTextField`
   - `NutriaNumberField` (arrows, typing, and dragging its middle sideways; accepts a comma as decimal point; a drag is one undo step via `GraphEditor.beginValueDrag`/`endValueDrag`) and `NutriaSettingRow` (`options` gives a right-click menu of all values)
   - `NutriaContextMenuArea`, `showNutriaChoiceDialog`, and others
+  - For a setting in any panel, use the rows in `features/project_settings/widgets/setting_rows.dart` (`ChoiceRow`, `SwitchRow`, `NumberRow`, `SearchRow`, `SpacedRows`), which bring the right-click list, undo sessions and override look; the designer's `FractionRow` and `SecondsRow` build on them.
 - **Shortcuts:** all commands go through `AppCommands`. The key table is in `app_shortcuts.dart`; the menus show the same activators.
   - `NutriaTextField` swallows every character key and keeps Ctrl+C/X/V/A for its own text, so single-key app shortcuts (T, N, F, Space, …) never fire while typing.
   - `AppShell` takes focus back when nothing else has it.
@@ -183,9 +185,10 @@ lib/
 
 ## Tests
 - `test/core/`: pure unit tests. `fixtures.dart` has `storyFixture()` and `sequentialIds()`.
+- `test/features/`: widget and provider tests in a folder per feature (`canvas/`, `nodes/`, `project/`, `media/`, `settings/`, `music/`, `screens/`, `variables/`, `shell/`). Name a file after what it tests, and add to an existing one first.
 - `test/features/harness.dart`: `Harness.create()` gives a `ProviderContainer` with in-memory fakes (`MemoryProjectFiles`, `FakePlayer`, `FakeMediaFiles`, where every file exists unless listed as missing).
 - `test/features/app_tester.dart`: `pumpApp(tester, {overrides, mediaInfo, player, startView})` pumps the whole app in a 1600x900 window with fake services.
   - It resets the view so canvas (0, 0) is centered at 100%; pass `startView: true` to keep the startup framing.
   - Video file names on nodes contain zero-width spaces (so they wrap anywhere): find them with `NodeMetrics.wrappable(name)` or `kNoVideo`.
-- `test/features/narrow_window_test.dart` shrinks the window for every left-panel section and fails on any overflow.
+- `test/features/shell/narrow_window_test.dart` shrinks the window for every left-panel section and fails on any overflow.
 - Widget tests use the test font, so text renders as boxes. Check the real look with `flutter run`.
