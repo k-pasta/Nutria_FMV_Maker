@@ -74,7 +74,7 @@
   "exportGameNoRuntime": "Cette copie du Maker n'inclut pas le runtime du Player, à partir duquel les jeux sont faits.",
   "exportGameZip": "Créer aussi un .zip à partager",
   "notifyGameExported": "Jeu exporté : {name}",
-  "notifyGameIconFailed": "Jeu exporté, mais son icône n'a pas pu être définie : il a celle de Nutria",
+  "notifyGameBrandFailed": "Jeu exporté, mais son icône ou son nom n'a pas pu être écrit dans son programme",
   "exportProgress": "Exportation… {percent} %",
   "notifyExportMissing": "Exporté, mais {count} fichiers introuvables ont été laissés de côté",
   "editSelectOutsideMain": "Sélectionner les nœuds hors de la branche principale",

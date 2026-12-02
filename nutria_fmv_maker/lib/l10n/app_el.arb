@@ -74,7 +74,7 @@
   "exportGameNoRuntime": "Αυτό το αντίγραφο του Maker δεν περιέχει το runtime του Player, από το οποίο φτιάχνονται τα παιχνίδια.",
   "exportGameZip": "Φτιάξε και ένα .zip για μοίρασμα",
   "notifyGameExported": "Το παιχνίδι εξήχθη: {name}",
-  "notifyGameIconFailed": "Το παιχνίδι εξήχθη, αλλά το εικονίδιό του δεν ορίστηκε: έχει της Nutria",
+  "notifyGameBrandFailed": "Το παιχνίδι εξήχθη, αλλά το εικονίδιο ή το όνομά του δεν γράφτηκε στο πρόγραμμά του",
   "exportProgress": "Εξαγωγή… {percent}%",
   "notifyExportMissing": "Εξήχθη, αλλά {count} αρχεία δεν βρέθηκαν και παραλείφθηκαν",
   "editSelectOutsideMain": "Επιλογή Κόμβων Εκτός Κύριου Κλάδου",

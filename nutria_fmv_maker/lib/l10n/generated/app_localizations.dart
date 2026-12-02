@@ -550,11 +550,11 @@ abstract class AppLocalizations {
   /// **'Game exported: {name}'**
   String notifyGameExported(String name);
 
-  /// No description provided for @notifyGameIconFailed.
+  /// No description provided for @notifyGameBrandFailed.
   ///
   /// In en, this message translates to:
-  /// **'Game exported, but its icon couldn\'t be set: it uses Nutria\'s'**
-  String get notifyGameIconFailed;
+  /// **'Game exported, but its icon or name couldn\'t be written into its program'**
+  String get notifyGameBrandFailed;
 
   /// No description provided for @exportProgress.
   ///

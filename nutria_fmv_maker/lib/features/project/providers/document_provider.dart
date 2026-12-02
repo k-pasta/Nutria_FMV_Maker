@@ -6,7 +6,7 @@ import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/protocol/game_export.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
-import 'package:nutria_fmv_maker/services/exe_icon.dart';
+import 'package:nutria_fmv_maker/services/exe_resources.dart';
 import 'package:nutria_fmv_maker/services/game_runtime.dart';
 import 'package:nutria_fmv_maker/services/icon_renderer.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
@@ -20,14 +20,14 @@ part 'document_provider.g.dart';
 /// Makes unique ids for nodes, choices and videos. Override in tests.
 /// What an export did: its [outcome], where it went ([path]: the story, or
 /// a game's folder), the story's problems ([issues]), the files that
-/// couldn't be found ([missing]), and whether a game's icon couldn't be
-/// written ([iconFailed]).
+/// couldn't be found ([missing]), and whether a game's icon or name couldn't
+/// be written ([brandFailed]).
 typedef ExportResult = ({
   FileOutcome outcome,
   String? path,
   List<ExportIssue> issues,
   List<String> missing,
-  bool iconFailed,
+  bool brandFailed,
 });
 
 @Riverpod(keepAlive: true)
@@ -149,7 +149,7 @@ class DocumentNotifier extends _$DocumentNotifier {
   /// without a video don't stop the export; they're returned so the UI can
   /// report them, with the files that couldn't be found ([missing]). A game
   /// ([ExportMode.game]) also makes a .zip of itself with [zip], and says
-  /// whether its icon couldn't be written ([iconFailed]).
+  /// whether its icon or name couldn't be written ([brandFailed]).
   Future<ExportResult> export({
     ExportMode mode = ExportMode.folder,
     bool zip = false,
@@ -177,7 +177,7 @@ class DocumentNotifier extends _$DocumentNotifier {
       path: path,
       issues: export.issues,
       missing: missing,
-      iconFailed: false,
+      brandFailed: false,
     );
   }
 
@@ -186,7 +186,7 @@ class DocumentNotifier extends _$DocumentNotifier {
     path: null,
     issues: <ExportIssue>[],
     missing: <String>[],
-    iconFailed: false,
+    brandFailed: false,
   );
 
   FmvExport _exportOf(ExportPlan plan) => exportFmv(
@@ -229,15 +229,16 @@ class DocumentNotifier extends _$DocumentNotifier {
       p.basename(folder),
       onProgress: step(runtimeSize),
     );
-    var iconFailed = false;
-    if (document.mediaById(document.info.iconId) case final icon?) {
-      final images = await ref
-          .read(iconRendererProvider)
-          .render(icon.path, kGameIconSizes);
-      iconFailed =
-          images.isEmpty ||
-          !await ref.read(exeIconWriterProvider).setIcon(exe, images);
-    }
+    final icon = document.mediaById(document.info.iconId);
+    final images = icon == null
+        ? const <IcoImage>[]
+        : await ref
+              .read(iconRendererProvider)
+              .render(icon.path, kGameIconSizes);
+    final branded = await ref
+        .read(exeResourceWriterProvider)
+        .brand(exe, title: p.basename(folder), images: images);
+    final brandFailed = !branded || (icon != null && images.isEmpty);
     final missing = await _files.writeExport(
       p.join(folder, kGameStoryFile),
       ExportMode.bundle,
@@ -258,7 +259,7 @@ class DocumentNotifier extends _$DocumentNotifier {
       path: folder,
       issues: export.issues,
       missing: missing,
-      iconFailed: iconFailed,
+      brandFailed: brandFailed,
     );
   }
 

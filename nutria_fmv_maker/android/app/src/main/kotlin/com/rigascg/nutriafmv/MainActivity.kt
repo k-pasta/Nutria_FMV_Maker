@@ -1,4 +1,4 @@
-package com.example.nutria_fmv_maker
+package com.rigascg.nutriafmv
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -212,8 +212,8 @@ class AppCommands {
     if (result.outcome == FileOutcome.cancelled) return;
     final isGame = choice.mode == ExportMode.game;
     _notify(
-      isGame && result.iconFailed
-          ? _t.notifyGameIconFailed
+      isGame && result.brandFailed
+          ? _t.notifyGameBrandFailed
           : result.missing.isNotEmpty
           ? _t.notifyExportMissing(result.missing.length)
           : result.issues.isEmpty

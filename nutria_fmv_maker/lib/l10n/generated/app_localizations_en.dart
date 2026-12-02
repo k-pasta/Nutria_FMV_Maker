@@ -275,8 +275,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifyGameIconFailed =>
-      'Game exported, but its icon couldn\'t be set: it uses Nutria\'s';
+  String get notifyGameBrandFailed =>
+      'Game exported, but its icon or name couldn\'t be written into its program';
 
   @override
   String exportProgress(Object percent) {

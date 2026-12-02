@@ -132,3 +132,85 @@ List<int> iconIdsOfGroup(Uint8List group) {
       view.getUint16(6 + 14 * i + 12, Endian.little),
   ];
 }
+
+/// A program's version resource (`VS_VERSIONINFO`) saying it's [title]: its
+/// file properties, and (from the company and product names) the folder its
+/// settings and saved games are in, so each game has its own.
+Uint8List versionResource(String title) => _versionBlock(
+  'VS_VERSION_INFO',
+  // The fixed part: its signature, the structure's version, then file and
+  // product versions (1.0), and "a Windows program".
+  value: [
+    for (final n in [
+      0xFEEF04BD, 0x10000, 0x10000, 0, 0x10000, 0, 0x3F, 0, 0x40004, 1, //
+      0, 0, 0,
+    ])
+      ..._u32(n),
+  ],
+  children: [
+    _versionBlock(
+      'StringFileInfo',
+      isText: true,
+      children: [
+        _versionBlock(
+          '040904e4', // US English, as the runner's
+          isText: true,
+          children: [
+            for (final MapEntry(:key, :value) in {
+              'CompanyName': 'Nutria FMV',
+              'FileDescription': title,
+              'FileVersion': '1.0',
+              'LegalCopyright':
+                  'Plays with Nutria FMV Player, free software under the '
+                  'GNU GPL v3',
+              'ProductName': title,
+              'ProductVersion': '1.0',
+            }.entries)
+              _versionBlock(key, isText: true, value: [..._utf16(value), 0, 0]),
+          ],
+        ),
+      ],
+    ),
+    _versionBlock(
+      'VarFileInfo',
+      isText: true,
+      children: [_versionBlock('Translation', value: _u32(0x04E40409))],
+    ),
+  ],
+);
+
+/// One block of a version resource: its length, its value's (in characters
+/// for text), what it is, its [key], then the value and the blocks in it,
+/// each on a multiple of four bytes.
+Uint8List _versionBlock(
+  String key, {
+  bool isText = false,
+  List<int> value = const [],
+  List<Uint8List> children = const [],
+}) {
+  final bytes = <int>[0, 0, 0, 0, 0, 0, ..._utf16(key), 0, 0];
+  void pad() {
+    while (bytes.length % 4 != 0) {
+      bytes.add(0);
+    }
+  }
+
+  pad();
+  bytes.addAll(value);
+  for (final child in children) {
+    pad();
+    bytes.addAll(child);
+  }
+  final out = Uint8List.fromList(bytes);
+  ByteData.sublistView(out)
+    ..setUint16(0, out.length, Endian.little)
+    ..setUint16(2, isText ? value.length ~/ 2 : value.length, Endian.little)
+    ..setUint16(4, isText ? 1 : 0, Endian.little);
+  return out;
+}
+
+List<int> _u32(int n) => [for (var i = 0; i < 32; i += 8) (n >> i) & 0xFF];
+
+List<int> _utf16(String text) => [
+  for (final unit in text.codeUnits) ...[unit & 0xFF, unit >> 8],
+];

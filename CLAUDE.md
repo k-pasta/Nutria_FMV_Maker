@@ -27,7 +27,7 @@ flutter pub get                    # also regenerates lib/l10n/generated (pubspe
 flutter run -d windows
 flutter analyze                    # or: dart analyze
 flutter test                       # unit + widget tests
-flutter test test/features/node_widgets_test.dart --plain-name "<test name>"
+flutter test test/features/nodes/node_widgets_test.dart --plain-name "<test name>"
 dart run build_runner build --delete-conflicting-outputs   # after changing @riverpod / @freezed / JSON models
 
 # The shared packages (each from nutria_fmv_maker/)
@@ -47,6 +47,12 @@ flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --targe
 # results: build/integration_response_data.json
 ```
 
+## Releases
+
+- Version: the pubspec's (`0.1.0`) and `kAppVersion`/`kAppVersionSuffix` (`0.1-alpha`), the same in the Player's pubspec. Each alpha raises the number after the period.
+- The release workflow (Actions > Release, in each repository) builds Windows and Linux and makes a **draft** release; publishing it is the author's. Release the Player first: the Maker's workflow builds its `main` for the game runtime.
+- `NOTICE.txt` (next to the pubspec, in both repositories) and `LICENSE` are installed next to the program. When media_kit's libmpv changes, update the version in `NOTICE.txt`.
+
 ## Environment gotchas
 
 - **Generated files are committed**: `*.g.dart`, `*.freezed.dart` (build_runner) and `lib/l10n/generated/` (gen-l10n). Never hand-edit them.
@@ -56,7 +62,8 @@ flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --targe
 - `MediaKit.ensureInitialized()`, `NativeWindowControls.instance.init()` and a preloaded `SharedPreferences` (overriding `sharedPreferencesProvider`) are required in `main()` before `runApp`.
 - **Window frame:** on Windows only, the system title bar is hidden (`window_manager` 0.5; 0.7 pulls in a native C toolchain) and the menu bar acts as it (`services/window_service.dart`, `NutriaWindowButtons`). Closing by any means goes through `AppCommands.exitApp`. Tests get a `FakeWindowControls` (no custom frame unless asked).
 - **Free software only** (an F-Droid release is planned): check every new dependency's licence and native parts. On Windows, `gamepads_windows` is pinned to 0.1.4+1 (winmm); later versions need Microsoft's proprietary GameInput SDK.
-- **No FFmpeg.**
+  - media_kit downloads Microsoft's `d3dcompiler_47.dll`; `windows/CMakeLists.txt` in both apps keeps it out (Windows has its own).
+- **No FFmpeg** of our own (on Linux, `fc_native_video_thumbnail` links the system's).
   - Thumbnails come from `fc_native_video_thumbnail` (background thread, queued two at a time).
   - Metadata comes from `media_metadata`.
   - Don't use `media_metadata` for thumbnails: on Windows it runs on the UI thread and freezes the app.
@@ -157,7 +164,8 @@ lib/
 ### Games (Export > A game for Windows)
 - The Player's runtime folder is copied next to the story's bundle (`story.fmvpack`), its program renamed after the story (`gameFileName`). The Player plays a bundle found next to it, and has no "Open a story" button then.
 - **The icon** is the image picked in Project Info (`ProjectInfo.iconId`).
-  - It is drawn at `kGameIconSizes` by `IconRenderer` (dart:ui) and written into the program by `WindowsExeIconWriter` (kernel32 `UpdateResource` over `dart:ffi`; the runner's icon group is 101, US English).
+  - It is drawn at `kGameIconSizes` by `IconRenderer` (dart:ui) and written, with the story's name, into the program by `WindowsExeResourceWriter` (kernel32 `UpdateResource` over `dart:ffi`; the runner's icon group is 101, US English).
+- **The name** goes into the program's version info (`versionResource`). Windows apps keep settings and saves in `%APPDATA%\<CompanyName>\<ProductName>`, so each game has its own folder; changing either name in a `Runner.rc` moves people's settings.
 - **The optional `.zip`** is written by the protocol's zip writer, compressed except for the bundle.
 - **Without a runtime** (`gameRuntimeProvider`, `runtime/` next to the program), the export dialog explains why games can't be made. It isn't offered off Windows.
 - The runtime carries `LICENSE.txt`, `NOTICE.txt` (where the source is) and `THIRD_PARTY_NOTICES.txt`; the GPL requires them.

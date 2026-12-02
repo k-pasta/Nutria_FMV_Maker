@@ -8,7 +8,7 @@ import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/game_export.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
-import 'package:nutria_fmv_maker/services/exe_icon.dart';
+import 'package:nutria_fmv_maker/services/exe_resources.dart';
 import 'package:nutria_fmv_maker/services/game_runtime.dart';
 import 'package:nutria_fmv_maker/services/icon_renderer.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
@@ -30,11 +30,15 @@ class _Icons implements IconRenderer {
   ];
 }
 
-class _IconWriter implements ExeIconWriter {
+class _IconWriter implements ExeResourceWriter {
   final written = <String, List<IcoImage>>{};
 
   @override
-  Future<bool> setIcon(String exe, List<IcoImage> images) async {
+  Future<bool> brand(
+    String exe, {
+    required String title,
+    List<IcoImage> images = const [],
+  }) async {
     written[exe] = images;
     return true;
   }
@@ -99,7 +103,7 @@ void main() {
       overrides: [
         gameRuntimeProvider.overrideWithValue(_Runtime(runtime())),
         iconRendererProvider.overrideWithValue(_Icons()),
-        exeIconWriterProvider.overrideWithValue(icons),
+        exeResourceWriterProvider.overrideWithValue(icons),
       ],
     );
     final c = h.container;
@@ -114,7 +118,7 @@ void main() {
         .export(mode: ExportMode.game, zip: true, onProgress: progress.add);
     final game = p.join(dir.path, 'The Night');
     expect(result.path, game);
-    expect(result.iconFailed, isFalse);
+    expect(result.brandFailed, isFalse);
     expect(h.files.lastExportMode, ExportMode.bundle);
     expect(icons.written.keys, [p.join(game, 'The Night.exe')]);
     expect([
@@ -152,11 +156,11 @@ void main() {
       ).readAsBytesSync();
       final images = parseIco(png).take(3).toList();
       expect(images, isNotEmpty);
-      const writer = WindowsExeIconWriter();
-      expect(await writer.setIcon(exe, images), isTrue);
+      const writer = WindowsExeResourceWriter();
+      expect(await writer.brand(exe, title: 'Νύχτα', images: images), isTrue);
       expect(writer.iconIds(exe), [for (var i = 1; i <= images.length; i++) i]);
       // Written again (an export over an earlier one): still the same.
-      expect(await writer.setIcon(exe, images), isTrue);
+      expect(await writer.brand(exe, title: 'Νύχτα', images: images), isTrue);
       expect(writer.iconIds(exe), [for (var i = 1; i <= images.length; i++) i]);
     },
     skip:

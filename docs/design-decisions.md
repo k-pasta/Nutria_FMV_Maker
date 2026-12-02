@@ -1448,3 +1448,28 @@ which can be deleted like any text.
   media_kit's ANGLE download, in the Windows builds and every game. Not
   removed yet. ANGLE is media_kit's, not Flutter's as the eleventh round
   implied.
+
+## Thirteenth round (2026-12-02): preparing the alpha
+
+**Your answers:** R4 skipped (maintainable code first); the first version is
+0.1-alpha; test without Microsoft's DLL.
+
+- **Ids:** `com.rigascg.nutriafmv.maker` and `.player`. On Android the Maker
+  is `com.rigascg.nutriafmv`, the single app.
+- **Settings move:** the Maker's company and product names changed, so its
+  preferences are now in `%APPDATA%\Nutria FMV\Nutria FMV Maker`.
+- **Games** get their title as their product name, so each has its own
+  settings folder and file properties.
+- **`d3dcompiler_47.dll`** stays out of both apps and the games. Windows 10
+  and 11 have it in System32. A game loaded that one and started hardware
+  video output, with the same log as with ours. What it drew couldn't be
+  seen from here (captures were blank with and without the DLL).
+- **Notices** are installed next to both programs. Microsoft's Visual C++
+  runtime isn't bundled either (proprietary): the READMEs link to it.
+- **Releases** are drafts made by a workflow started by hand.
+- **Linux** is built on Ubuntu 24.04, not an older one as I had said: it
+  links the system's mpv and FFmpeg, whose versions differ between systems,
+  so a build fits its own system best. Never built yet.
+- **Workflows** are on the local branch `release-workflows` in both
+  repositories: the k-pasta login needs GitHub's `workflow` permission to
+  push them.

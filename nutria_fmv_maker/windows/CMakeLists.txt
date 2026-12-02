@@ -57,6 +57,10 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# media_kit's ANGLE download includes Microsoft's d3dcompiler_47.dll, which
+# isn't free software. Windows 10 and 11 have their own in System32.
+list(FILTER PLUGIN_BUNDLED_LIBRARIES EXCLUDE REGEX "d3dcompiler_47\\.dll$")
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
@@ -113,3 +117,11 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
   install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/runtime"
     DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)
 endif()
+
+# The licence and where the source is, next to the program (the GPL requires
+# it).
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSE"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}" RENAME LICENSE.txt
+  COMPONENT Runtime)
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../NOTICE.txt"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)

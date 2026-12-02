@@ -277,8 +277,8 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get notifyGameIconFailed =>
-      'Το παιχνίδι εξήχθη, αλλά το εικονίδιό του δεν ορίστηκε: έχει της Nutria';
+  String get notifyGameBrandFailed =>
+      'Το παιχνίδι εξήχθη, αλλά το εικονίδιο ή το όνομά του δεν γράφτηκε στο πρόγραμμά του';
 
   @override
   String exportProgress(Object percent) {

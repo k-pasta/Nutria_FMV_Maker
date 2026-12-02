@@ -1,5 +1,6 @@
-// Writes a game's icon into its program, with the Windows resource API
-// (UpdateResource), so Explorer, the taskbar and the window all show it.
+// Writes a game's icon and name into its program, with the Windows resource
+// API (UpdateResource): what Explorer, the taskbar and the window show, and
+// where the game keeps its settings.
 import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';
@@ -8,13 +9,17 @@ import 'package:ffi/ffi.dart';
 import 'package:nutria_fmv_maker/core/protocol/game_export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'exe_icon.g.dart';
+part 'exe_resources.g.dart';
 
-/// Puts icons into programs.
-abstract interface class ExeIconWriter {
-  /// Replaces the icon of the program at [exe] with [images]; `false` if
-  /// it couldn't.
-  Future<bool> setIcon(String exe, List<IcoImage> images);
+/// Makes programs the story's own.
+abstract interface class ExeResourceWriter {
+  /// Names the program at [exe] after [title], and replaces its icon with
+  /// [images] (if there are any); `false` if it couldn't.
+  Future<bool> brand(
+    String exe, {
+    required String title,
+    List<IcoImage> images = const [],
+  });
 }
 
 /// The icon group Flutter's Windows runner uses (`IDI_APP_ICON`).
@@ -25,16 +30,21 @@ const _englishUs = 0x409;
 
 const _rtIcon = 3;
 const _rtGroupIcon = 14;
+const _rtVersion = 16;
 const _loadAsDatafile = 0x2;
 const _loadAsImageResource = 0x20;
 
-/// [ExeIconWriter] on Windows, through kernel32.
-class WindowsExeIconWriter implements ExeIconWriter {
-  const WindowsExeIconWriter();
+/// [ExeResourceWriter] on Windows, through kernel32.
+class WindowsExeResourceWriter implements ExeResourceWriter {
+  const WindowsExeResourceWriter();
 
   @override
-  Future<bool> setIcon(String exe, List<IcoImage> images) async {
-    if (!Platform.isWindows || images.isEmpty) return false;
+  Future<bool> brand(
+    String exe, {
+    required String title,
+    List<IcoImage> images = const [],
+  }) async {
+    if (!Platform.isWindows) return false;
     final api = _Kernel32();
     return using((arena) {
       final path = exe.toNativeUtf16(allocator: arena);
@@ -42,7 +52,7 @@ class WindowsExeIconWriter implements ExeIconWriter {
       final update = api.beginUpdateResource(path, 0);
       if (update == nullptr) return false;
       var ok = true;
-      bool write(int type, int id, Uint8List? data) {
+      bool write(int type, int id, Uint8List? data, int language) {
         final buffer = data == null ? nullptr : arena<Uint8>(data.length);
         if (data != null) buffer.asTypedList(data.length).setAll(0, data);
         return api.updateResource(
@@ -56,14 +66,22 @@ class WindowsExeIconWriter implements ExeIconWriter {
             0;
       }
 
-      // The old images this icon doesn't reuse go; the new ones are 1 to n.
-      for (final id in oldIds) {
-        if (id > images.length) ok &= write(_rtIcon, id, null);
+      ok &= write(_rtVersion, 1, versionResource(title), _englishUs);
+      if (images.isNotEmpty) {
+        // The old images this icon doesn't reuse go; the new ones are 1 to n.
+        for (final id in oldIds) {
+          if (id > images.length) ok &= write(_rtIcon, id, null, language);
+        }
+        for (final (i, image) in images.indexed) {
+          ok &= write(_rtIcon, i + 1, image.data, language);
+        }
+        ok &= write(
+          _rtGroupIcon,
+          _appIconId,
+          iconGroupResource(images),
+          language,
+        );
       }
-      for (final (i, image) in images.indexed) {
-        ok &= write(_rtIcon, i + 1, image.data);
-      }
-      ok &= write(_rtGroupIcon, _appIconId, iconGroupResource(images));
       // Committed only when every change went in.
       return api.endUpdateResource(update, ok ? 0 : 1) != 0 && ok;
     });
@@ -185,6 +203,7 @@ class _Kernel32 {
       );
 }
 
-/// The app's [ExeIconWriter]. Override in tests.
+/// The app's [ExeResourceWriter]. Override in tests.
 @Riverpod(keepAlive: true)
-ExeIconWriter exeIconWriter(Ref ref) => const WindowsExeIconWriter();
+ExeResourceWriter exeResourceWriter(Ref ref) =>
+    const WindowsExeResourceWriter();

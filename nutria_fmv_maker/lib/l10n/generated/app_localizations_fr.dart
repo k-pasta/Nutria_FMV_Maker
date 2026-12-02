@@ -278,8 +278,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get notifyGameIconFailed =>
-      'Jeu exporté, mais son icône n\'a pas pu être définie : il a celle de Nutria';
+  String get notifyGameBrandFailed =>
+      'Jeu exporté, mais son icône ou son nom n\'a pas pu être écrit dans son programme';
 
   @override
   String exportProgress(Object percent) {

@@ -159,7 +159,7 @@
       }
     }
   },
-  "notifyGameIconFailed": "Game exported, but its icon couldn't be set: it uses Nutria's",
+  "notifyGameBrandFailed": "Game exported, but its icon or name couldn't be written into its program",
   "exportProgress": "Exporting… {percent}%",
   "notifyExportMissing": "Exported, but {count} files weren't found and were left out",
   "editSelectOutsideMain": "Select Nodes Outside the Main Branch",
