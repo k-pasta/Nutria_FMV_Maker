@@ -4,10 +4,8 @@
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/graph/story_stats.dart';
+import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:path/path.dart' as p;
-
-/// The folder copied media go in, next to the story (or in a bundle).
-const kExportMediaFolder = 'media';
 
 /// How a story is exported.
 enum ExportMode {
@@ -56,7 +54,7 @@ ExportPlan planExport(
   }
 
   String copyIn(MediaAsset asset) {
-    final to = '$kExportMediaFolder/${uniqueName(asset.fileName)}';
+    final to = '$kFmvMediaFolder/${uniqueName(asset.fileName)}';
     copies.add((from: asset.path, to: to));
     return to;
   }

@@ -75,9 +75,13 @@ PlaybackFrame playbackFrame({
   }
   return (
     visibility: visibility.clamp(0.0, 1.0),
-    timeLeft: showTimer && selectionMs > 0 && pickedAt == null && t < videoEnd
-        ? 1 - t / selectionMs
-        : null,
+    timeLeft: fmvTimeLeft(
+      showTimer: showTimer,
+      selectionTimeMs: selectionMs,
+      remainingMs: videoEnd - t,
+      picked: pickedAt != null,
+      waiting: t >= videoEnd,
+    ),
     waiting: pickedAt == null && pauseOnEnd && t >= videoEnd,
     done:
         leaveAt != null &&
@@ -87,12 +91,17 @@ PlaybackFrame playbackFrame({
   );
 }
 
-/// When the video ends, in milliseconds after the answers appear.
+/// When the video ends, in milliseconds after the answers appear (the
+/// protocol's rule, as the Player plays it).
 int videoEndOf({
   required int selectionMs,
   required bool pauseOnEnd,
   required int fadeInMs,
-}) => pauseOnEnd && selectionMs == 0 ? fadeInMs : selectionMs;
+}) => fmvAnswersLeadMs(
+  selectionTimeMs: selectionMs,
+  pauseOnEnd: pauseOnEnd,
+  fadeInMs: fadeInMs,
+);
 
 /// Plays the answer screen being designed over [backdrop] (and the preview
 /// node's video, while the backdrop shows the node), again and again until
