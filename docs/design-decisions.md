@@ -1171,3 +1171,70 @@ Twine and audience voting, is in
     the format died in 2008. Not worth it.
   - **Recommendation:** DVD-Video as a later, experimental export; BD-J
     only if people ask for it.
+
+## Tenth round (2026-12-02)
+
+### Designer
+- **No accent outline while playing.**
+- **Answers fade out as soon as one is picked:**
+  - the video plays on to its end;
+  - a timer pick still blinks for 0.7 s first;
+  - the Player does the same.
+- **Preview bar:** captioned groups, as you described:
+  - play;
+  - Answers: a count, Short/Long, Question/No Question (each button shows
+    what's on);
+  - Behind;
+  - Preview Settings: a square per color with defaults, and a node
+    button;
+  - the full-screen buttons.
+- **Real full screen:** Windows stretches the last frame while the window
+  resizes, so the editor flashed by.
+  - Now the black preview is drawn first, then the window goes full
+    screen.
+  - On closing, the window leaves full screen first, and the preview stays
+    until it has.
+- **The crash while squeezing the bar:** not reproduced. The
+  narrow-window test passes; see the plans (Quality) for how to catch it
+  if it happens again.
+
+### Text variables
+- **New type: Text.** Its starting value is typed freely.
+- **Change nodes** only set it, to a text that may itself use `$name`.
+- **Compare nodes** only compare it with = and ≠, exactly (capitals
+  count).
+- **Expressions** (advanced mode) can't use text variables.
+- **`$name` in any text the story shows** (questions, answers, titles,
+  screen texts) shows that variable's value.
+  - The longest name that fits wins (`$coins-left` vs `$coins`); unknown
+    names show as written; `$$` writes `$`.
+  - The designer shows starting values; the Player shows current values.
+- **The rule is shared:** `fmvInterpolate` in the protocol.
+
+### Export
+- **The Export command asks how:**
+  - **Folder with media** (the default): the .fmv, and `media/` with
+    copies. Copies already up to date aren't made again.
+  - **Story file only:** paths relative to the .fmv. Files on another
+    drive are copied into `media/`, since no relative path reaches them.
+  - **One bundle (.fmvpack):** an uncompressed zip (ZIP64 past 4 GB), the
+    story first as `story.fmv`, the files in `media/`.
+- **No export writes an absolute path any more.** Files with the same
+  name get `name (2).ext`.
+- **The Player finds media in order:**
+  1. as written, from the story's folder;
+  2. `media/<name>`;
+  3. `<name>` next to the story;
+  4. the absolute path (only in older stories).
+- **Bundles open as they are.** Their media are served from inside the
+  file to the video and audio players over 127.0.0.1, with byte ranges
+  (for seeking). Images, fonts and subtitles are read directly.
+- **Shared code:** the bundle reader and writer are in the protocol
+  package (`package:nutria_fmv_protocol/bundle.dart`, the only part with
+  IO). Python's `zipfile` checks them byte-identical, CRCs included.
+- **Not tried yet:** playing a real bundle in the Player app. The tests
+  check the server and its ranges, not libmpv's side.
+
+### Plans
+Next steps, the refactor and the Android port are in
+[plans-2026-12.md](plans-2026-12.md).
