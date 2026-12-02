@@ -4,6 +4,7 @@ import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
+import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
@@ -53,9 +54,45 @@ void main() {
     expect(find.text('Export Anyway'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(files.lastExport, isNull, reason: 'cancelled');
+    expect(files.lastExportStory, isNull, reason: 'cancelled');
 
     c.read(graphEditorProvider).selectOutsideMainBranch();
     expect(c.read(selectionProvider).selected, {stray});
+  });
+
+  testWidgets('export asks how; a bundle gets the story with media paths '
+      'inside it', (tester) async {
+    final files = MemoryProjectFiles()..nextSavePath = 'story.fmvpack';
+    final c = await pumpApp(
+      tester,
+      overrides: [projectFileServiceProvider.overrideWithValue(files)],
+    );
+    final editor = c.read(graphEditorProvider);
+    editor.importFiles([r'C:ilms\intro.mp4']);
+    final id = editor.addVideoNode(const Position(-100, -300));
+    final videoId = c.read(documentProvider).document.media.single.id;
+    editor.setVideo(id, videoId);
+    c
+        .read(documentProvider.notifier)
+        .apply(
+          'Connect',
+          (d) => d.connect(
+            PortRef(nodeId: d.origin.id, port: kNextPortKey),
+            PortRef.input(id),
+          ),
+        );
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One bundle file (.fmvpack)'));
+    await tester.pumpAndSettle();
+    expect(files.lastExportMode, ExportMode.bundle);
+    expect(files.lastExportStory, contains('"media/intro.mp4"'));
+    expect(files.lastExportStory, isNot(contains('films')));
+    expect(files.lastExportCopies.single.from, r'C:ilms\intro.mp4');
+    // The notification goes away by itself.
+    await tester.pump(const Duration(seconds: 30));
   });
 }

@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
-import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
+import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
@@ -26,7 +26,6 @@ class MemoryProjectFiles extends ProjectFileService {
   final Map<String, ProjectDocument> files = {};
   String? nextSavePath;
   String? nextOpenPath;
-  FmvExport? lastExport;
 
   /// What the next "pick files" dialog returns (for media or videos).
   List<String> nextVideos = const [];
@@ -77,12 +76,29 @@ class MemoryProjectFiles extends ProjectFileService {
   }
 
   @override
-  Future<String?> saveExportAs(
-    FmvExport export, {
+  Future<String?> pickExportPath({
+    required ExportMode mode,
     String suggestedName = 'project',
+  }) async => nextSavePath;
+
+  /// What the last export wrote: the mode, the .fmv text and the copies.
+  ExportMode? lastExportMode;
+  String? lastExportStory;
+  List<ExportCopy> lastExportCopies = const [];
+
+  @override
+  Future<List<String>> writeExport(
+    String path,
+    ExportMode mode,
+    String story,
+    List<ExportCopy> copies, {
+    void Function(double done)? onProgress,
   }) async {
-    lastExport = export;
-    return nextSavePath;
+    lastExportMode = mode;
+    lastExportStory = story;
+    lastExportCopies = copies;
+    onProgress?.call(1);
+    return const [];
   }
 }
 

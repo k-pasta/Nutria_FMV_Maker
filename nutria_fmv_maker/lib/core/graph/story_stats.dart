@@ -5,6 +5,7 @@ import 'dart:collection';
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
+import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
@@ -37,7 +38,8 @@ List<String> _nextOf(ProjectDocument document, String nodeId) => [
 
 /// The imported files an export of [document] uses: the videos and
 /// subtitles of reachable nodes, the music tracks they pick (also through
-/// their defaults), and the backgrounds, fonts and music of the screens.
+/// their defaults), and the backgrounds, fonts and music of the screens
+/// and the credits videos.
 Set<String> usedMediaIds(ProjectDocument document) {
   final ids = <String>{};
   for (final nodeId in reachableNodeIds(document)) {
@@ -55,6 +57,12 @@ Set<String> usedMediaIds(ProjectDocument document) {
   for (final screen in document.screens) {
     if (screen.backgroundId case final id?) ids.add(id);
     if (screen.music?.audioId case final id?) ids.add(id);
+    // Credits videos (credits screens are screens, counted here already).
+    for (final element in screen.elements) {
+      if (element.kind == ScreenElementKind.credits) {
+        if (element.linkId case final id?) ids.add(id);
+      }
+    }
     for (final element in screen.elements) {
       if (document.styleOf(element).fontId case final id?) ids.add(id);
     }

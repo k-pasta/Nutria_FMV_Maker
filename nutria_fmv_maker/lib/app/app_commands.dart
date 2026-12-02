@@ -19,6 +19,7 @@ import 'package:nutria_fmv_maker/features/preferences/providers/preferences_prov
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/project/widgets/export_dialogs.dart';
 import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
@@ -188,10 +189,18 @@ class AppCommands {
       );
       if (go != true) return;
     }
-    final result = await _document.export();
+    if (!_context.mounted) return;
+    final mode = await showExportModeDialog(_context);
+    if (mode == null || !_context.mounted) return;
+    final result = await runWithExportProgress(
+      _context,
+      (onProgress) => _document.export(mode: mode, onProgress: onProgress),
+    );
     if (result.outcome == FileOutcome.cancelled) return;
     _notify(
-      result.issues.isEmpty
+      result.missing.isNotEmpty
+          ? _t.notifyExportMissing(result.missing.length)
+          : result.issues.isEmpty
           ? _t.notifyExported(p.basename(result.path!))
           : result.issues.any((i) => i.type == ExportIssueType.invalidLogic)
           ? _t.notifyExportLogicIssues

@@ -219,6 +219,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialogExportAnyway => 'Export Anyway';
 
   @override
+  String get exportHow => 'How should the story be exported?';
+
+  @override
+  String get exportFolder => 'Folder with media';
+
+  @override
+  String get exportFolderDetail =>
+      'The .fmv and a media folder next to it with copies of the files. Move or share the folder as it is.';
+
+  @override
+  String get exportRelative => 'Story file only';
+
+  @override
+  String get exportRelativeDetail =>
+      'Just the .fmv, pointing to the files where they are (relative paths). Files on another drive are copied into media.';
+
+  @override
+  String get exportBundle => 'One bundle file (.fmvpack)';
+
+  @override
+  String get exportBundleDetail =>
+      'The story and all its files in one file, which the Player plays as it is (it\'s an uncompressed zip).';
+
+  @override
+  String exportProgress(Object percent) {
+    return 'Exporting… $percent%';
+  }
+
+  @override
+  String notifyExportMissing(Object count) {
+    return 'Exported, but $count files weren\'t found and were left out';
+  }
+
+  @override
   String get editSelectOutsideMain => 'Select Nodes Outside the Main Branch';
 
   @override

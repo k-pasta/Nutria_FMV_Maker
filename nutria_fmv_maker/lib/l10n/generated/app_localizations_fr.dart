@@ -222,6 +222,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dialogExportAnyway => 'Exporter quand même';
 
   @override
+  String get exportHow => 'Comment exporter l\'histoire ?';
+
+  @override
+  String get exportFolder => 'Dossier avec les médias';
+
+  @override
+  String get exportFolderDetail =>
+      'Le .fmv et, à côté, un dossier media avec des copies des fichiers. Déplacez ou partagez le dossier tel quel.';
+
+  @override
+  String get exportRelative => 'Fichier d\'histoire seul';
+
+  @override
+  String get exportRelativeDetail =>
+      'Seulement le .fmv, qui pointe vers les fichiers là où ils sont (chemins relatifs). Les fichiers sur un autre disque sont copiés dans media.';
+
+  @override
+  String get exportBundle => 'Un seul fichier paquet (.fmvpack)';
+
+  @override
+  String get exportBundleDetail =>
+      'L\'histoire et tous ses fichiers dans un seul fichier, que le Player lit tel quel (c\'est un zip non compressé).';
+
+  @override
+  String exportProgress(Object percent) {
+    return 'Exportation… $percent %';
+  }
+
+  @override
+  String notifyExportMissing(Object count) {
+    return 'Exporté, mais $count fichiers introuvables ont été laissés de côté';
+  }
+
+  @override
   String get editSelectOutsideMain =>
       'Sélectionner les nœuds hors de la branche principale';
 

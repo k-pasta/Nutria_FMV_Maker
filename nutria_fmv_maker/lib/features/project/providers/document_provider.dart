@@ -2,6 +2,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/history/document_timeline.dart';
+import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
@@ -127,22 +128,51 @@ class DocumentNotifier extends _$DocumentNotifier {
     return FileOutcome.done;
   }
 
-  /// Exports a `.fmv` for the Player. Problems such as nodes without a video
-  /// don't stop the export; they're returned so the UI can report them.
-  Future<({FileOutcome outcome, String? path, List<ExportIssue> issues})>
-  export() async {
-    final export = exportFmv(
-      state.document,
-      allowSingleChoice: ref.read(preferencesProvider).allowNoBrainers,
-    );
-    final path = await _files.saveExportAs(
-      export,
+  /// Exports the story for the Player in [mode] (see [ExportMode]), with
+  /// [onProgress] (0 to 1) while files are copied. Problems such as nodes
+  /// without a video don't stop the export; they're returned so the UI can
+  /// report them, with the files that couldn't be found ([missing]).
+  Future<
+    ({
+      FileOutcome outcome,
+      String? path,
+      List<ExportIssue> issues,
+      List<String> missing,
+    })
+  >
+  export({
+    ExportMode mode = ExportMode.folder,
+    void Function(double done)? onProgress,
+  }) async {
+    final path = await _files.pickExportPath(
+      mode: mode,
       suggestedName: _suggestedName(),
     );
+    if (path == null) {
+      return (
+        outcome: FileOutcome.cancelled,
+        path: null,
+        issues: const <ExportIssue>[],
+        missing: const <String>[],
+      );
+    }
+    final plan = planExport(state.document, mode, exportDir: p.dirname(path));
+    final export = exportFmv(
+      plan.document,
+      allowSingleChoice: ref.read(preferencesProvider).allowNoBrainers,
+    );
+    final missing = await _files.writeExport(
+      path,
+      mode,
+      export.project.encode(),
+      plan.copies,
+      onProgress: onProgress,
+    );
     return (
-      outcome: path == null ? FileOutcome.cancelled : FileOutcome.done,
+      outcome: FileOutcome.done,
       path: path,
       issues: export.issues,
+      missing: missing,
     );
   }
 

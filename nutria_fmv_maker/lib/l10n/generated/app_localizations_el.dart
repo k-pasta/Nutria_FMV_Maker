@@ -221,6 +221,40 @@ class AppLocalizationsEl extends AppLocalizations {
   String get dialogExportAnyway => 'Εξαγωγή';
 
   @override
+  String get exportHow => 'Πώς να εξαχθεί η ιστορία;';
+
+  @override
+  String get exportFolder => 'Φάκελος με τα πολυμέσα';
+
+  @override
+  String get exportFolderDetail =>
+      'Το .fmv και δίπλα του ένας φάκελος media με αντίγραφα των αρχείων. Μετακινήστε ή μοιραστείτε τον φάκελο όπως είναι.';
+
+  @override
+  String get exportRelative => 'Μόνο το αρχείο ιστορίας';
+
+  @override
+  String get exportRelativeDetail =>
+      'Μόνο το .fmv, που δείχνει στα αρχεία εκεί που βρίσκονται (σχετικές διαδρομές). Αρχεία σε άλλο δίσκο αντιγράφονται στο media.';
+
+  @override
+  String get exportBundle => 'Ένα αρχείο πακέτου (.fmvpack)';
+
+  @override
+  String get exportBundleDetail =>
+      'Η ιστορία και όλα της τα αρχεία σε ένα αρχείο, που το Player παίζει όπως είναι (είναι ένα ασυμπίεστο zip).';
+
+  @override
+  String exportProgress(Object percent) {
+    return 'Εξαγωγή… $percent%';
+  }
+
+  @override
+  String notifyExportMissing(Object count) {
+    return 'Εξήχθη, αλλά $count αρχεία δεν βρέθηκαν και παραλείφθηκαν';
+  }
+
+  @override
   String get editSelectOutsideMain => 'Επιλογή Κόμβων Εκτός Κύριου Κλάδου';
 
   @override

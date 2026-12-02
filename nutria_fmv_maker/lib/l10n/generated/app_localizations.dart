@@ -454,6 +454,60 @@ abstract class AppLocalizations {
   /// **'Export Anyway'**
   String get dialogExportAnyway;
 
+  /// No description provided for @exportHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How should the story be exported?'**
+  String get exportHow;
+
+  /// No description provided for @exportFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder with media'**
+  String get exportFolder;
+
+  /// No description provided for @exportFolderDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The .fmv and a media folder next to it with copies of the files. Move or share the folder as it is.'**
+  String get exportFolderDetail;
+
+  /// No description provided for @exportRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'Story file only'**
+  String get exportRelative;
+
+  /// No description provided for @exportRelativeDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the .fmv, pointing to the files where they are (relative paths). Files on another drive are copied into media.'**
+  String get exportRelativeDetail;
+
+  /// No description provided for @exportBundle.
+  ///
+  /// In en, this message translates to:
+  /// **'One bundle file (.fmvpack)'**
+  String get exportBundle;
+
+  /// No description provided for @exportBundleDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The story and all its files in one file, which the Player plays as it is (it\'s an uncompressed zip).'**
+  String get exportBundleDetail;
+
+  /// No description provided for @exportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting… {percent}%'**
+  String exportProgress(Object percent);
+
+  /// No description provided for @notifyExportMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported, but {count} files weren\'t found and were left out'**
+  String notifyExportMissing(Object count);
+
   /// No description provided for @editSelectOutsideMain.
   ///
   /// In en, this message translates to:
