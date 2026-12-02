@@ -48,7 +48,7 @@ extension VideoSettingSteps on VideoSettings {
       for (final method in DefaultSelectionMethod.values)
         copyWith(defaultSelection: method),
     ],
-    // Screens are picked from the project's (screen_setting_rows.dart).
+    // Screens are picked from the project's (answer_screen_rows.dart).
     VideoSettingType.choiceScreen => const [],
   };
 

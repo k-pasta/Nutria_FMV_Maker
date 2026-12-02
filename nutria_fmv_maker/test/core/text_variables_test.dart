@@ -8,7 +8,7 @@ import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
 import 'package:nutria_fmv_maker/core/graph/variable_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
-import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
+import 'package:nutria_fmv_maker/features/screens/widgets/designer_content.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
 void main() {
