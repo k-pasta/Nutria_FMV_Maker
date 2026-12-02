@@ -7,4 +7,6 @@ export 'src/choice_input.dart';
 export 'src/effects.dart';
 export 'src/fonts.dart';
 export 'src/gamepad_input.dart';
+export 'src/screen_box.dart' show ScreenBox;
+export 'src/screen_content.dart';
 export 'src/screen_view.dart';
