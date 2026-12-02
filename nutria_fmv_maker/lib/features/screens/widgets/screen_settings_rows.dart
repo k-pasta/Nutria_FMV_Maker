@@ -7,7 +7,7 @@ import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/music_rows.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screen_rows.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_side_panel.dart';
@@ -29,7 +29,7 @@ class ScreenSettingsRows extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final doc = ref.watch(projectDocumentProvider);
     final menuOpen = ref.read(overlayProvider.notifier).setContextMenuOpen;
     final screen = ref.watch(designedScreenProvider);
@@ -62,7 +62,7 @@ class ScreenSettingsRows extends ConsumerWidget {
                   options: [for (final m in backgrounds) m.fileName],
                   searchHint: t.logicSearchVariables,
                   onSelected: (i) =>
-                      editor.setScreenBackground(backgrounds[i].id),
+                      screenEditor.setBackground(backgrounds[i].id),
                   onOpenChanged: menuOpen,
                 ),
               ),
@@ -71,7 +71,7 @@ class ScreenSettingsRows extends ConsumerWidget {
                 NutriaButton.icon(
                   icon: Icons.close,
                   tooltip: t.screenRemoveBackground,
-                  onTap: () => editor.setScreenBackground(null),
+                  onTap: () => screenEditor.setBackground(null),
                 ),
               ],
             ],
@@ -87,7 +87,7 @@ class ScreenSettingsRows extends ConsumerWidget {
             SecondsRow(
               label: t.screenFadeIn,
               ms: screen.fadeInMs,
-              onChanged: (ms, {mergeKey}) => editor.editScreenMotion(
+              onChanged: (ms, {mergeKey}) => screenEditor.editMotion(
                 (s) => s.copyWith(fadeInMs: ms),
                 mergeKey: mergeKey,
               ),
@@ -96,7 +96,7 @@ class ScreenSettingsRows extends ConsumerWidget {
             SecondsRow(
               label: t.screenFadeOut,
               ms: screen.fadeOutMs,
-              onChanged: (ms, {mergeKey}) => editor.editScreenMotion(
+              onChanged: (ms, {mergeKey}) => screenEditor.editMotion(
                 (s) => s.copyWith(fadeOutMs: ms),
                 mergeKey: mergeKey,
               ),
@@ -107,7 +107,7 @@ class ScreenSettingsRows extends ConsumerWidget {
               current: screen.entrance,
               name: (e) => entranceLabel(e, t),
               onPicked: (e) =>
-                  editor.editScreenMotion((s) => s.copyWith(entrance: e)),
+                  screenEditor.editMotion((s) => s.copyWith(entrance: e)),
             ),
             // The effects: one of each, each with its strength (and speed),
             // switched off or removed on its own. They're drawn in a fixed
@@ -134,7 +134,7 @@ class _AddEffectButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     return NutriaButton(
       onTap: () {
         final box = context.findRenderObject()! as RenderBox;
@@ -147,7 +147,7 @@ class _AddEffectButton extends ConsumerWidget {
                 NutriaContextMenuItem(
                   icon: Icons.add,
                   label: effectLabel(type, t),
-                  onSelected: () => editor.addScreenEffect(type),
+                  onSelected: () => screenEditor.addEffect(type),
                 ),
           ],
           onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
@@ -169,7 +169,7 @@ class _EffectCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final type = effect.type;
     Widget button(IconData icon, String tooltip, VoidCallback onTap) =>
         NutriaButton.icon(icon: icon, tooltip: tooltip, onTap: onTap);
@@ -180,7 +180,7 @@ class _EffectCard extends ConsumerWidget {
         step: 0.05,
         min: 0,
         max: 1,
-        onChanged: (v, {mergeKey}) => editor.editScreenEffect(
+        onChanged: (v, {mergeKey}) => screenEditor.editEffect(
           effect.id,
           (e) => e.copyWith(amount: v),
           mergeKey: mergeKey,
@@ -193,7 +193,7 @@ class _EffectCard extends ConsumerWidget {
           step: 0.05,
           min: 0,
           max: 1,
-          onChanged: (v, {mergeKey}) => editor.editScreenEffect(
+          onChanged: (v, {mergeKey}) => screenEditor.editEffect(
             effect.id,
             (e) => e.copyWith(throb: v),
             mergeKey: mergeKey,
@@ -217,7 +217,7 @@ class _EffectCard extends ConsumerWidget {
               button(
                 effect.enabled ? Icons.visibility : Icons.visibility_off,
                 t.screenEffectToggle,
-                () => editor.editScreenEffect(
+                () => screenEditor.editEffect(
                   effect.id,
                   (e) => e.copyWith(enabled: !e.enabled),
                 ),
@@ -234,7 +234,7 @@ class _EffectCard extends ConsumerWidget {
               button(
                 Icons.delete,
                 t.screenEffectRemove,
-                () => editor.removeScreenEffect(effect.id),
+                () => screenEditor.removeEffect(effect.id),
               ),
             ],
           ),

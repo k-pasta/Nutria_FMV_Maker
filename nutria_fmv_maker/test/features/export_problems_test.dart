@@ -5,6 +5,7 @@ import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
@@ -68,7 +69,8 @@ void main() {
       overrides: [projectFileServiceProvider.overrideWithValue(files)],
     );
     final editor = c.read(graphEditorProvider);
-    editor.importFiles([r'C:ilms\intro.mp4']);
+    final mediaEditor = c.read(mediaEditorProvider);
+    mediaEditor.importFiles([r'C:ilms\intro.mp4']);
     final id = editor.addVideoNode(const Position(-100, -300));
     final videoId = c.read(documentProvider).document.media.single.id;
     editor.setVideo(id, videoId);

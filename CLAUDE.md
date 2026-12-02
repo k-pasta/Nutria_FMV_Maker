@@ -87,7 +87,13 @@ lib/
   - History is snapshot-based (`core/history/document_timeline.dart`).
   - Text fields pass a per-focus `mergeKey`, so one typing session is one undo step.
   - `isDirty` compares document identity with the saved one.
-- `GraphEditor` (`graphEditorProvider`) has one method per user command; each is one undo step. Gestures that need state live in their own notifiers (`nodeGestureProvider`, `connectionDragProvider`, `marqueeProvider`).
+- The editors have one method per user command; each is one undo step. They share `DocumentEditor` (`features/project/providers/document_editor.dart`):
+  - `GraphEditor` (`graphEditorProvider`): nodes, edges, the clipboard, overrides, the project, value drags;
+  - `ScreenEditor` (`screenEditorProvider`): screens, elements, styles, effects;
+  - `MediaEditor` (`mediaEditorProvider`): import, relink, subtitles, music tracks;
+  - `VariableEditor` (`variableEditorProvider`).
+
+  Gestures that need state live in their own notifiers (`nodeGestureProvider`, `connectionDragProvider`, `marqueeProvider`).
 - **Selectors** (`document_selectors.dart`) give widgets narrow slices: `nodeProvider(id)`, `nodeContentProvider(id)` (the node without its position), `projectDocumentProvider`, and others.
   - Compare documents **by identity**, never with `==`: a freezed deep compare on every frame of a drag is what made dragging slow.
 - **Editor-only state** is never saved and never undone: selection, canvas view, connection drag, overlays, panel layout, preferences (persisted in `SharedPreferences`), clipboard state.

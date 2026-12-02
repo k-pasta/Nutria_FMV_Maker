@@ -18,6 +18,7 @@ import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
@@ -162,7 +163,8 @@ void main() {
     final c = await pumpApp(tester);
     c.read(preferencesProvider.notifier).setLibraryView(LibraryView.list);
     final editor = c.read(graphEditorProvider);
-    editor.importFiles([r'C:\m\song.mp3']);
+    final mediaEditor = c.read(mediaEditorProvider);
+    mediaEditor.importFiles([r'C:\m\song.mp3']);
     final first = editor.addVideoNode(const Position(150, -100));
     await tester.pumpAndSettle();
     final librarySong = find.descendant(
@@ -190,7 +192,7 @@ void main() {
 
     // The same file on another node: the same track.
     final second = editor.addVideoNode(const Position(150, 200));
-    editor.setMusic(second, track.audioId);
+    mediaEditor.setNodeMusic(second, track.audioId);
     expect(read(c).musicTracks, hasLength(1));
     expect(read(c).nodes[second]!.overridesOrNull!.musicTrackId, track.id);
   });

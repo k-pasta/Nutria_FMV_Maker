@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
@@ -249,7 +250,7 @@ class _EffectSpeedRowState extends ConsumerState<EffectSpeedRow> {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final effect = widget.effect;
     final bpm = (effect.bpm ?? FmvEffect.defaultBpm(effect.type))
         .clamp(FmvEffect.minBpm, FmvEffect.maxBpm)
@@ -267,7 +268,7 @@ class _EffectSpeedRowState extends ConsumerState<EffectSpeedRow> {
           max: FmvEffect.maxBpm - FmvEffect.minBpm,
           onChanged: (v) {
             _drag ??= Object();
-            editor.editScreenEffect(
+            screenEditor.editEffect(
               effect.id,
               (e) => e.copyWith(bpm: (v + FmvEffect.minBpm).roundToDouble()),
               mergeKey: _drag,

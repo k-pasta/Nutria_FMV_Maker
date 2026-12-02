@@ -16,7 +16,7 @@ import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_side_panel.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
@@ -339,7 +339,7 @@ void main() {
     final c = await pumpApp(tester);
     c.read(editorViewProvider.notifier).show(EditorView.screens);
     c.read(panelLayoutProvider.notifier).showSection(LeftPanelSection.screen);
-    c.read(graphEditorProvider).addScreenElement(ScreenElementKind.credits);
+    c.read(screenEditorProvider).addElement(ScreenElementKind.credits);
     await tester.pumpAndSettle();
     final before = c.read(projectDocumentProvider).styles;
 

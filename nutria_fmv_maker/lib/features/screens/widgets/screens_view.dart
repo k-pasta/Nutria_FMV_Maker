@@ -15,8 +15,8 @@ import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/choice_playback.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
@@ -171,7 +171,7 @@ class ScreensView extends ConsumerWidget {
     final panels = ref.watch(panelLayoutProvider);
     final screen = ref.watch(designedScreenProvider);
     final doc = ref.watch(projectDocumentProvider);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final required = kRequiredScreenElements[screen.kind]!;
     return ColoredBox(
       color: theme.cBackground,
@@ -214,7 +214,7 @@ class ScreensView extends ConsumerWidget {
                               _TrayButton(
                                 label: '+ ${screenElementLabel(kind, t)}',
                                 kind: kind,
-                                onTap: () => editor.addScreenElement(kind),
+                                onTap: () => screenEditor.addElement(kind),
                               ),
                         ],
                       ),
@@ -721,7 +721,7 @@ class _Stage extends ConsumerWidget {
     final fonts = loadedFonts(ref, doc);
     final selected = ref.watch(selectedScreenElementProvider);
     final guides = ref.watch(screenDragProvider);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final drag = ref.read(screenDragProvider.notifier);
     final select = ref.read(selectedScreenElementProvider.notifier).select;
     if (screen.kind == ScreenKind.choice &&
@@ -749,11 +749,11 @@ class _Stage extends ConsumerWidget {
           onAcceptWithDetails: (d) {
             switch (d.data) {
               case final MediaAsset m:
-                editor.setScreenBackground(m.id);
+                screenEditor.setBackground(m.id);
               case final ScreenElementKind element:
                 final box = context.findRenderObject()! as RenderBox;
                 final at = box.globalToLocal(d.offset);
-                editor.addScreenElement(
+                screenEditor.addElement(
                   element,
                   x: at.dx / size.width,
                   y: at.dy / size.height,

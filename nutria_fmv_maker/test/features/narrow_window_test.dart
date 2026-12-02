@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
@@ -33,7 +34,8 @@ void main() {
     ) async {
       final container = await pumpApp(tester, mediaInfo: _FullInfo());
       final editor = container.read(graphEditorProvider);
-      final ids = editor.importFiles([
+      final mediaEditor = container.read(mediaEditorProvider);
+      final ids = mediaEditor.importFiles([
         r'C:\Users\someone\Videos\Recording 2026-04-01 12-54-49.mp4',
         r'C:\v\2022-09-10 19-56-23.mp4',
       ]);

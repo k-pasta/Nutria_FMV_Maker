@@ -1,10 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 
 import 'app_tester.dart';
@@ -44,7 +44,7 @@ void main() {
     // Drop a subtitle file on a video in the library: pick English.
     c.read(preferencesProvider.notifier).setLibraryView(LibraryView.list);
     c.read(preferencesProvider.notifier).setAutoLinkSubtitles(false);
-    c.read(graphEditorProvider).importFiles([
+    c.read(mediaEditorProvider).importFiles([
       r'C:\m\intro.mp4',
       r'C:\m\intro.en.srt',
     ]);

@@ -9,10 +9,10 @@ import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/notifications_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/services/media_info_service.dart';
@@ -85,7 +85,7 @@ void main() {
   testWidgets('importing links same-named subtitles; they show with the '
       'video and can be unlinked', (tester) async {
     final c = await pumpApp(tester);
-    c.read(graphEditorProvider).importFiles([
+    c.read(mediaEditorProvider).importFiles([
       r'C:\m\intro.mp4',
       r'C:\m\intro.srt',
     ]);
@@ -106,7 +106,7 @@ void main() {
     final disk = FakeMediaFiles()..contents[r'C:\m\talk.srt'] = _srt;
     final player = FakePlayer();
     final c = await pumpApp(tester, mediaFiles: disk, player: player);
-    c.read(graphEditorProvider).importFiles([
+    c.read(mediaEditorProvider).importFiles([
       r'C:\m\talk.srt',
       r'C:\m\song.mp3',
     ]);
@@ -135,7 +135,7 @@ void main() {
       mediaInfo: const _TenSeconds(),
     );
     c.read(preferencesProvider.notifier).setLibraryView(LibraryView.list);
-    c.read(graphEditorProvider).importFiles([
+    c.read(mediaEditorProvider).importFiles([
       r'C:\m\clip.mp4',
       r'C:\m\talk.srt',
     ]);

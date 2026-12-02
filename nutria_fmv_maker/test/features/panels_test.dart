@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_layout.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/node_frame.dart';
@@ -156,7 +157,8 @@ void main() {
   testWidgets('a node shows the file name of its video', (tester) async {
     final container = await pumpWithVideos(tester);
     final editor = container.read(graphEditorProvider);
-    final ids = editor.importFiles(videos);
+    final mediaEditor = container.read(mediaEditorProvider);
+    final ids = mediaEditor.importFiles(videos);
     editor.addVideoNode(
       Position.zero,
       videoId: ids.first,

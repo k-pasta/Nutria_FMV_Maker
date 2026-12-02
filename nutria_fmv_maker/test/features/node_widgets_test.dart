@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show TextField, Widget;
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/knot.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/node_frame.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/video_node_parts.dart';
@@ -229,7 +230,8 @@ void main() {
     ) async {
       final container = await pumpApp(tester);
       final editor = container.read(graphEditorProvider);
-      final video = editor.importFiles(['C:/v/$name']).single;
+      final mediaEditor = container.read(mediaEditorProvider);
+      final video = mediaEditor.importFiles(['C:/v/$name']).single;
       final id = editor.addVideoNode(
         const Position(-100, -300),
         videoId: video,

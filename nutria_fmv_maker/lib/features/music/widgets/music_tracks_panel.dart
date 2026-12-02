@@ -4,9 +4,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/music.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/music_rows.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
@@ -63,8 +63,8 @@ class MusicTracksPanel extends ConsumerWidget {
             isAccented: true,
             tooltip: t.tooltipAddMusicTrack,
             onTap: () => ref
-                .read(graphEditorProvider)
-                .addMusicTrack(t.musicTrackDefaultName(tracks.length + 1)),
+                .read(mediaEditorProvider)
+                .addTrack(t.musicTrackDefaultName(tracks.length + 1)),
           ),
         ),
       ],
@@ -90,7 +90,7 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final mediaEditor = ref.read(mediaEditorProvider);
     final track = widget.track;
     final gap = SizedBox(height: theme.dPanelPadding);
     return Container(
@@ -111,7 +111,7 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
                   onFocusChanged: (f) {
                     if (f) _nameSession = Object();
                   },
-                  onChanged: (name) => editor.editMusicTrack(
+                  onChanged: (name) => mediaEditor.editTrack(
                     track.id,
                     (x) => x.copyWith(name: name),
                     mergeKey: _nameSession,
@@ -122,7 +122,7 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
               NutriaButton.icon(
                 icon: Icons.delete,
                 tooltip: t.musicTrackDelete,
-                onTap: () => editor.removeMusicTrack(track.id),
+                onTap: () => mediaEditor.removeTrack(track.id),
               ),
             ],
           ),
@@ -132,7 +132,7 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
             ref,
             label: t.musicFile,
             audioId: track.audioId.isEmpty ? null : track.audioId,
-            onPicked: (id) => editor.editMusicTrack(
+            onPicked: (id) => mediaEditor.editTrack(
               track.id,
               (x) => x.copyWith(audioId: id ?? ''),
             ),
@@ -146,7 +146,7 @@ class _TrackCardState extends ConsumerState<_TrackCard> {
             fadeOutMs: track.fadeOutMs,
             mergeKey: ('track', track.id),
             onChanged: ({volume, loop, fadeInMs, fadeOutMs, mergeKey}) =>
-                editor.editMusicTrack(
+                mediaEditor.editTrack(
                   track.id,
                   (x) => x.copyWith(
                     volume: volume ?? x.volume,

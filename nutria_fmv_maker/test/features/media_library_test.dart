@@ -2,10 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/features/media_library/library_order.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 
 import 'app_tester.dart';
 
@@ -95,7 +95,7 @@ void main() {
     final c = await pumpApp(tester);
     // b.srt would be linked to b.mp4 and listed with it.
     c.read(preferencesProvider.notifier).setAutoLinkSubtitles(false);
-    c.read(graphEditorProvider).importFiles(_files);
+    c.read(mediaEditorProvider).importFiles(_files);
     await tester.pumpAndSettle();
     expect(find.byType(MediaLibraryEntry), findsNWidgets(_files.length));
 
@@ -120,7 +120,7 @@ void main() {
 
   testWidgets('only videos can be dropped on the canvas', (tester) async {
     final c = await pumpApp(tester);
-    c.read(graphEditorProvider).importFiles([r'C:\m\b.srt', r'C:\m\a.mp4']);
+    c.read(mediaEditorProvider).importFiles([r'C:\m\b.srt', r'C:\m\a.mp4']);
     await tester.pumpAndSettle();
     final before = c.read(projectDocumentProvider).nodes.length;
 

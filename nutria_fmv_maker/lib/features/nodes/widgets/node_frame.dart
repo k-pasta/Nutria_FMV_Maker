@@ -15,6 +15,7 @@ import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/connection_drag_provider.dart';
 import 'package:nutria_fmv_maker/features/canvas/widgets/canvas_space.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_layout.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/comment_provider.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/node_gesture_provider.dart';
@@ -24,6 +25,7 @@ import 'package:nutria_fmv_maker/features/nodes/widgets/logic_node_views.dart';
 import 'package:nutria_fmv_maker/features/project/providers/clipboard_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -305,7 +307,8 @@ class _NodeBodyState extends ConsumerState<_NodeBody> {
 
   void _drop(Node node, DragTargetDetails<MediaAsset> details) {
     final asset = details.data;
-    final editor = ref.read(graphEditorProvider);
+    final mediaEditor = ref.read(mediaEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     switch (asset.kind) {
       case MediaKind.video:
         _gestures.dropVideo(node.id, asset.id);
@@ -316,13 +319,13 @@ class _NodeBodyState extends ConsumerState<_NodeBody> {
         ).linkSubtitle(node.videoIdOrNull!, asset.id, at: details.offset);
       // On the origin: the main menu's music.
       case MediaKind.audio when node is OriginNode:
-        editor.setScreenMusic(
+        screenEditor.setMusic(
           ScreenKind.menu.defaultId,
           ScreenMusic(audioId: asset.id),
         );
       // On a video: the track that plays it (made if needed).
       case MediaKind.audio:
-        editor.setMusic(node.id, asset.id);
+        mediaEditor.setNodeMusic(node.id, asset.id);
       case MediaKind.image || MediaKind.font:
         break;
     }

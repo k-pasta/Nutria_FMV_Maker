@@ -99,7 +99,7 @@ final class DocumentNotifierProvider
   }
 }
 
-String _$documentNotifierHash() => r'f3bff1ddc3300a77d4752e7561ab44ce5257f9d6';
+String _$documentNotifierHash() => r'e4dba1395576e7e19762d0aba1f6bbb687d8373d';
 
 /// Owns the open project. **Every** document change goes through [apply] (or a
 /// transaction), which is what makes undo/redo work for every edit.

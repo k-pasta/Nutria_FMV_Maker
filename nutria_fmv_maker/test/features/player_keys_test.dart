@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show TextField;
 import 'package:nutria_fmv_maker/core/document/position.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
@@ -29,7 +30,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(playing(), isFalse);
 
-    final video = c.read(graphEditorProvider).importFiles([
+    final video = c.read(mediaEditorProvider).importFiles([
       'C:/v/a.mp4',
     ]).single;
     c.read(videoPreviewProvider.notifier).showMedia(video);
@@ -60,7 +61,8 @@ void main() {
     final player = FakePlayer();
     final c = await pumpApp(tester, player: player);
     final editor = c.read(graphEditorProvider);
-    final video = editor.importFiles(['C:/v/a.mp4']).single;
+    final mediaEditor = c.read(mediaEditorProvider);
+    final video = mediaEditor.importFiles(['C:/v/a.mp4']).single;
     editor.addVideoNode(
       Position.zero,
       videoId: video,
@@ -84,7 +86,8 @@ void main() {
   testWidgets('every icon-only button has a tooltip', (tester) async {
     final c = await pumpApp(tester);
     final editor = c.read(graphEditorProvider);
-    final video = editor.importFiles(['C:/v/a.mp4']).single;
+    final mediaEditor = c.read(mediaEditorProvider);
+    final video = mediaEditor.importFiles(['C:/v/a.mp4']).single;
     // A node without a video shows the "choose a video" button.
     editor.addVideoNode(Position.zero, type: DefaultNodeType.branchedVideo);
     c.read(videoPreviewProvider.notifier).showMedia(video);

@@ -10,10 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/app/app_commands.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/features/media_library/library_order.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -260,8 +260,8 @@ class MediaLibraryPanel extends ConsumerWidget {
             isAccented: true,
             tooltip: t.tooltipImportVideos,
             onTap: () => ref
-                .read(graphEditorProvider)
-                .pickAndImportMedia(
+                .read(mediaEditorProvider)
+                .pickAndImport(
                   filters: mediaFileFilters(AppLocalizations.of(context)),
                   selected: kSupportedFilesFilter,
                 ),
@@ -455,7 +455,7 @@ class _MediaLibraryEntryState extends ConsumerState<MediaLibraryEntry> {
               icon: Icons.subtitles_off,
               label: t.mediaUnlinkSubtitles,
               onSelected: () =>
-                  ref.read(graphEditorProvider).unlinkSubtitle(asset.id),
+                  ref.read(mediaEditorProvider).unlinkSubtitle(asset.id),
             ),
           NutriaContextMenuItem(
             icon: Icons.swap_horiz,

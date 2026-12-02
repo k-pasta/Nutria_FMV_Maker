@@ -8,6 +8,7 @@ import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screen_rows.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -51,7 +52,7 @@ class _StyleInspectorState extends ConsumerState<StyleInspector> {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final doc = ref.watch(projectDocumentProvider);
     final style = widget.style;
     return SpacedRows(
@@ -67,7 +68,7 @@ class _StyleInspectorState extends ConsumerState<StyleInspector> {
                   if (f) _typing = Object();
                 },
                 onChanged: (name) =>
-                    editor.renameScreenStyle(style.id, name, mergeKey: _typing),
+                    screenEditor.renameStyle(style.id, name, mergeKey: _typing),
               ),
             ),
             if (!ScreenOps.isBuiltInStyle(style.id)) ...[
@@ -75,7 +76,7 @@ class _StyleInspectorState extends ConsumerState<StyleInspector> {
               NutriaButton.icon(
                 icon: Icons.delete,
                 tooltip: t.screenDeleteStyle,
-                onTap: () => editor.removeScreenStyle(style.id),
+                onTap: () => screenEditor.removeStyle(style.id),
               ),
             ],
           ],
@@ -181,16 +182,16 @@ class _StyleRowsState extends ConsumerState<StyleRows> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final doc = ref.watch(projectDocumentProvider);
     final style = widget.style;
     final forTimer = widget.forTimer;
     void edit(ScreenStyle Function(ScreenStyle s) change) =>
-        editor.editScreenStyle(style.id, change);
+        screenEditor.editStyle(style.id, change);
     void editMerged(
       ScreenStyle Function(ScreenStyle s) change, {
       Object? mergeKey,
-    }) => editor.editScreenStyle(style.id, change, mergeKey: mergeKey);
+    }) => screenEditor.editStyle(style.id, change, mergeKey: mergeKey);
 
     // The fonts: the Player's, those both apps ship, then imported ones.
     final builtIn = kFmvBuiltInFonts.keys.toList();

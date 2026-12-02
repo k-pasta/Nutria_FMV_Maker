@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 
 import 'app_tester.dart';
 
@@ -11,7 +11,7 @@ void main() {
     tester,
   ) async {
     final c = await pumpApp(tester);
-    c.read(graphEditorProvider).importFiles(['C:/v/a.mp4', 'C:/v/b.mp4']);
+    c.read(mediaEditorProvider).importFiles(['C:/v/a.mp4', 'C:/v/b.mp4']);
     await tester.pumpAndSettle();
     LibraryView view() => c.read(preferencesProvider).libraryView;
     final library = tester.getCenter(find.byType(MediaLibraryPanel));
@@ -37,7 +37,7 @@ void main() {
 
   testWidgets('the library context menu picks the view', (tester) async {
     final c = await pumpApp(tester);
-    c.read(graphEditorProvider).importFiles(['C:/v/a.mp4']);
+    c.read(mediaEditorProvider).importFiles(['C:/v/a.mp4']);
     await tester.pumpAndSettle();
     final library = tester.getRect(find.byType(MediaLibraryPanel));
 

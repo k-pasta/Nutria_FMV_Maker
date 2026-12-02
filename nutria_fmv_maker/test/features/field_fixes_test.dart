@@ -9,6 +9,7 @@ import 'package:nutria_fmv_maker/features/project/providers/document_selectors.d
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
+import 'package:nutria_fmv_maker/features/variables/providers/variable_editor.dart';
 
 import 'app_tester.dart';
 
@@ -20,9 +21,9 @@ void main() {
     c
         .read(panelLayoutProvider.notifier)
         .showSection(LeftPanelSection.variables);
-    c.read(graphEditorProvider)
-      ..addVariable('variable')
-      ..addVariable('variable');
+    c.read(variableEditorProvider)
+      ..add('variable')
+      ..add('variable');
     await tester.pumpAndSettle();
     final names = [for (final v in c.read(variablesProvider)) v.name];
     final second = find

@@ -11,6 +11,7 @@ import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
 import 'package:nutria_fmv_maker/features/canvas/canvas_framing.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_bounds.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/comment_provider.dart';
@@ -21,6 +22,7 @@ import 'package:nutria_fmv_maker/features/project/providers/document_selectors.d
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/project/widgets/export_dialogs.dart';
 import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/notifications_provider.dart';
@@ -77,7 +79,7 @@ class AppCommands {
     final folder = await _ref.read(projectFileServiceProvider).pickFolder();
     if (folder == null) return;
     final found = _ref
-        .read(graphEditorProvider)
+        .read(mediaEditorProvider)
         .relinkFromFolder(missing, folder);
     _notify(_t.notifyLocatedFiles(found, missing.length));
   }
@@ -110,7 +112,7 @@ class AppCommands {
     String language,
   ) async {
     _ref
-        .read(graphEditorProvider)
+        .read(mediaEditorProvider)
         .linkSubtitle(videoId, subtitleId, language: language);
     final doc = _ref.read(projectDocumentProvider);
     final video = doc.mediaById(videoId);
@@ -150,7 +152,7 @@ class AppCommands {
         .read(projectFileServiceProvider)
         .pickFileOf(asset.kind);
     if (path == null) return;
-    _ref.read(graphEditorProvider).relinkMedia(id, path);
+    _ref.read(mediaEditorProvider).relink(id, path);
     final name = fileNameOf(path);
     if (noticeIfRenamed && name.toLowerCase() != asset.fileName.toLowerCase()) {
       _notify(_t.notifyFileNameDiffers(name));
@@ -295,7 +297,7 @@ class AppCommands {
   void deleteSelection() {
     if (_ref.read(editorViewProvider) == EditorView.screens) {
       final id = _ref.read(selectedScreenElementProvider);
-      if (id != null) _ref.read(graphEditorProvider).removeScreenElement(id);
+      if (id != null) _ref.read(screenEditorProvider).removeElement(id);
       return;
     }
     _ref.read(graphEditorProvider).removeSelection();

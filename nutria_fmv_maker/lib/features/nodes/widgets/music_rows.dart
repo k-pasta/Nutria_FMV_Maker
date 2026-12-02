@@ -8,6 +8,7 @@ import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -230,14 +231,14 @@ class ScreenMusicRows extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final music = ref.watch(
       projectDocumentProvider.select(
         (d) => d.screens.where((s) => s.id == screenId).firstOrNull?.music,
       ),
     );
     void set(ScreenMusic? next, {Object? mergeKey}) =>
-        editor.setScreenMusic(screenId, next, mergeKey: mergeKey);
+        screenEditor.setMusic(screenId, next, mergeKey: mergeKey);
     final gap = SizedBox(height: context.appTheme.dPanelPadding);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

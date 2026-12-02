@@ -9,6 +9,7 @@ import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screen_rows.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/style_inspector.dart';
@@ -47,6 +48,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
     final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final doc = ref.watch(projectDocumentProvider);
     final element = widget.element;
     final style = doc.styleOf(element);
@@ -70,7 +72,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
                 icon: Icons.delete,
                 isActive: removable,
                 tooltip: t.screenRemoveElement,
-                onTap: () => editor.removeScreenElement(element.id),
+                onTap: () => screenEditor.removeElement(element.id),
               ),
             ),
           ],
@@ -86,7 +88,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
                 ? t.screenPreviewTextHint
                 : t.screenTextHint,
             onFocusChanged: _onFocus,
-            onChanged: (text) => editor.setScreenElementText(
+            onChanged: (text) => screenEditor.setElementText(
               element.id,
               text,
               mergeKey: _typing,
@@ -105,7 +107,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
                     tooltip: choiceLayoutLabel(layout, t),
                     isAccented: element.layout == layout,
                     onTap: () =>
-                        editor.setScreenElementLayout(element.id, layout),
+                        screenEditor.setElementLayout(element.id, layout),
                   ),
                 ),
               ],
@@ -123,7 +125,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
             value: '',
             field: NutriaNumberField(
               text: '${element.rotation.round()}',
-              onStep: (d) => editor.setScreenElementRotation(
+              onStep: (d) => screenEditor.setElementRotation(
                 element.id,
                 element.rotation + d * 5,
               ),
@@ -133,7 +135,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
               onChanged: (text) {
                 final degrees = NutriaNumberField.parse(text);
                 if (degrees != null) {
-                  editor.setScreenElementRotation(
+                  screenEditor.setElementRotation(
                     element.id,
                     degrees,
                     mergeKey: _typing,
@@ -150,7 +152,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
             min: 0.05,
             max: 1,
             onChanged: (v, {mergeKey}) =>
-                editor.setScreenElementWidth(element.id, v, mergeKey: mergeKey),
+                screenEditor.setElementWidth(element.id, v, mergeKey: mergeKey),
           ),
         if ((isChoices && !element.layout.fillsScreen) ||
             element.kind == ScreenElementKind.saves)
@@ -161,7 +163,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
             min: 0,
             max: 0.2,
             onChanged: (v, {mergeKey}) =>
-                editor.setScreenElementGap(element.id, v, mergeKey: mergeKey),
+                screenEditor.setElementGap(element.id, v, mergeKey: mergeKey),
           ),
         if (isTimer) ...[
           ChoiceRow(
@@ -170,7 +172,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
             current: element.timerMode,
             name: (mode) => timerModeLabel(mode, t),
             onPicked: (mode) =>
-                editor.setScreenElementTimerMode(element.id, mode),
+                screenEditor.setElementTimerMode(element.id, mode),
           ),
           FractionRow(
             label: t.screenThickness,
@@ -178,7 +180,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
             step: 0.002,
             min: 0.002,
             max: 0.1,
-            onChanged: (v, {mergeKey}) => editor.setScreenElementThickness(
+            onChanged: (v, {mergeKey}) => screenEditor.setElementThickness(
               element.id,
               v,
               mergeKey: mergeKey,
@@ -191,7 +193,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
           current: style.id,
           name: (id) =>
               doc.styles.where((s) => s.id == id).firstOrNull?.name ?? id,
-          onPicked: (id) => editor.setScreenElementStyle(element.id, id),
+          onPicked: (id) => screenEditor.setElementStyle(element.id, id),
         ),
         StyleRows(style: style, forTimer: isTimer),
       ],
@@ -210,12 +212,12 @@ class _CreditsLink extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final screens = doc.screensOf(ScreenKind.credits);
     final options = <(String, VoidCallback)>[
       (
         '+ ${t.screenNewCreditsScreen}',
-        () => editor.newCreditsScreenFor(
+        () => screenEditor.newCreditsScreenFor(
           element.id,
           t.screenNewScreenName(
             screenKindLabel(ScreenKind.credits, t),
@@ -224,10 +226,13 @@ class _CreditsLink extends ConsumerWidget {
         ),
       ),
       for (final s in screens)
-        (screenLabel(s, t), () => editor.setScreenElementLink(element.id, s.id)),
+        (
+          screenLabel(s, t),
+          () => screenEditor.setElementLink(element.id, s.id),
+        ),
       for (final m in doc.media)
         if (m.isVideo)
-          (m.fileName, () => editor.setScreenElementLink(element.id, m.id)),
+          (m.fileName, () => screenEditor.setElementLink(element.id, m.id)),
     ];
     final target = creditsTarget(doc, element);
     final label = switch (target) {

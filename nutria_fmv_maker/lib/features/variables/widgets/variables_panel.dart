@@ -7,6 +7,7 @@ import 'package:nutria_fmv_maker/features/project/providers/document_selectors.d
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/notifications_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
+import 'package:nutria_fmv_maker/features/variables/providers/variable_editor.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
@@ -75,9 +76,8 @@ class VariablesPanel extends ConsumerWidget {
             icon: Icons.add,
             isAccented: true,
             tooltip: t.tooltipAddVariable,
-            onTap: () => ref
-                .read(graphEditorProvider)
-                .addVariable(t.variableDefaultName),
+            onTap: () =>
+                ref.read(variableEditorProvider).add(t.variableDefaultName),
           ),
         ),
       ],
@@ -106,6 +106,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
     final editor = ref.read(graphEditorProvider);
+    final variableEditor = ref.read(variableEditorProvider);
     final variable = widget.variable;
     final nameError = ref.watch(
       invalidVariableNamesProvider.select(
@@ -128,16 +129,16 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
           NutriaContextMenuItem(
             icon: type == variable.type ? Icons.check : Icons.circle_outlined,
             label: typeName(type),
-            onSelected: () => editor.setVariableType(variable.id, type),
+            onSelected: () => variableEditor.setType(variable.id, type),
           ),
       ],
       child: NutriaTooltip(
         message: t.variableType,
         child: NutriaButton.leftRight(
           onTapLeft: () =>
-              editor.setVariableType(variable.id, _stepType(variable.type, -1)),
+              variableEditor.setType(variable.id, _stepType(variable.type, -1)),
           onTapRight: () =>
-              editor.setVariableType(variable.id, _stepType(variable.type, 1)),
+              variableEditor.setType(variable.id, _stepType(variable.type, 1)),
           child: NutriaText(text: typeName(variable.type)),
         ),
       ),
@@ -151,11 +152,11 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
             NutriaContextMenuItem(
               icon: value == initial ? Icons.check : Icons.circle_outlined,
               label: value ? t.variableTrue : t.variableFalse,
-              onSelected: () => editor.setVariableBool(variable.id, value),
+              onSelected: () => variableEditor.setBool(variable.id, value),
             ),
         ],
         child: NutriaButton(
-          onTap: () => editor.toggleVariable(variable.id),
+          onTap: () => variableEditor.toggle(variable.id),
           child: NutriaText(text: initial ? t.variableTrue : t.variableFalse),
         ),
       ),
@@ -166,7 +167,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
         onFocusChanged: (focused) {
           if (focused) _valueSession = Object();
         },
-        onChanged: (text) => editor.setVariableInitialText(
+        onChanged: (text) => variableEditor.setInitialText(
           variable.id,
           text,
           mergeKey: _valueSession,
@@ -184,13 +185,13 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
               hint: t.variableInitialValue,
               decimals: variable.type == VariableType.decimal,
               onStep: (direction) =>
-                  editor.stepVariable(variable.id, direction),
+                  variableEditor.step(variable.id, direction),
               onDragStart: editor.beginValueDrag,
               onDragEnd: editor.endValueDrag,
               onFocusChanged: (focused) {
                 if (focused) _valueSession = Object();
               },
-              onChanged: (text) => editor.setVariableInitialText(
+              onChanged: (text) => variableEditor.setInitialText(
                 variable.id,
                 text,
                 mergeKey: _valueSession,
@@ -230,7 +231,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
                     onFocusChanged: (focused) {
                       if (focused) _nameSession = Object();
                     },
-                    onChanged: (name) => editor.renameVariable(
+                    onChanged: (name) => variableEditor.rename(
                       variable.id,
                       name,
                       mergeKey: _nameSession,
@@ -244,7 +245,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
               NutriaButton.icon(
                 icon: Icons.delete,
                 tooltip: t.tooltipDeleteVariable,
-                onTap: () => editor.removeVariable(variable.id),
+                onTap: () => variableEditor.remove(variable.id),
               ),
             ],
           ),
@@ -292,8 +293,8 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
             if (focused) _limitSession = Object();
           },
           onChanged: (text) => ref
-              .read(graphEditorProvider)
-              .setVariableLimit(
+              .read(variableEditorProvider)
+              .setLimit(
                 variable.id,
                 isMin: isMin,
                 text: text,

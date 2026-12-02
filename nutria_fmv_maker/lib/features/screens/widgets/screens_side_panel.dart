@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
@@ -64,7 +64,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
-    final editor = ref.read(graphEditorProvider);
+    final screenEditor = ref.read(screenEditorProvider);
     final screen = ref.watch(designedScreenProvider);
     final doc = ref.watch(projectDocumentProvider);
     final selectedStyle = ref.watch(selectedScreenStyleProvider);
@@ -86,7 +86,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
           (value: true, label: t.screenReplace, isAccented: true),
         ],
       );
-      if (ok == true) editor.applyScreenPreset(preset);
+      if (ok == true) screenEditor.applyPreset(preset);
     }
 
     Widget screenEntry(ScreenDesign s) {
@@ -102,7 +102,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
         renaming: _renaming == ('screen', s.id),
         renameHint: t.screenNameHint,
         onRenamed: (name) =>
-            editor.renameScreen(s.id, name, mergeKey: _renameSession),
+            screenEditor.renameScreen(s.id, name, mergeKey: _renameSession),
         onRenameDone: _stopRenaming,
         onTap: () => ref.read(selectedScreenProvider.notifier).select(s.id),
         onDoubleTap: () => _rename('screen', s.id),
@@ -116,7 +116,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
             NutriaContextMenuItem(
               icon: Icons.delete,
               label: t.screenDeleteScreen,
-              onSelected: () => editor.removeScreen(s.id),
+              onSelected: () => screenEditor.removeScreen(s.id),
             ),
         ],
         onMenuOpenChanged: menuOpen,
@@ -124,7 +124,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
     }
 
     Widget addButton(ScreenKind kind, String label) => NutriaButton(
-      onTap: () => editor.addScreen(
+      onTap: () => screenEditor.addScreen(
         kind,
         t.screenNewScreenName(
           screenKindLabel(kind, t),
@@ -154,7 +154,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
             selected: style.id == (elementStyle ?? selectedStyle),
             renaming: _renaming == ('style', style.id),
             renameHint: t.screenRenameHint,
-            onRenamed: (name) => editor.renameScreenStyle(
+            onRenamed: (name) => screenEditor.renameStyle(
               style.id,
               name,
               mergeKey: _renameSession,
@@ -165,7 +165,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
             onTap: () {
               final element = ref.read(selectedScreenElementProvider);
               if (element != null) {
-                editor.setScreenElementStyle(element, style.id);
+                screenEditor.setElementStyle(element, style.id);
               } else {
                 ref.read(selectedScreenStyleProvider.notifier).select(style.id);
               }
@@ -181,13 +181,13 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
                 NutriaContextMenuItem(
                   icon: Icons.delete,
                   label: t.screenDeleteStyle,
-                  onSelected: () => editor.removeScreenStyle(style.id),
+                  onSelected: () => screenEditor.removeStyle(style.id),
                 ),
             ],
             onMenuOpenChanged: menuOpen,
           ),
         NutriaButton(
-          onTap: () => editor.addScreenStyle(
+          onTap: () => screenEditor.addStyle(
             t.screenNewStyleName(doc.styles.length + 1),
             fromId: elementStyle ?? selectedStyle ?? 'button',
           ),

@@ -4,8 +4,8 @@ import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
-import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
+import 'package:nutria_fmv_maker/features/variables/providers/variable_editor.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_number_field.dart';
 
 import 'app_tester.dart';
@@ -28,7 +28,7 @@ void main() {
     c
         .read(panelLayoutProvider.notifier)
         .showSection(LeftPanelSection.variables);
-    c.read(graphEditorProvider).addVariable('variable');
+    c.read(variableEditorProvider).add('variable');
     await tester.pumpAndSettle();
     Variable variable() => c.read(variablesProvider).single;
 

@@ -3,6 +3,7 @@ import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/node_gesture_provider.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
@@ -55,7 +56,10 @@ void main() {
   });
 
   test('importing videos is one step and reuses existing files', () {
-    final ids = editor().importFiles([r'C:\videos\a.mp4', r'C:\new\x.mp4']);
+    final ids = h.container.read(mediaEditorProvider).importFiles([
+      r'C:\videos\a.mp4',
+      r'C:\new\x.mp4',
+    ]);
     expect(ids.first, 'v1');
     expect(h.document.media, hasLength(4));
     expect(undoSteps(), 1);
