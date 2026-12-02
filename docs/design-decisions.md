@@ -1238,3 +1238,36 @@ Twine and audience voting, is in
 ### Plans
 Next steps, the refactor and the Android port are in
 [plans-2026-12.md](plans-2026-12.md).
+
+## Eleventh round (2026-12-02)
+
+### Player size
+- A release build of the Player is **78 MB unpacked, 32 MB zipped**.
+  The earlier "about 100 MB" was a guess.
+- Most of it is libmpv (28 MB), the Flutter engine (20 MB) and ANGLE with
+  SwiftShader (17 MB). The app's own code is 5 MB.
+- A smaller libmpv build (fewer codecs) could save 15 to 20 MB later.
+
+### Android: one app that plays and makes (your answers)
+- **Full editing on phones and tablets.**
+- **The player as a package:** playback moves into
+  `packages/nutria_fmv_player`. The Maker repo builds the combined app,
+  and the Player repo becomes a thin shell over the package.
+- **The desktop Maker gets a Play mode** that uses the same package.
+
+### `.exe` export (your answers)
+- **The runtime ships inside the Maker.**
+- **The output is a folder,** with an optional `.zip`.
+- **The icon is an image picked in Project Info.** Without one, the game
+  uses the Nutria icon.
+- **No splash.** The default credits get one deletable "Made with Nutria
+  FMV" line.
+
+### Order
+- You asked for the `.exe` export first, then changed it to the refactor
+  first.
+- So the order is:
+  1. R1: split the big files.
+  2. R3: shared rules and the player package.
+  3. The `.exe` export.
+  4. Android.
