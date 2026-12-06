@@ -1409,8 +1409,11 @@ which can be deleted like any text.
 - The Maker and the Player now use the mascot (`nutria_logo_light.svg`,
   the pink outline), drawn at 16 to 256 px. The white version disappears
   on Explorer's light background.
-- Replace `windows/runner/resources/app_icon.ico` in both repositories if
-  you draw a dedicated icon.
+- (2026-12-06) Replaced by the dedicated icon,
+  `assets/icons/nutria_app_logo.svg`, in both apps: the Windows
+  `app_icon.ico` (16 to 256 px) and the Android launcher icons. It's drawn
+  with Inkscape; draw it again from the SVG if it changes. Linux, macOS
+  and iOS still show the default icon.
 
 ## Twelfth round (2026-12-02): the rest of the refactor
 
