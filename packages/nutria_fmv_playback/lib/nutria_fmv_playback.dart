@@ -4,11 +4,13 @@
 /// and quitting).
 library;
 
+export 'src/app/audience.dart' show Audience, AudienceStatus, audienceProvider;
 export 'src/app/playthrough.dart' show PlaythroughNotifier, playthroughProvider;
 export 'src/app/playthrough_state.dart';
 export 'src/app/settings.dart';
 export 'src/app/window.dart';
 export 'src/services/story_files.dart';
 export 'src/services/story_media.dart' show StoryMedia;
+export 'src/services/voting_connection.dart';
 export 'src/ui/player_home.dart';
 export 'src/ui/player_keys.dart';

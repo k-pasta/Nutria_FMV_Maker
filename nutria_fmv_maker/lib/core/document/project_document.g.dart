@@ -76,6 +76,9 @@ _ProjectDocument _$ProjectDocumentFromJson(Map<String, dynamic> json) =>
               ?.map((e) => ScreenStyle.fromJson(e as Map<String, dynamic>))
               .toList() ??
           kDefaultScreenStyles,
+      voting: json['voting'] == null
+          ? const VotingSettings()
+          : VotingSettings.fromJson(json['voting'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$ProjectDocumentToJson(_ProjectDocument instance) =>
@@ -93,4 +96,5 @@ Map<String, dynamic> _$ProjectDocumentToJson(_ProjectDocument instance) =>
       'musicTracks': instance.musicTracks.map((e) => e.toJson()).toList(),
       'screens': instance.screens.map((e) => e.toJson()).toList(),
       'styles': instance.styles.map((e) => e.toJson()).toList(),
+      'voting': instance.voting.toJson(),
     };

@@ -1,0 +1,9 @@
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    - always_use_package_imports
+    - avoid_print
+    - directives_ordering
+    - prefer_final_locals
+    - unawaited_futures

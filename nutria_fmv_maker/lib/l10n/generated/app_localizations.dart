@@ -394,6 +394,102 @@ abstract class AppLocalizations {
   /// **'The icon of the story exported as a game. Square images look best.'**
   String get projectIconNote;
 
+  /// No description provided for @projectVoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience voting'**
+  String get projectVoting;
+
+  /// No description provided for @votingAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow voting from phones'**
+  String get votingAllow;
+
+  /// No description provided for @votingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The Player opens a room on the internet; the audience joins with a code or a QR code and votes on the answers from their phones. The host is whoever runs the story on the computer.'**
+  String get votingNote;
+
+  /// No description provided for @votingWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Give time to vote'**
+  String get votingWait;
+
+  /// No description provided for @votingWaitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No timers: each video with answers waits at its end until the answer is decided.'**
+  String get votingWaitNote;
+
+  /// No description provided for @votingDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decided'**
+  String get votingDecision;
+
+  /// No description provided for @votingDecisionEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'When all have voted'**
+  String get votingDecisionEveryone;
+
+  /// No description provided for @votingDecisionHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The host picks'**
+  String get votingDecisionHost;
+
+  /// No description provided for @votingDecisionHostEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'When the host ends it'**
+  String get votingDecisionHostEnds;
+
+  /// No description provided for @votingDecisionNoteEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer with the most votes is taken once every phone in the room has voted (or when time runs out). The host can still pick one.'**
+  String get votingDecisionNoteEveryone;
+
+  /// No description provided for @votingDecisionNoteHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The votes are shown on the answers; the host picks the answer.'**
+  String get votingDecisionNoteHost;
+
+  /// No description provided for @votingDecisionNoteHostEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'The host ends each vote (Enter, or the button on screen); the answer with the most votes is taken.'**
+  String get votingDecisionNoteHostEnds;
+
+  /// No description provided for @votingTies.
+  ///
+  /// In en, this message translates to:
+  /// **'Ties settled by'**
+  String get votingTies;
+
+  /// No description provided for @votingTiesAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Default answer'**
+  String get votingTiesAutomatic;
+
+  /// No description provided for @votingTiesHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The host'**
+  String get votingTiesHost;
+
+  /// No description provided for @votingTiesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A tie (or a vote nobody took part in) goes to the node\'s Default Selection among the tied answers, or the host picks one of them.'**
+  String get votingTiesNote;
+
   /// No description provided for @projectRemoveIcon.
   ///
   /// In en, this message translates to:
@@ -1449,6 +1545,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Question'**
   String get screenNoQuestion;
+
+  /// No description provided for @screenWithVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes'**
+  String get screenWithVotes;
+
+  /// No description provided for @screenNoVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No Votes'**
+  String get screenNoVotes;
 
   /// No description provided for @screenSampleAnswer.
   ///

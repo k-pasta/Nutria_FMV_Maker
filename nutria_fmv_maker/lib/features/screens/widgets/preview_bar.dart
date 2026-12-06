@@ -31,6 +31,9 @@ class PreviewBar extends ConsumerWidget {
     final notifier = ref.read(choiceScenarioProvider.notifier);
     final setup = ref.watch(previewSetupProvider);
     final playing = ref.watch(designerPlaybackProvider);
+    final votingAllowed = ref.watch(
+      projectDocumentProvider.select((d) => d.voting.enabled),
+    );
     final usesNodeAnswers =
         setup.node?.choices.any((c) => c.text.trim().isNotEmpty) ?? false;
     final gap = SizedBox(width: theme.dPanelPadding / 2);
@@ -127,6 +130,11 @@ class PreviewBar extends ConsumerWidget {
                         : t.screenNoQuestion,
                     notifier.toggleQuestion,
                   ),
+                  if (votingAllowed)
+                    flip(
+                      scenario.votes ? t.screenWithVotes : t.screenNoVotes,
+                      notifier.toggleVotes,
+                    ),
                 ]),
                 group(t.screenBackdrop, const [_BackdropPicker()]),
                 group(t.screenPreviewSettings, const [_SettingsSourcePicker()]),

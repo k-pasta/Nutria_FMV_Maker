@@ -17,6 +17,8 @@ How designed screens are drawn is the Flutter package `packages/nutria_fmv_scree
 
 Playing a story is the Flutter package `packages/nutria_fmv_playback/`: `PlayerHome` inside `PlayerKeys`, run by `playthroughProvider`. The app provides `storyFilesProvider` and `playerWindowProvider` (full screen and quitting). The Player app is a thin shell around it; the Maker's Play mode and the Android app will use it too.
 
+The voting server is `server/` (pure Dart, no dependencies but the protocol; `server/README.md`): the Player opens a room on it, phones vote on the page it serves (`server/web/`, plain HTML and JavaScript). Render runs it from `render.yaml` and `server/Dockerfile`; a push to `main` that changes `server/` or the protocol redeploys it.
+
 The Player gets all three packages from GitHub (`git:` with `path:`), so a push to `main` is what it builds against.
 
 ## Commands
@@ -34,6 +36,7 @@ dart run build_runner build --delete-conflicting-outputs   # after changing @riv
 cd ../packages/nutria_fmv_protocol && dart test
 cd ../packages/nutria_fmv_screens && flutter test
 cd ../packages/nutria_fmv_playback && flutter test
+cd ../server && dart test            # the voting server (from the repository's root)
 
 # The Player's runtime, which "Export as a game" copies: builds the Player and puts it
 # in windows/runtime (git-ignored; installed next to the Maker's program as runtime/)
@@ -147,6 +150,12 @@ lib/
 - **Saves** store the video node playing and the variables as they were when it started; loading plays that video again.
 - **Media** are found by the protocol's `fmvMediaCandidates`, or served from inside a `.fmvpack` over 127.0.0.1 with byte ranges.
 - No codegen: providers are plain `Provider`/`NotifierProvider`. The app overrides `storyFilesProvider` and `playerWindowProvider`.
+
+### Audience voting
+- `ProjectDocument.voting` (`VotingSettings`, the Project section's "Audience voting"): allowed or not, time to vote, when a vote is decided (`VoteDecision`), who settles ties (`VoteTies`). Exported as the optional `"Voting"` key (`FmvVoting`) only when allowed.
+- The protocol's `voting.dart` has the rules both sides share (`fmvVoteLeaders`, `fmvBreakTie`, room codes and links) and the messages (`VoteMessage`).
+- In the playback package, `audienceProvider` keeps the room (connection, code, phones, counts; reconnects with the room's key), and `PlaythroughNotifier` decides: `settingsOf(node)` drops timers and waits when the story gives time to vote, `_closeVote` takes the most votes or settles a tie, `canPick` says when the host may pick. The UI is `ui/audience/` (the corner badge, the room screen with its QR code, the vote status); answer screens draw `ScreenContent.votes` as `VoteMeter`s, and the designer previews sample votes.
+- The server's address is `kDefaultVotingServer` (or `NUTRIA_VOTING_SERVER`); `audienceAvailableProvider` turns the feature off (Android, for now).
 
 ### File formats
 - **`.nfmv`** (`core/serialization/nfmv_codec.dart`): the `ProjectDocument` JSON with `formatVersion` (`kNfmvFormatVersion`), plus media paths relative to the project file.

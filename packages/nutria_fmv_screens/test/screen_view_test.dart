@@ -55,6 +55,48 @@ void main() {
     });
   }
 
+  for (final layout in [FmvChoiceLayout.vertical, FmvChoiceLayout.radial]) {
+    testWidgets('$layout: each answer shows its share of the votes', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _answers(layout, y: 0.5),
+        ScreenContent(answers: _many(3), votes: const [1, 3, 0]),
+      );
+      expect(find.text('25%'), findsOneWidget);
+      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('0%'), findsOneWidget);
+      expect(find.byType(VoteMeter), findsNWidgets(3));
+    });
+  }
+
+  testWidgets('without votes there are no meters', (tester) async {
+    await _pump(
+      tester,
+      _answers(FmvChoiceLayout.vertical),
+      ScreenContent(answers: _many(2)),
+    );
+    expect(find.byType(VoteMeter), findsNothing);
+  });
+
+  testWidgets('in a tie only the tied answers can be clicked', (tester) async {
+    final picked = <int>[];
+    await _pump(
+      tester,
+      _answers(FmvChoiceLayout.vertical, y: 0.5),
+      ScreenContent(
+        answers: _many(3),
+        votes: const [2, 0, 2],
+        votable: const {0, 2},
+        onAnswer: picked.add,
+      ),
+    );
+    await tester.tap(find.text('Answer 2'));
+    await tester.tap(find.text('Answer 3'));
+    expect(picked, [2]);
+  });
+
   testWidgets('vertical answers wrap into a second column', (tester) async {
     await _pump(
       tester,

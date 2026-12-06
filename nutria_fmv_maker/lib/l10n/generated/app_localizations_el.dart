@@ -171,6 +171,60 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το εικονίδιο της ιστορίας όταν εξάγεται ως παιχνίδι. Οι τετράγωνες εικόνες δείχνουν καλύτερα.';
 
   @override
+  String get projectVoting => 'Ψηφοφορία κοινού';
+
+  @override
+  String get votingAllow => 'Ψηφοφορία από κινητά';
+
+  @override
+  String get votingNote =>
+      'Το Player ανοίγει ένα δωμάτιο στο διαδίκτυο· το κοινό μπαίνει με κωδικό ή QR και ψηφίζει τις απαντήσεις από τα κινητά του. Οικοδεσπότης είναι όποιος τρέχει την ιστορία στον υπολογιστή.';
+
+  @override
+  String get votingWait => 'Χρόνος για ψήφο';
+
+  @override
+  String get votingWaitNote =>
+      'Χωρίς χρονόμετρα: κάθε βίντεο με απαντήσεις περιμένει στο τέλος του μέχρι να αποφασιστεί η απάντηση.';
+
+  @override
+  String get votingDecision => 'Απόφαση';
+
+  @override
+  String get votingDecisionEveryone => 'Όταν ψηφίσουν όλοι';
+
+  @override
+  String get votingDecisionHost => 'Διαλέγει ο οικοδεσπότης';
+
+  @override
+  String get votingDecisionHostEnds => 'Όταν τη λήξει ο οικοδεσπότης';
+
+  @override
+  String get votingDecisionNoteEveryone =>
+      'Επιλέγεται η απάντηση με τις περισσότερες ψήφους μόλις ψηφίσουν όλα τα κινητά του δωματίου (ή όταν τελειώσει ο χρόνος). Ο οικοδεσπότης μπορεί ακόμα να διαλέξει.';
+
+  @override
+  String get votingDecisionNoteHost =>
+      'Οι ψήφοι φαίνονται πάνω στις απαντήσεις· την απάντηση τη διαλέγει ο οικοδεσπότης.';
+
+  @override
+  String get votingDecisionNoteHostEnds =>
+      'Ο οικοδεσπότης λήγει κάθε ψηφοφορία (Enter ή το κουμπί στην οθόνη)· επιλέγεται η απάντηση με τις περισσότερες ψήφους.';
+
+  @override
+  String get votingTies => 'Ισοψηφία';
+
+  @override
+  String get votingTiesAutomatic => 'Προεπιλεγμένη απάντηση';
+
+  @override
+  String get votingTiesHost => 'Ο οικοδεσπότης';
+
+  @override
+  String get votingTiesNote =>
+      'Μια ισοψηφία (ή ψηφοφορία χωρίς ψήφους) πηγαίνει στην Προεπιλογή του κόμβου ανάμεσα στις ισόψηφες απαντήσεις, ή διαλέγει μία ο οικοδεσπότης.';
+
+  @override
   String get projectRemoveIcon => 'Χρήση του εικονιδίου της Nutria';
 
   @override
@@ -767,6 +821,12 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get screenNoQuestion => 'Χωρίς ερώτηση';
+
+  @override
+  String get screenWithVotes => 'Ψήφοι';
+
+  @override
+  String get screenNoVotes => 'Χωρίς ψήφους';
 
   @override
   String screenSampleAnswer(int number) {

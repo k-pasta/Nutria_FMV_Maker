@@ -7,6 +7,7 @@ import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
+import 'package:nutria_fmv_maker/core/document/voting.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
@@ -16,6 +17,23 @@ import 'fixtures.dart';
 
 void main() {
   group('exportFmv', () {
+    test('audience voting is exported only when allowed', () {
+      expect(exportFmv(storyFixture()).project.voting, isNull);
+      final voting = exportFmv(
+        storyFixture().copyWith(
+          voting: const VotingSettings(
+            enabled: true,
+            waitForVotes: false,
+            decision: VoteDecision.hostEndsVoting,
+            ties: VoteTies.host,
+          ),
+        ),
+      ).project.voting!;
+      expect(voting.waitForVotes, isFalse);
+      expect(voting.decision, FmvVoteDecision.hostEndsVoting);
+      expect(voting.ties, FmvVoteTies.host);
+    });
+
     test('matches the golden .fmv shared with the Player', () {
       final golden = jsonDecode(
         File('test/core/golden/story_export.fmv').readAsStringSync(),

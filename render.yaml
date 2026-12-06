@@ -1,0 +1,17 @@
+# Render's blueprint for the voting server (server/): Render builds its
+# Dockerfile and runs it on the free plan. Pushes to main that change the
+# server or the protocol deploy it again.
+services:
+  - type: web
+    name: nutria-fmv-voting
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - server/**
+        - packages/nutria_fmv_protocol/**

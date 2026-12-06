@@ -68,11 +68,25 @@ class AnswerList extends StatelessWidget {
               onHover: content.onFocus == null || content.picked != null
                   ? null
                   : () => content.onFocus!(i),
-              dimmed: content.picked != null && content.picked != i,
-              onTap: content.onAnswer == null
+              dimmed: _dimmed(content, i),
+              onTap: content.onAnswer == null || !_canPick(content, i)
                   ? null
                   : () => content.onAnswer!(i),
-              child: text(answer),
+              child: _withVotes(
+                content,
+                i,
+                text(answer),
+                color: Color(element.style.textColor),
+                screenHeight: h,
+                label: (value) => text(
+                  value,
+                  style: TextStyle(
+                    fontSize: element.style.fontSize * h * 0.6,
+                    color: Color(element.style.textColor),
+                    height: 1.2,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -238,17 +252,27 @@ class _FullScreenAnswersState extends State<FullScreenAnswers> {
                   i,
                   AnimatedOpacity(
                     duration: const Duration(milliseconds: 150),
-                    opacity: content.picked != null && content.picked != i
-                        ? 0.45
-                        : 1,
+                    opacity: _dimmed(content, i) ? 0.45 : 1,
                     child: Padding(
                       padding: EdgeInsets.all(style.padding * h),
-                      child: Text.rich(
-                        markdownSpan(
-                          content.show(answers[i]),
-                          widget.textStyle,
+                      child: _withVotes(
+                        content,
+                        i,
+                        Text.rich(
+                          markdownSpan(
+                            content.show(answers[i]),
+                            widget.textStyle,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
+                        color: Color(style.textColor),
+                        screenHeight: h,
+                        label: (value) => Text(
+                          value,
+                          style: widget.textStyle.copyWith(
+                            fontSize: (widget.textStyle.fontSize ?? 16) * 0.6,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -277,10 +301,103 @@ class _FullScreenAnswersState extends State<FullScreenAnswers> {
         onTapCancel: () => setState(() => _held = null),
         onTapUp: (d) {
           setState(() => _held = null);
-          if (_indexAt(d.localPosition, regions) case final i?) onAnswer(i);
+          if (_indexAt(d.localPosition, regions) case final i?
+              when _canPick(content, i)) {
+            onAnswer(i);
+          }
         },
         child: stack,
       ),
+    );
+  }
+}
+
+/// Whether answer [index] is drawn faded: another one is picked, or it
+/// isn't among the tied answers left to pick from.
+bool _dimmed(ScreenContent content, int index) =>
+    (content.picked != null && content.picked != index) ||
+    (content.picked == null && !_canPick(content, index));
+
+bool _canPick(ScreenContent content, int index) =>
+    content.votable?.contains(index) ?? true;
+
+/// [answer] with its share of the audience's votes under it, if they vote.
+Widget _withVotes(
+  ScreenContent content,
+  int index,
+  Widget answer, {
+  required Color color,
+  required double screenHeight,
+  required Widget Function(String value) label,
+}) {
+  final share = content.voteShare(index);
+  if (share == null) return answer;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      answer,
+      SizedBox(height: screenHeight * 0.008),
+      VoteMeter(
+        share: share,
+        count: content.votes![index],
+        color: color,
+        height: screenHeight * 0.008,
+        label: label,
+      ),
+    ],
+  );
+}
+
+/// An answer's share of the votes: a bar that grows as votes come in, and
+/// its percentage.
+class VoteMeter extends StatelessWidget {
+  const VoteMeter({
+    super.key,
+    required this.share,
+    required this.count,
+    required this.color,
+    required this.height,
+    required this.label,
+  });
+
+  /// 0 to 1.
+  final double share;
+  final int count;
+  final Color color;
+  final double height;
+  final Widget Function(String value) label;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(height / 2);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: height * 18,
+          height: height,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.25),
+              borderRadius: radius,
+            ),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: share.clamp(0.0, 1.0)),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+              builder: (context, value, _) => FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: value,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: color, borderRadius: radius),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: height * 1.5),
+        label('${(share * 100).round()}%'),
+      ],
     );
   }
 }

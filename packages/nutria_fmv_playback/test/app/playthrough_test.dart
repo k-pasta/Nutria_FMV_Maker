@@ -1,115 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_playback/src/app/playthrough.dart';
 import 'package:nutria_fmv_playback/src/services/audio_engine.dart';
 import 'package:nutria_fmv_playback/src/services/story_files.dart';
-import 'package:nutria_fmv_playback/src/services/story_media.dart';
 import 'package:nutria_fmv_playback/src/services/video_engine.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
-class FakeVideo implements VideoEngine {
-  VideoListener? _listener;
-  final played = <String>[];
-  Set<String> preloaded = {};
-  bool paused = false;
-
-  @override
-  set listener(VideoListener? listener) => _listener = listener;
-
-  /// Pretends the video is at [position] of [length].
-  void at(Duration position, Duration length) =>
-      _listener!.onPosition(position, length);
-
-  void finish() => _listener!.onCompleted();
-
-  @override
-  Future<void> play(String path) async => played.add(path);
-
-  @override
-  Future<void> preload(Set<String> paths) async => preloaded = paths;
-
-  @override
-  void pause() => paused = true;
-
-  @override
-  void resume() => paused = false;
-
-  @override
-  Future<void> stop() async {}
-
-  @override
-  void setVolume(double volume) {}
-
-  @override
-  Widget view(BoxFit fit) => const SizedBox();
-}
-
-class FakeAudio implements AudioEngine {
-  final log = <String>[];
-
-  @override
-  Future<void> play(
-    MusicChannel channel,
-    String path, {
-    required bool loop,
-    double volume = 1,
-    int fadeInMs = 0,
-    int replaceFadeOutMs = 0,
-    void Function()? onFinished,
-  }) async => log.add('${channel.name} play $path');
-
-  @override
-  void pauseChannel(MusicChannel channel) => log.add('${channel.name} pause');
-
-  @override
-  void resumeChannel(MusicChannel channel) => log.add('${channel.name} resume');
-
-  @override
-  Future<void> stop(MusicChannel channel, {int fadeOutMs = 0}) async =>
-      log.add('${channel.name} stop');
-
-  @override
-  void pauseAll() {}
-
-  @override
-  void resumeAll() {}
-
-  @override
-  void setVolume(double volume) {}
-}
-
-class FakeFiles implements StoryFiles {
-  final files = <String, String>{};
-  final saves = <String, String>{};
-  final settings = <String, String>{};
-
-  @override
-  Future<String?> pickStory() async => null;
-
-  @override
-  Future<String?> readText(String path) async => files[path];
-
-  @override
-  Future<({String text, StoryMedia media})?> openStory(String path) async {
-    final text = files[path];
-    return text == null ? null : (text: text, media: const PlainMedia());
-  }
-
-  @override
-  String? readSave(String storyPath) => saves[storyPath];
-
-  @override
-  Future<void> writeSave(String storyPath, String save) async =>
-      saves[storyPath] = save;
-
-  @override
-  String? readSetting(String key) => settings[key];
-
-  @override
-  Future<void> writeSetting(String key, String value) async =>
-      settings[key] = value;
-}
+import '../fakes.dart';
 
 /// a.mp4 (with music) → add a coin → b.mp4 asks "Which?": Left → c.mp4,
 /// Right → the end. The menu has music.

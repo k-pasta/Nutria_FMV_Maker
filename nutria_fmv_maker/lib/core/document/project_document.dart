@@ -8,6 +8,7 @@ import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
+import 'package:nutria_fmv_maker/core/document/voting.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 
 part 'project_document.freezed.dart';
@@ -87,6 +88,9 @@ abstract class ProjectDocument with _$ProjectDocument {
 
     /// Styles of screen elements. Older files get the defaults.
     @Default(kDefaultScreenStyles) List<ScreenStyle> styles,
+
+    /// Playing with an audience voting from their phones.
+    @Default(VotingSettings()) VotingSettings voting,
   }) = _ProjectDocument;
 
   factory ProjectDocument.fromJson(Map<String, dynamic> json) =>

@@ -1,0 +1,17 @@
+name: nutria_fmv_server
+description: >-
+  The voting server of Nutria FMV: the Player opens a room on it, and the
+  audience's phones vote on the story's answers through it.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  nutria_fmv_protocol:
+    path: ../packages/nutria_fmv_protocol
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

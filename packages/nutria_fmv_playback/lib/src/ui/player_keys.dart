@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nutria_fmv_playback/src/app/audience.dart';
 import 'package:nutria_fmv_playback/src/app/playthrough.dart';
 import 'package:nutria_fmv_playback/src/app/settings.dart';
 import 'package:nutria_fmv_playback/src/app/window.dart';
@@ -13,7 +14,8 @@ import 'package:nutria_fmv_screens/nutria_fmv_screens.dart';
 /// The Player's keys:
 /// - Escape: back (closes the credits, the settings or the saved games) or
 ///   the pause menu; Space: the pause menu;
-/// - 1 to 9: pick that answer; Enter: go on after a video that waits;
+/// - 1 to 9: pick that answer; Enter: go on after a video that waits, or
+///   end the audience's vote (when the person at the computer ends it);
 /// - F or F11: full screen;
 /// - Up and Down: volume.
 ///
@@ -60,7 +62,9 @@ class _PlayerKeysState extends ConsumerState<PlayerKeys> {
   void _back() {
     final playthrough = ref.read(playthroughProvider.notifier);
     final p = ref.read(playthroughProvider);
-    if (p.creditsOpen) {
+    if (ref.read(audienceProvider).roomShown) {
+      ref.read(audienceProvider.notifier).showRoom(false);
+    } else if (p.creditsOpen) {
       playthrough.closeCredits();
     } else if (p.settingsOpen) {
       playthrough.closeSettings();

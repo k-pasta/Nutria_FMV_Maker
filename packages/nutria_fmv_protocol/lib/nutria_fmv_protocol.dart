@@ -18,3 +18,4 @@ export 'src/music.dart';
 export 'src/screens.dart';
 export 'src/srt.dart';
 export 'src/timeline.dart';
+export 'src/voting.dart';

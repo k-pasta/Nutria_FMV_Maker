@@ -61,10 +61,14 @@ Map<String, String> screenTexts(AppLocalizations t) => {
   'noSaves': t.screenNoSaves,
 };
 
+/// Votes the designer shows on answers, as an audience's might be.
+const kSampleVotes = [5, 9, 2, 7, 3, 6, 1, 8, 4, 2, 5, 3, 7, 1, 6, 2];
+
 /// What the designer shows on [screen]: the project's title and
 /// description; on answer screens the preview node's question and answers
 /// (see [PreviewSetup]) or, without one or where they're empty, samples by
-/// [scenario]; sample saves and settings. Elements with nothing to show are
+/// [scenario]; sample votes when the story allows voting; sample saves and
+/// settings. Elements with nothing to show are
 /// still drawn, so they can be placed.
 ScreenContent designerContent(
   ProjectDocument doc,
@@ -82,6 +86,10 @@ ScreenContent designerContent(
   final nodeQuestion = node != null && setup!.settings.showQuestion
       ? node.question.trim()
       : '';
+  final answerCount = nodeAnswers.isNotEmpty
+      ? nodeAnswers.length
+      : scenario.answers;
+  final audience = answering && doc.voting.enabled && scenario.votes;
   return ScreenContent(
     title: doc.info.title,
     description: doc.info.description,
@@ -102,7 +110,13 @@ ScreenContent designerContent(
                 ? t.screenSampleLongAnswer(i)
                 : t.screenSampleAnswer(i),
     ],
-    timeLeft: (setup?.settings.showTimer ?? true) ? 0.6 : null,
+    // While an audience votes with time to vote, answers have no timer.
+    timeLeft:
+        (setup?.settings.showTimer ?? true) &&
+            !(audience && doc.voting.waitForVotes)
+        ? 0.6
+        : null,
+    votes: audience ? kSampleVotes.take(answerCount).toList() : null,
     volume: 70,
     subtitles: switch (doc.info.languages.firstOrNull) {
       final code? => fmvLanguageLabel(code),

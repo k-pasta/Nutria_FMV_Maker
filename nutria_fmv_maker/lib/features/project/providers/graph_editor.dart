@@ -5,6 +5,7 @@ import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
+import 'package:nutria_fmv_maker/core/document/voting.dart';
 import 'package:nutria_fmv_maker/core/graph/fragment.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/story_stats.dart';
@@ -465,6 +466,10 @@ class GraphEditor extends DocumentEditor {
     'Game icon',
     (d) => d.copyWith(info: d.info.copyWith(iconId: mediaId)),
   );
+
+  /// How (and whether) an audience votes on the story's answers.
+  void setVoting(VotingSettings voting) =>
+      document.apply('Audience voting', (d) => d.copyWith(voting: voting));
 
   /// Adds language [code] to the story (last, or first if it's the only).
   void addLanguage(String code) => document.apply(

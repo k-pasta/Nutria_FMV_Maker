@@ -25,6 +25,7 @@ dependencies:
     path: ../nutria_fmv_protocol
   nutria_fmv_screens:
     path: ../nutria_fmv_screens
+  qr: ^4.0.1
 
 dev_dependencies:
   flutter_test:

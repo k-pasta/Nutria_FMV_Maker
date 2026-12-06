@@ -129,6 +129,7 @@ class _MenuPreview extends ConsumerWidget {
         answers: 0,
         longText: false,
         question: false,
+        votes: false,
       ), t),
     );
   }

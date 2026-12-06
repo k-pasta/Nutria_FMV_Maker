@@ -5,6 +5,7 @@ import 'package:nutria_fmv_protocol/src/enums.dart';
 import 'package:nutria_fmv_protocol/src/logic.dart';
 import 'package:nutria_fmv_protocol/src/music.dart';
 import 'package:nutria_fmv_protocol/src/screens.dart';
+import 'package:nutria_fmv_protocol/src/voting.dart';
 
 /// Thrown by [FmvProject.decode] for text that isn't a .fmv project.
 class FmvFormatException implements Exception {
@@ -53,6 +54,7 @@ class FmvProject {
     this.subtitlesScreen = const FmvMenuScreen(),
     this.screens = const {},
     this.musicTracks = const {},
+    this.voting,
   });
 
   final FmvProjectInfo info;
@@ -97,6 +99,11 @@ class FmvProject {
   /// pick (`musicTrack`). (Added after the first music.)
   final Map<String, FmvMusicTrack> musicTracks;
 
+  /// How an audience votes on the answers from their phones ("Voting"),
+  /// or `null` if the story can't be played with an audience. (Added
+  /// after the music tracks.)
+  final FmvVoting? voting;
+
   /// The id of the node playback starts at, or `null` for an empty project.
   String? get startNodeId => nodes.isEmpty ? null : nodes.keys.first;
 
@@ -136,6 +143,7 @@ class FmvProject {
             for (final entry in musicTracks.entries)
               entry.key: entry.value.toJson(),
           },
+        if (voting != null) 'Voting': voting!.toJson(),
       };
 
   /// Reads the JSON object of a .fmv file. Missing parts get their defaults.
@@ -174,6 +182,7 @@ class FmvProject {
           if (FmvMusicTrack.fromJson(_map(entry.value)) case final track?)
             entry.key: track,
       },
+      voting: FmvVoting.fromJson(json['Voting']),
     );
   }
 

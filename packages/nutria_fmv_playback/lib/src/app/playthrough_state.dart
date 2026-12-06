@@ -33,6 +33,8 @@ class Playthrough {
     this.leaving = false,
     this.creditsScreen,
     this.creditsVideo = false,
+    this.voteId,
+    this.tie,
   });
 
   final Phase phase;
@@ -75,6 +77,17 @@ class Playthrough {
   /// The credits video plays (over the main menu, whose music pauses).
   final bool creditsVideo;
 
+  /// The audience's vote on the answers showing now, or `null` when they
+  /// don't vote on them.
+  final int? voteId;
+
+  /// The answers tied in the audience's vote, for the person at the
+  /// computer to pick from; `null` without a tie.
+  final List<int>? tie;
+
+  /// Whether the audience votes on the answers showing now.
+  bool get voting => voteId != null;
+
   /// Whether the credits are showing.
   bool get creditsOpen => creditsScreen != null || creditsVideo;
 
@@ -105,6 +118,8 @@ class Playthrough {
     bool? leaving,
     String? Function()? creditsScreen,
     bool? creditsVideo,
+    int? Function()? voteId,
+    List<int>? Function()? tie,
   }) => Playthrough(
     phase: phase ?? this.phase,
     storyPath: storyPath ?? this.storyPath,
@@ -123,5 +138,7 @@ class Playthrough {
     leaving: leaving ?? this.leaving,
     creditsScreen: creditsScreen == null ? this.creditsScreen : creditsScreen(),
     creditsVideo: creditsVideo ?? this.creditsVideo,
+    voteId: voteId == null ? this.voteId : voteId(),
+    tie: tie == null ? this.tie : tie(),
   );
 }

@@ -9,6 +9,7 @@ import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/document/video_setting_steps.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
+import 'package:nutria_fmv_maker/core/document/voting.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
@@ -212,6 +213,7 @@ FmvExport exportFmv(
           ? fmvScreenOf(document, document.screenOf(ScreenKind.saves))
           : const FmvMenuScreen(),
       musicTracks: usedTracks,
+      voting: _voting(document.voting),
       screens: {
         for (final id in {...usedScreens, ..._creditsScreens(document, issues)})
           id: fmvScreenOf(document, document.screenById(id)!),
@@ -447,3 +449,19 @@ String? _videoPath(
   }
   return path;
 }
+
+/// The story's audience voting, or `null` if it isn't allowed.
+FmvVoting? _voting(VotingSettings voting) => voting.enabled
+    ? FmvVoting(
+        waitForVotes: voting.waitForVotes,
+        decision: switch (voting.decision) {
+          VoteDecision.everyoneVoted => FmvVoteDecision.everyoneVoted,
+          VoteDecision.host => FmvVoteDecision.host,
+          VoteDecision.hostEndsVoting => FmvVoteDecision.hostEndsVoting,
+        },
+        ties: switch (voting.ties) {
+          VoteTies.automatic => FmvVoteTies.automatic,
+          VoteTies.host => FmvVoteTies.host,
+        },
+      )
+    : null;

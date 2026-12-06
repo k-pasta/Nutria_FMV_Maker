@@ -1476,3 +1476,57 @@ which can be deleted like any text.
 - **Workflows** are on the local branch `release-workflows` in both
   repositories: the k-pasta login needs GitHub's `workflow` permission to
   push them.
+
+## Fourteenth round (2026-12-07): audience voting
+
+**Your requests:** voting before mobile; Render's free plan behind your
+domain; a project setting that opens the voting options (time to vote, when
+a vote is decided, who settles ties); Android without voting at first.
+
+**Decisions:**
+- **Server:** `server/`, in Dart with nothing but the protocol package, so
+  the Player and the server share the messages. A container (`Dockerfile`)
+  Render builds from `render.yaml`. Rooms live in memory only.
+- **Address:** `vote.nutria.rigascg.com`, one constant
+  (`kDefaultVotingServer`), or `NUTRIA_VOTING_SERVER` for anyone running
+  their own. Not `nutria.rigascg.com` itself: on the free plan the server
+  sleeps and takes a minute to wake, which a front page can't afford. Keep
+  `nutria.rigascg.com` for the website (documentation, showcase, a box for
+  the room code), on a static host that never sleeps (GitHub Pages with
+  your domain, or Render's static sites; both free). Its code box can send
+  people to `vote.nutria.rigascg.com/<CODE>`.
+- **The phone page** is served by the voting server itself, so a
+  self-hosted server works alone. Plain HTML and JavaScript, no framework,
+  in English, Greek and French. Votes are anonymous; a phone keeps a random
+  id (in its browser) so a reconnect keeps its vote. No names: they invite
+  moderation problems on streams.
+- **Settings** (Project section, "Audience voting"): off by default.
+  - **Give time to vote** (on by default): no timers, and a video with
+    answers waits at its end until the answer is decided.
+  - **Decided:** when all have voted (the host can still pick); the host
+    picks (votes advise); when the host ends it (Enter or the on-screen
+    button; the host's own picks are ignored until then).
+  - **Ties settled by:** the default answer (the node's Default Selection,
+    among the tied answers) or the host (only the tied answers can be
+    picked). A vote nobody took part in is a tie of all the answers, so
+    without votes a story plays as it would alone.
+  - If time runs out (without time to vote), the votes so far decide.
+- **The host** is whoever runs the story on the computer. The Player's
+  menu shows "Play with an audience" for stories that allow it. The room
+  screen has a QR code, the address and the code, the phones joined (a dot
+  each), and the rules in a sentence. During play a corner badge shows the
+  code, a connection dot and the count; clicking it shows the room screen
+  again (for latecomers). During a vote: "7 of 12 voted", the end-vote
+  button, or the tie message.
+- **Answer screens** show each answer's share as a bar and a percentage
+  (`VoteMeter`, in the shared screens package); the designer previews
+  sample votes ("Votes" / "No Votes") in stories that allow voting.
+- **QR codes:** the `qr` package (BSD, pure Dart).
+- **Android:** `audienceAvailableProvider` turns the feature off.
+
+**Not done / to check:**
+- The server hasn't run on Render yet; it ran here, and a headless browser
+  joined a room, showed the question and answers, and was counted.
+- A real phone voting hasn't been tried.
+- The check workflow (on the local `release-workflows` branch) doesn't run
+  the server's tests yet.

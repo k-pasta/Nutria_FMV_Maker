@@ -60,31 +60,48 @@ class SelectedScreenStyle extends _$SelectedScreenStyle {
 }
 
 /// What the answer screens' preview shows: how many answers, whether they are
-/// long, and whether there is a question. Not saved.
-typedef ChoiceScenario = ({int answers, bool longText, bool question});
+/// long, whether there is a question, and whether an audience's votes show
+/// (in a story that allows voting). Not saved.
+typedef ChoiceScenario = ({
+  int answers,
+  bool longText,
+  bool question,
+  bool votes,
+});
 
 @Riverpod(keepAlive: true)
 class ChoiceScenarioNotifier extends _$ChoiceScenarioNotifier {
   @override
-  ChoiceScenario build() => (answers: 3, longText: false, question: true);
+  ChoiceScenario build() =>
+      (answers: 3, longText: false, question: true, votes: true);
 
   /// Between 1 and [kMaxChoices].
   void setAnswers(int answers) => state = (
     answers: answers.clamp(1, kMaxChoices),
     longText: state.longText,
     question: state.question,
+    votes: state.votes,
   );
 
   void toggleLongText() => state = (
     answers: state.answers,
     longText: !state.longText,
     question: state.question,
+    votes: state.votes,
   );
 
   void toggleQuestion() => state = (
     answers: state.answers,
     longText: state.longText,
     question: !state.question,
+    votes: state.votes,
+  );
+
+  void toggleVotes() => state = (
+    answers: state.answers,
+    longText: state.longText,
+    question: state.question,
+    votes: !state.votes,
   );
 }
 

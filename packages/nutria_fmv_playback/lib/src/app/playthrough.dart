@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutria_fmv_playback/src/app/audience.dart';
 import 'package:nutria_fmv_playback/src/app/music_runner.dart';
 import 'package:nutria_fmv_playback/src/app/playthrough_state.dart';
 import 'package:nutria_fmv_playback/src/app/settings.dart';
@@ -33,9 +34,11 @@ class PlaythroughNotifier extends Notifier<Playthrough>
   MusicDirector _music = MusicDirector();
   int _lastPicked = 0;
   final _random = math.Random();
+  int _votes = 0;
 
   VideoEngine get _video => ref.read(videoEngineProvider);
   AudioEngine get _audio => ref.read(audioEngineProvider);
+  AudienceNotifier get _audience => ref.read(audienceProvider.notifier);
   StoryFiles get _files => ref.read(storyFilesProvider);
 
   /// The loaded story.
@@ -67,6 +70,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
       (_, settings) => applyVolume(settings),
       fireImmediately: true,
     );
+    ref.listen(audienceProvider, (_, audience) => _votesIn(audience));
     return const Playthrough();
   }
 
@@ -213,6 +217,8 @@ class PlaythroughNotifier extends Notifier<Playthrough>
       settingsOpen: false,
       savesOpen: false,
       leaving: false,
+      voteId: () => null,
+      tie: () => null,
     );
     await _run(MusicChannel.story, _music.enterVideo(node));
     final video = node.video;
@@ -242,9 +248,23 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     }
   }
 
+  /// The story's voting, when an audience is in the room to vote.
+  FmvVoting? get _voting =>
+      ref.read(audienceProvider).isOn ? _story?.project.voting : null;
+
+  /// [node]'s settings as it plays: while an audience votes and the story
+  /// gives them time, its answers have no timer and wait at the end.
+  FmvSettings settingsOf(FmvNode node) {
+    final settings = _story!.settingsOf(node);
+    if (!node.isBranched || !(_voting?.waitForVotes ?? false)) return settings;
+    return settings.withOverrides(
+      const FmvOverrides(pauseOnEnd: true, showTimer: false),
+    );
+  }
+
   /// How long before the end of [node]'s video its answers appear.
   int _showAnswersBefore(FmvNode node) {
-    final settings = _story!.settingsOf(node);
+    final settings = settingsOf(node);
     return fmvAnswersLeadMs(
       selectionTimeMs: settings.selectionTimeMs,
       pauseOnEnd: settings.pauseOnEnd,
@@ -253,7 +273,22 @@ class PlaythroughNotifier extends Notifier<Playthrough>
   }
 
   void _showChoices(FmvNode node) {
-    state = state.copyWith(choicesShown: true);
+    // The audience votes on them, if it's in the room.
+    if (_voting != null) {
+      final id = ++_votes;
+      String show(String text) => fmvInterpolate(text, variableValues);
+      _audience.ask(
+        id,
+        switch (node.question) {
+          final q? => show(q),
+          null => null,
+        },
+        [for (final c in node.choices!) show(c.text)],
+      );
+      state = state.copyWith(choicesShown: true, voteId: () => id);
+    } else {
+      state = state.copyWith(choicesShown: true);
+    }
     final commands = _music.choicesAppear(
       node,
       _story!.project.choiceScreenOf(node),
@@ -262,8 +297,70 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     _run(MusicChannel.pause, commands.pause);
   }
 
-  /// The viewer picks answer [index].
+  /// Whether the person at the computer can pick answer [index] now: not
+  /// while the audience's vote decides (unless they settle a tie).
+  bool canPick(int index) {
+    if (state.tie case final tie?) return tie.contains(index);
+    return !state.voting || _voting?.decision != FmvVoteDecision.hostEndsVoting;
+  }
+
+  /// The viewer (the person at the computer) picks answer [index].
   void pick(int index) {
+    if (canPick(index)) _take(index);
+  }
+
+  /// Ends the audience's vote now: the votes decide (see [_closeVote]).
+  void endVoting() {
+    if (state.voting && state.choicesShown && state.picked == null) {
+      if (state.tie == null) _closeVote();
+    }
+  }
+
+  /// New votes: with "everyone has voted", the vote closes once all the
+  /// phones in the room have voted.
+  void _votesIn(Audience audience) {
+    if (!state.voting ||
+        audience.voteId != state.voteId ||
+        state.picked != null ||
+        state.tie != null ||
+        _voting?.decision != FmvVoteDecision.everyoneVoted) {
+      return;
+    }
+    if (audience.count > 0 && audience.voted >= audience.count) _closeVote();
+  }
+
+  /// The audience's vote decides: the answer with the most votes. A tie
+  /// (or a vote nobody took part in) goes to the node's default answer
+  /// among the tied ones, or to the person at the computer.
+  void _closeVote() {
+    final node = currentNode;
+    final id = state.voteId;
+    if (node == null || id == null) return;
+    final audience = ref.read(audienceProvider);
+    final counts = audience.voteId == id && audience.counts != null
+        ? audience.counts!
+        : List.filled(node.choices!.length, 0);
+    final leaders = fmvVoteLeaders(counts);
+    if (leaders.length == 1) {
+      _take(leaders.single);
+      return;
+    }
+    if (_voting?.ties == FmvVoteTies.host) {
+      _audience.lock(id);
+      state = state.copyWith(tie: () => leaders);
+      return;
+    }
+    final choice = fmvBreakTie(
+      leaders,
+      settingsOf(node).defaultSelection,
+      lastPicked: _lastPicked,
+      random: _random,
+    );
+    _take(choice, byDefault: audience.voted == 0);
+  }
+
+  /// Answer [index] is taken.
+  void _take(int index, {bool byDefault = false}) {
     final node = currentNode;
     final count = node?.choices?.length ?? 0;
     if (node == null ||
@@ -273,10 +370,16 @@ class PlaythroughNotifier extends Notifier<Playthrough>
         index >= count) {
       return;
     }
+    if (state.voteId case final id?) _audience.end(id, index);
     _lastPicked = index;
     // The answers fade out at once; the video plays on to its end (or, if
     // it waits there, the next one starts once they have gone).
-    state = state.copyWith(picked: () => index, leaving: true);
+    state = state.copyWith(
+      picked: () => index,
+      pickedByDefault: byDefault,
+      leaving: true,
+      tie: () => null,
+    );
     _choiceMade();
     if (state.waitingAtEnd) {
       // The answer screen fades out first.
@@ -291,11 +394,17 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     }
   }
 
-  /// Goes on after a video that waits at its end (no answers).
+  /// Goes on after a video that waits at its end (no answers); with
+  /// answers the audience votes on and the person at the computer ends the
+  /// vote, ends it.
   void continueAtEnd() {
     final node = currentNode;
-    if (node == null || !state.waitingAtEnd || node.isBranched) return;
-    _advance();
+    if (node == null) return;
+    if (node.isBranched) {
+      if (_voting?.decision == FmvVoteDecision.hostEndsVoting) endVoting();
+      return;
+    }
+    if (state.waitingAtEnd) _advance();
   }
 
   // -------------------------------------------------------------- credits
@@ -341,11 +450,19 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     final node = currentNode;
     if (node == null || state.phase != Phase.playing) return;
     _run(MusicChannel.story, _music.videoEnded());
-    final waits = _story!.settingsOf(node).pauseOnEnd;
+    final waits = settingsOf(node).pauseOnEnd;
     if (node.isBranched) {
       // A video shorter than the choosing time shows its answers now.
       if (!state.choicesShown) _showChoices(node);
-      if (state.picked == null) {
+      if (state.picked == null && state.voting) {
+        // The time is up: the votes decide, unless the video waits for
+        // them (or for the person at the computer to settle a tie).
+        if (!waits && state.tie == null) _closeVote();
+        if (state.picked == null) {
+          state = state.copyWith(waitingAtEnd: true);
+          return;
+        }
+      } else if (state.picked == null) {
         if (waits) {
           state = state.copyWith(waitingAtEnd: true);
           return;

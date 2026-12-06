@@ -92,6 +92,8 @@ class ScreenContent {
     this.showEmpty = false,
     this.caption,
     this.resolve,
+    this.votes,
+    this.votable,
   });
 
   final String? title;
@@ -120,6 +122,23 @@ class ScreenContent {
   /// For the timer: how much of the choosing time is left (1 to 0), or
   /// `null` to hide it.
   final double? timeLeft;
+
+  /// The audience's votes, one count per answer, drawn as a bar under each;
+  /// `null` when nobody votes.
+  final List<int>? votes;
+
+  /// The answers that can still be picked (a tied vote the person at the
+  /// computer settles); the others are dimmed. `null`: all of them.
+  final Set<int>? votable;
+
+  /// The share of the votes answer [index] has (0 to 1), or `null` when
+  /// nobody votes.
+  double? voteShare(int index) {
+    final votes = this.votes;
+    if (votes == null || index >= votes.length) return null;
+    final total = votes.fold(0, (a, b) => a + b);
+    return total == 0 ? 0 : votes[index] / total;
+  }
 
   /// A button element ("start", "quit", …) was clicked.
   final void Function(String kind)? onButton;
@@ -186,6 +205,8 @@ class ScreenContent {
         showEmpty: showEmpty,
         caption: caption,
         resolve: resolve,
+        votes: votes,
+        votable: votable,
       );
 
   /// The subtitle shown now (the "caption" element), or `null` for none.

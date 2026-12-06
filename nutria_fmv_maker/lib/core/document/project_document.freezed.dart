@@ -325,7 +325,8 @@ mixin _$ProjectDocument {
 /// screen, and any number of answer screens (see `screen_ops.dart`,
 /// which fills in the ones a project must have).
  List<ScreenDesign> get screens;/// Styles of screen elements. Older files get the defaults.
- List<ScreenStyle> get styles;
+ List<ScreenStyle> get styles;/// Playing with an audience voting from their phones.
+ VotingSettings get voting;
 /// Create a copy of ProjectDocument
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -339,20 +340,20 @@ $ProjectDocumentCopyWith<ProjectDocument> get copyWith => _$ProjectDocumentCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as ProjectDocument;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectDocument&&(identical(other.formatVersion, _this.formatVersion) || other.formatVersion == _this.formatVersion)&&(identical(other.info, _this.info) || other.info == _this.info)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&const DeepCollectionEquality().equals(other.colorDefaults, _this.colorDefaults)&&const DeepCollectionEquality().equals(other.nodes, _this.nodes)&&const DeepCollectionEquality().equals(other.edges, _this.edges)&&const DeepCollectionEquality().equals(other.media, _this.media)&&const DeepCollectionEquality().equals(other.variables, _this.variables)&&const DeepCollectionEquality().equals(other.musicTracks, _this.musicTracks)&&const DeepCollectionEquality().equals(other.screens, _this.screens)&&const DeepCollectionEquality().equals(other.styles, _this.styles));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectDocument&&(identical(other.formatVersion, _this.formatVersion) || other.formatVersion == _this.formatVersion)&&(identical(other.info, _this.info) || other.info == _this.info)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&const DeepCollectionEquality().equals(other.colorDefaults, _this.colorDefaults)&&const DeepCollectionEquality().equals(other.nodes, _this.nodes)&&const DeepCollectionEquality().equals(other.edges, _this.edges)&&const DeepCollectionEquality().equals(other.media, _this.media)&&const DeepCollectionEquality().equals(other.variables, _this.variables)&&const DeepCollectionEquality().equals(other.musicTracks, _this.musicTracks)&&const DeepCollectionEquality().equals(other.screens, _this.screens)&&const DeepCollectionEquality().equals(other.styles, _this.styles)&&(identical(other.voting, _this.voting) || other.voting == _this.voting));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProjectDocument;
-  return Object.hash(runtimeType,_this.formatVersion,_this.info,_this.settings,const DeepCollectionEquality().hash(_this.colorDefaults),const DeepCollectionEquality().hash(_this.nodes),const DeepCollectionEquality().hash(_this.edges),const DeepCollectionEquality().hash(_this.media),const DeepCollectionEquality().hash(_this.variables),const DeepCollectionEquality().hash(_this.musicTracks),const DeepCollectionEquality().hash(_this.screens),const DeepCollectionEquality().hash(_this.styles));
+  return Object.hash(runtimeType,_this.formatVersion,_this.info,_this.settings,const DeepCollectionEquality().hash(_this.colorDefaults),const DeepCollectionEquality().hash(_this.nodes),const DeepCollectionEquality().hash(_this.edges),const DeepCollectionEquality().hash(_this.media),const DeepCollectionEquality().hash(_this.variables),const DeepCollectionEquality().hash(_this.musicTracks),const DeepCollectionEquality().hash(_this.screens),const DeepCollectionEquality().hash(_this.styles),_this.voting);
 }
 
 @override
 String toString() {
   final _this = this as ProjectDocument;
-  return 'ProjectDocument(formatVersion: ${_this.formatVersion}, info: ${_this.info}, settings: ${_this.settings}, colorDefaults: ${_this.colorDefaults}, nodes: ${_this.nodes}, edges: ${_this.edges}, media: ${_this.media}, variables: ${_this.variables}, musicTracks: ${_this.musicTracks}, screens: ${_this.screens}, styles: ${_this.styles})';
+  return 'ProjectDocument(formatVersion: ${_this.formatVersion}, info: ${_this.info}, settings: ${_this.settings}, colorDefaults: ${_this.colorDefaults}, nodes: ${_this.nodes}, edges: ${_this.edges}, media: ${_this.media}, variables: ${_this.variables}, musicTracks: ${_this.musicTracks}, screens: ${_this.screens}, styles: ${_this.styles}, voting: ${_this.voting})';
 }
 
 
@@ -363,11 +364,11 @@ abstract mixin class $ProjectDocumentCopyWith<$Res>  {
   factory $ProjectDocumentCopyWith(ProjectDocument value, $Res Function(ProjectDocument) _then) = _$ProjectDocumentCopyWithImpl;
 @useResult
 $Res call({
- int formatVersion, ProjectInfo info, VideoSettings settings, Map<int, VideoSettings> colorDefaults, Map<String, Node> nodes, List<Edge> edges, List<MediaAsset> media, List<Variable> variables, List<MusicTrack> musicTracks, List<ScreenDesign> screens, List<ScreenStyle> styles
+ int formatVersion, ProjectInfo info, VideoSettings settings, Map<int, VideoSettings> colorDefaults, Map<String, Node> nodes, List<Edge> edges, List<MediaAsset> media, List<Variable> variables, List<MusicTrack> musicTracks, List<ScreenDesign> screens, List<ScreenStyle> styles, VotingSettings voting
 });
 
 
-$ProjectInfoCopyWith<$Res> get info;$VideoSettingsCopyWith<$Res> get settings;
+$ProjectInfoCopyWith<$Res> get info;$VideoSettingsCopyWith<$Res> get settings;$VotingSettingsCopyWith<$Res> get voting;
 
 }
 /// @nodoc
@@ -380,7 +381,7 @@ class _$ProjectDocumentCopyWithImpl<$Res>
 
 /// Create a copy of ProjectDocument
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? formatVersion = null,Object? info = null,Object? settings = null,Object? colorDefaults = null,Object? nodes = null,Object? edges = null,Object? media = null,Object? variables = null,Object? musicTracks = null,Object? screens = null,Object? styles = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? formatVersion = null,Object? info = null,Object? settings = null,Object? colorDefaults = null,Object? nodes = null,Object? edges = null,Object? media = null,Object? variables = null,Object? musicTracks = null,Object? screens = null,Object? styles = null,Object? voting = null,}) {
   return _then(ProjectDocument(
 formatVersion: null == formatVersion ? _self.formatVersion : formatVersion // ignore: cast_nullable_to_non_nullable
 as int,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
@@ -393,7 +394,8 @@ as List<MediaAsset>,variables: null == variables ? _self.variables : variables /
 as List<Variable>,musicTracks: null == musicTracks ? _self.musicTracks : musicTracks // ignore: cast_nullable_to_non_nullable
 as List<MusicTrack>,screens: null == screens ? _self.screens : screens // ignore: cast_nullable_to_non_nullable
 as List<ScreenDesign>,styles: null == styles ? _self.styles : styles // ignore: cast_nullable_to_non_nullable
-as List<ScreenStyle>,
+as List<ScreenStyle>,voting: null == voting ? _self.voting : voting // ignore: cast_nullable_to_non_nullable
+as VotingSettings,
   ));
 }
 /// Create a copy of ProjectDocument
@@ -413,6 +415,15 @@ $VideoSettingsCopyWith<$Res> get settings {
   
   return $VideoSettingsCopyWith<$Res>(_self.settings, (value) {
     return _then(_self.copyWith(settings: value));
+  });
+}/// Create a copy of ProjectDocument
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VotingSettingsCopyWith<$Res> get voting {
+  
+  return $VotingSettingsCopyWith<$Res>(_self.voting, (value) {
+    return _then(_self.copyWith(voting: value));
   });
 }
 }
@@ -496,10 +507,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int formatVersion,  ProjectInfo info,  VideoSettings settings,  Map<int, VideoSettings> colorDefaults,  Map<String, Node> nodes,  List<Edge> edges,  List<MediaAsset> media,  List<Variable> variables,  List<MusicTrack> musicTracks,  List<ScreenDesign> screens,  List<ScreenStyle> styles)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int formatVersion,  ProjectInfo info,  VideoSettings settings,  Map<int, VideoSettings> colorDefaults,  Map<String, Node> nodes,  List<Edge> edges,  List<MediaAsset> media,  List<Variable> variables,  List<MusicTrack> musicTracks,  List<ScreenDesign> screens,  List<ScreenStyle> styles,  VotingSettings voting)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProjectDocument() when $default != null:
-return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefaults,_that.nodes,_that.edges,_that.media,_that.variables,_that.musicTracks,_that.screens,_that.styles);case _:
+return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefaults,_that.nodes,_that.edges,_that.media,_that.variables,_that.musicTracks,_that.screens,_that.styles,_that.voting);case _:
   return orElse();
 
 }
@@ -517,10 +528,10 @@ return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefault
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int formatVersion,  ProjectInfo info,  VideoSettings settings,  Map<int, VideoSettings> colorDefaults,  Map<String, Node> nodes,  List<Edge> edges,  List<MediaAsset> media,  List<Variable> variables,  List<MusicTrack> musicTracks,  List<ScreenDesign> screens,  List<ScreenStyle> styles)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int formatVersion,  ProjectInfo info,  VideoSettings settings,  Map<int, VideoSettings> colorDefaults,  Map<String, Node> nodes,  List<Edge> edges,  List<MediaAsset> media,  List<Variable> variables,  List<MusicTrack> musicTracks,  List<ScreenDesign> screens,  List<ScreenStyle> styles,  VotingSettings voting)  $default,) {final _that = this;
 switch (_that) {
 case _ProjectDocument():
-return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefaults,_that.nodes,_that.edges,_that.media,_that.variables,_that.musicTracks,_that.screens,_that.styles);case _:
+return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefaults,_that.nodes,_that.edges,_that.media,_that.variables,_that.musicTracks,_that.screens,_that.styles,_that.voting);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -537,10 +548,10 @@ return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefault
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int formatVersion,  ProjectInfo info,  VideoSettings settings,  Map<int, VideoSettings> colorDefaults,  Map<String, Node> nodes,  List<Edge> edges,  List<MediaAsset> media,  List<Variable> variables,  List<MusicTrack> musicTracks,  List<ScreenDesign> screens,  List<ScreenStyle> styles)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int formatVersion,  ProjectInfo info,  VideoSettings settings,  Map<int, VideoSettings> colorDefaults,  Map<String, Node> nodes,  List<Edge> edges,  List<MediaAsset> media,  List<Variable> variables,  List<MusicTrack> musicTracks,  List<ScreenDesign> screens,  List<ScreenStyle> styles,  VotingSettings voting)?  $default,) {final _that = this;
 switch (_that) {
 case _ProjectDocument() when $default != null:
-return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefaults,_that.nodes,_that.edges,_that.media,_that.variables,_that.musicTracks,_that.screens,_that.styles);case _:
+return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefaults,_that.nodes,_that.edges,_that.media,_that.variables,_that.musicTracks,_that.screens,_that.styles,_that.voting);case _:
   return null;
 
 }
@@ -552,7 +563,7 @@ return $default(_that.formatVersion,_that.info,_that.settings,_that.colorDefault
 @JsonSerializable()
 
 class _ProjectDocument extends ProjectDocument {
-  const _ProjectDocument({this.formatVersion = kNfmvFormatVersion, this.info = const ProjectInfo(), this.settings = const VideoSettings(),  Map<int, VideoSettings> colorDefaults = const <int, VideoSettings>{},  Map<String, Node> nodes = const <String, Node>{},  List<Edge> edges = const <Edge>[],  List<MediaAsset> media = const <MediaAsset>[],  List<Variable> variables = const <Variable>[],  List<MusicTrack> musicTracks = const <MusicTrack>[],  List<ScreenDesign> screens = const <ScreenDesign>[],  List<ScreenStyle> styles = kDefaultScreenStyles}): _colorDefaults = colorDefaults,_nodes = nodes,_edges = edges,_media = media,_variables = variables,_musicTracks = musicTracks,_screens = screens,_styles = styles,super._();
+  const _ProjectDocument({this.formatVersion = kNfmvFormatVersion, this.info = const ProjectInfo(), this.settings = const VideoSettings(),  Map<int, VideoSettings> colorDefaults = const <int, VideoSettings>{},  Map<String, Node> nodes = const <String, Node>{},  List<Edge> edges = const <Edge>[],  List<MediaAsset> media = const <MediaAsset>[],  List<Variable> variables = const <Variable>[],  List<MusicTrack> musicTracks = const <MusicTrack>[],  List<ScreenDesign> screens = const <ScreenDesign>[],  List<ScreenStyle> styles = kDefaultScreenStyles, this.voting = const VotingSettings()}): _colorDefaults = colorDefaults,_nodes = nodes,_edges = edges,_media = media,_variables = variables,_musicTracks = musicTracks,_screens = screens,_styles = styles,super._();
   factory _ProjectDocument.fromJson(Map<String, dynamic> json) => _$ProjectDocumentFromJson(json);
 
 @override@JsonKey() final  int formatVersion;
@@ -636,6 +647,8 @@ class _ProjectDocument extends ProjectDocument {
   return EqualUnmodifiableListView(_styles);
 }
 
+/// Playing with an audience voting from their phones.
+@override@JsonKey() final  VotingSettings voting;
 
 /// Create a copy of ProjectDocument
 /// with the given fields replaced by the non-null parameter values.
@@ -650,18 +663,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectDocument&&(identical(other.formatVersion, formatVersion) || other.formatVersion == formatVersion)&&(identical(other.info, info) || other.info == info)&&(identical(other.settings, settings) || other.settings == settings)&&const DeepCollectionEquality().equals(other.colorDefaults, _colorDefaults)&&const DeepCollectionEquality().equals(other.nodes, _nodes)&&const DeepCollectionEquality().equals(other.edges, _edges)&&const DeepCollectionEquality().equals(other.media, _media)&&const DeepCollectionEquality().equals(other.variables, _variables)&&const DeepCollectionEquality().equals(other.musicTracks, _musicTracks)&&const DeepCollectionEquality().equals(other.screens, _screens)&&const DeepCollectionEquality().equals(other.styles, _styles));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectDocument&&(identical(other.formatVersion, formatVersion) || other.formatVersion == formatVersion)&&(identical(other.info, info) || other.info == info)&&(identical(other.settings, settings) || other.settings == settings)&&const DeepCollectionEquality().equals(other.colorDefaults, _colorDefaults)&&const DeepCollectionEquality().equals(other.nodes, _nodes)&&const DeepCollectionEquality().equals(other.edges, _edges)&&const DeepCollectionEquality().equals(other.media, _media)&&const DeepCollectionEquality().equals(other.variables, _variables)&&const DeepCollectionEquality().equals(other.musicTracks, _musicTracks)&&const DeepCollectionEquality().equals(other.screens, _screens)&&const DeepCollectionEquality().equals(other.styles, _styles)&&(identical(other.voting, voting) || other.voting == voting));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,formatVersion,info,settings,const DeepCollectionEquality().hash(_colorDefaults),const DeepCollectionEquality().hash(_nodes),const DeepCollectionEquality().hash(_edges),const DeepCollectionEquality().hash(_media),const DeepCollectionEquality().hash(_variables),const DeepCollectionEquality().hash(_musicTracks),const DeepCollectionEquality().hash(_screens),const DeepCollectionEquality().hash(_styles));
+    return Object.hash(runtimeType,formatVersion,info,settings,const DeepCollectionEquality().hash(_colorDefaults),const DeepCollectionEquality().hash(_nodes),const DeepCollectionEquality().hash(_edges),const DeepCollectionEquality().hash(_media),const DeepCollectionEquality().hash(_variables),const DeepCollectionEquality().hash(_musicTracks),const DeepCollectionEquality().hash(_screens),const DeepCollectionEquality().hash(_styles),voting);
 }
 
 @override
 String toString() {
-    return 'ProjectDocument(formatVersion: $formatVersion, info: $info, settings: $settings, colorDefaults: $colorDefaults, nodes: $nodes, edges: $edges, media: $media, variables: $variables, musicTracks: $musicTracks, screens: $screens, styles: $styles)';
+    return 'ProjectDocument(formatVersion: $formatVersion, info: $info, settings: $settings, colorDefaults: $colorDefaults, nodes: $nodes, edges: $edges, media: $media, variables: $variables, musicTracks: $musicTracks, screens: $screens, styles: $styles, voting: $voting)';
 }
 
 
@@ -672,11 +685,11 @@ abstract mixin class _$ProjectDocumentCopyWith<$Res> implements $ProjectDocument
   factory _$ProjectDocumentCopyWith(_ProjectDocument value, $Res Function(_ProjectDocument) _then) = __$ProjectDocumentCopyWithImpl;
 @override @useResult
 $Res call({
- int formatVersion, ProjectInfo info, VideoSettings settings, Map<int, VideoSettings> colorDefaults, Map<String, Node> nodes, List<Edge> edges, List<MediaAsset> media, List<Variable> variables, List<MusicTrack> musicTracks, List<ScreenDesign> screens, List<ScreenStyle> styles
+ int formatVersion, ProjectInfo info, VideoSettings settings, Map<int, VideoSettings> colorDefaults, Map<String, Node> nodes, List<Edge> edges, List<MediaAsset> media, List<Variable> variables, List<MusicTrack> musicTracks, List<ScreenDesign> screens, List<ScreenStyle> styles, VotingSettings voting
 });
 
 
-@override $ProjectInfoCopyWith<$Res> get info;@override $VideoSettingsCopyWith<$Res> get settings;
+@override $ProjectInfoCopyWith<$Res> get info;@override $VideoSettingsCopyWith<$Res> get settings;@override $VotingSettingsCopyWith<$Res> get voting;
 
 }
 /// @nodoc
@@ -689,7 +702,7 @@ class __$ProjectDocumentCopyWithImpl<$Res>
 
 /// Create a copy of ProjectDocument
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? formatVersion = null,Object? info = null,Object? settings = null,Object? colorDefaults = null,Object? nodes = null,Object? edges = null,Object? media = null,Object? variables = null,Object? musicTracks = null,Object? screens = null,Object? styles = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? formatVersion = null,Object? info = null,Object? settings = null,Object? colorDefaults = null,Object? nodes = null,Object? edges = null,Object? media = null,Object? variables = null,Object? musicTracks = null,Object? screens = null,Object? styles = null,Object? voting = null,}) {
   return _then(_ProjectDocument(
 formatVersion: null == formatVersion ? _self.formatVersion : formatVersion // ignore: cast_nullable_to_non_nullable
 as int,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
@@ -702,7 +715,8 @@ as List<MediaAsset>,variables: null == variables ? _self._variables : variables 
 as List<Variable>,musicTracks: null == musicTracks ? _self._musicTracks : musicTracks // ignore: cast_nullable_to_non_nullable
 as List<MusicTrack>,screens: null == screens ? _self._screens : screens // ignore: cast_nullable_to_non_nullable
 as List<ScreenDesign>,styles: null == styles ? _self._styles : styles // ignore: cast_nullable_to_non_nullable
-as List<ScreenStyle>,
+as List<ScreenStyle>,voting: null == voting ? _self.voting : voting // ignore: cast_nullable_to_non_nullable
+as VotingSettings,
   ));
 }
 
@@ -723,6 +737,15 @@ $VideoSettingsCopyWith<$Res> get settings {
   
   return $VideoSettingsCopyWith<$Res>(_self.settings, (value) {
     return _then(_self.copyWith(settings: value));
+  });
+}/// Create a copy of ProjectDocument
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VotingSettingsCopyWith<$Res> get voting {
+  
+  return $VotingSettingsCopyWith<$Res>(_self.voting, (value) {
+    return _then(_self.copyWith(voting: value));
   });
 }
 }

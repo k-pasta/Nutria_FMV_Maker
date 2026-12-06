@@ -3,6 +3,7 @@
 /// [ScreenContent], and the fonts both apps ship ([builtInFontStyle]).
 library;
 
+export 'src/answers.dart' show VoteMeter;
 export 'src/choice_input.dart';
 export 'src/effects.dart';
 export 'src/fonts.dart';

@@ -171,6 +171,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'The icon of the story exported as a game. Square images look best.';
 
   @override
+  String get projectVoting => 'Audience voting';
+
+  @override
+  String get votingAllow => 'Allow voting from phones';
+
+  @override
+  String get votingNote =>
+      'The Player opens a room on the internet; the audience joins with a code or a QR code and votes on the answers from their phones. The host is whoever runs the story on the computer.';
+
+  @override
+  String get votingWait => 'Give time to vote';
+
+  @override
+  String get votingWaitNote =>
+      'No timers: each video with answers waits at its end until the answer is decided.';
+
+  @override
+  String get votingDecision => 'Decided';
+
+  @override
+  String get votingDecisionEveryone => 'When all have voted';
+
+  @override
+  String get votingDecisionHost => 'The host picks';
+
+  @override
+  String get votingDecisionHostEnds => 'When the host ends it';
+
+  @override
+  String get votingDecisionNoteEveryone =>
+      'The answer with the most votes is taken once every phone in the room has voted (or when time runs out). The host can still pick one.';
+
+  @override
+  String get votingDecisionNoteHost =>
+      'The votes are shown on the answers; the host picks the answer.';
+
+  @override
+  String get votingDecisionNoteHostEnds =>
+      'The host ends each vote (Enter, or the button on screen); the answer with the most votes is taken.';
+
+  @override
+  String get votingTies => 'Ties settled by';
+
+  @override
+  String get votingTiesAutomatic => 'Default answer';
+
+  @override
+  String get votingTiesHost => 'The host';
+
+  @override
+  String get votingTiesNote =>
+      'A tie (or a vote nobody took part in) goes to the node\'s Default Selection among the tied answers, or the host picks one of them.';
+
+  @override
   String get projectRemoveIcon => 'Use Nutria\'s icon';
 
   @override
@@ -764,6 +818,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenNoQuestion => 'No Question';
+
+  @override
+  String get screenWithVotes => 'Votes';
+
+  @override
+  String get screenNoVotes => 'No Votes';
 
   @override
   String screenSampleAnswer(int number) {

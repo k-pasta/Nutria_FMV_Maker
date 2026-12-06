@@ -173,6 +173,60 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'icône de l\'histoire exportée comme jeu. Les images carrées rendent le mieux.';
 
   @override
+  String get projectVoting => 'Vote du public';
+
+  @override
+  String get votingAllow => 'Vote depuis les téléphones';
+
+  @override
+  String get votingNote =>
+      'Le Player ouvre une salle sur internet ; le public la rejoint avec un code ou un QR code et vote sur les réponses depuis ses téléphones. L\'hôte est la personne qui lance l\'histoire sur l\'ordinateur.';
+
+  @override
+  String get votingWait => 'Laisser le temps de voter';
+
+  @override
+  String get votingWaitNote =>
+      'Pas de minuteur : chaque vidéo à réponses attend à sa fin que la réponse soit décidée.';
+
+  @override
+  String get votingDecision => 'Décision';
+
+  @override
+  String get votingDecisionEveryone => 'Quand tous ont voté';
+
+  @override
+  String get votingDecisionHost => 'L\'hôte choisit';
+
+  @override
+  String get votingDecisionHostEnds => 'Quand l\'hôte y met fin';
+
+  @override
+  String get votingDecisionNoteEveryone =>
+      'La réponse la plus votée est prise dès que tous les téléphones de la salle ont voté (ou à la fin du temps). L\'hôte peut toujours choisir.';
+
+  @override
+  String get votingDecisionNoteHost =>
+      'Les votes s\'affichent sur les réponses ; l\'hôte choisit la réponse.';
+
+  @override
+  String get votingDecisionNoteHostEnds =>
+      'L\'hôte termine chaque vote (Entrée, ou le bouton à l\'écran) ; la réponse la plus votée est prise.';
+
+  @override
+  String get votingTies => 'Égalités réglées par';
+
+  @override
+  String get votingTiesAutomatic => 'Réponse par défaut';
+
+  @override
+  String get votingTiesHost => 'L\'hôte';
+
+  @override
+  String get votingTiesNote =>
+      'Une égalité (ou un vote sans votant) va à la sélection par défaut du nœud parmi les réponses à égalité, ou l\'hôte en choisit une.';
+
+  @override
   String get projectRemoveIcon => 'Utiliser l\'icône de Nutria';
 
   @override
@@ -769,6 +823,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get screenNoQuestion => 'Sans question';
+
+  @override
+  String get screenWithVotes => 'Votes';
+
+  @override
+  String get screenNoVotes => 'Sans votes';
 
   @override
   String screenSampleAnswer(int number) {

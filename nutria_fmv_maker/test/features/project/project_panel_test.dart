@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:nutria_fmv_maker/core/document/voting.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/media_library_panel.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
@@ -66,5 +67,27 @@ void main() {
     final video = doc.media.firstWhere((m) => m.fileName == 'intro.mp4');
     final srt = doc.media.firstWhere((m) => m.fileName == 'intro.en.srt');
     expect(video.subtitles, {'en': srt.id});
+  });
+
+  testWidgets('allowing audience voting opens its options; one undo step '
+      'each', (tester) async {
+    final c = await pumpApp(tester);
+    c.read(panelLayoutProvider.notifier).showSection(LeftPanelSection.project);
+    await tester.pumpAndSettle();
+    VotingSettings voting() => c.read(projectDocumentProvider).voting;
+    expect(find.text('Give time to vote'), findsNothing);
+
+    await tester.tap(find.text('No').first); // Allow voting from phones
+    await tester.pumpAndSettle();
+    expect(voting().enabled, isTrue);
+    expect(find.text('Give time to vote'), findsOneWidget);
+    expect(find.text('When all have voted'), findsOneWidget);
+    expect(find.text('Ties settled by'), findsOneWidget);
+
+    // The host picks: no ties to settle.
+    await tester.tap(find.text('When all have voted'));
+    await tester.pumpAndSettle();
+    expect(voting().decision, VoteDecision.host);
+    expect(find.text('Ties settled by'), findsNothing);
   });
 }

@@ -265,7 +265,7 @@ final class ChoiceScenarioNotifierProvider
 }
 
 String _$choiceScenarioNotifierHash() =>
-    r'29df82d057cfd2ee2ecaf54336fa16cbfac7fccd';
+    r'd232858ad071522581593746bb08912900529df7';
 
 abstract class _$ChoiceScenarioNotifier extends $Notifier<ChoiceScenario> {
   ChoiceScenario build();

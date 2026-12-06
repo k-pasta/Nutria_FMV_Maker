@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nutria_fmv_playback/src/app/audience.dart';
 import 'package:nutria_fmv_playback/src/app/playthrough.dart';
 import 'package:nutria_fmv_playback/src/ui/default_screens.dart';
 import 'package:nutria_fmv_playback/src/ui/screens/player_screen.dart';
@@ -20,7 +21,15 @@ class ChoicesOverlay extends ConsumerWidget {
     final story = notifier.story!;
     final node = notifier.currentNode;
     if (node == null || !p.choicesShown) return const SizedBox.shrink();
-    final settings = story.settingsOf(node);
+    final settings = notifier.settingsOf(node);
+    // The audience's votes on these answers, if it votes.
+    final votes = ref.watch(
+      audienceProvider.select((a) => a.voteId == p.voteId ? a.counts : null),
+    );
+    final hostPicks =
+        p.tie != null ||
+        !p.voting ||
+        story.project.voting?.decision != FmvVoteDecision.hostEndsVoting;
     final remaining = p.duration - p.position;
     final timeLeft = fmvTimeLeft(
       showTimer: settings.showTimer,
@@ -54,7 +63,7 @@ class ChoicesOverlay extends ConsumerWidget {
         layout: layout?.layout ?? FmvChoiceLayout.vertical,
         rotation: layout?.rotation ?? 0,
         aspect: MediaQuery.sizeOf(context).aspectRatio,
-        enabled: p.picked == null,
+        enabled: p.picked == null && hostPicks,
         onPick: notifier.pick,
         actions: gamepadActions(),
         builder: (context, highlight) => PlayerScreen(
@@ -69,7 +78,9 @@ class ChoicesOverlay extends ConsumerWidget {
             pressed: highlight.pressed,
             onFocus: highlight.focus,
             timeLeft: timeLeft,
-            onAnswer: notifier.pick,
+            onAnswer: hostPicks ? notifier.pick : null,
+            votes: p.voting ? votes : null,
+            votable: p.tie?.toSet(),
           ),
         ),
       ),

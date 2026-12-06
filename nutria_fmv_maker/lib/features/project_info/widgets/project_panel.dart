@@ -1,5 +1,6 @@
 // The Project section of the left panel: the story's title, description
-// and languages, and an overview (file, size, how long it plays).
+// and languages, its game icon, audience voting, its problems, and an
+// overview (file, size, how long it plays).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/app/app_commands.dart';
@@ -8,6 +9,7 @@ import 'package:nutria_fmv_maker/features/project/providers/document_selectors.d
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/project_info/providers/project_overview_provider.dart';
 import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
+import 'package:nutria_fmv_maker/features/project_info/widgets/voting_rows.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
@@ -171,6 +173,8 @@ class _ProjectPanelState extends ConsumerState<ProjectPanel> {
         ],
       ),
       _Note(text: t.projectIconNote),
+      _Header(text: t.projectVoting),
+      const VotingRows(),
       _Header(text: t.projectProblems),
       const _Problems(),
       _Header(text: t.projectOverview),
