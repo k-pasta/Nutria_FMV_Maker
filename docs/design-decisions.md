@@ -1534,3 +1534,20 @@ a vote is decided, who settles ties); Android without voting at first.
 **Later (2026-12-07):** the voting server's address is
 `join.nutria.rigascg.com` (what phones do there: join a room), not
 `vote.nutria.rigascg.com`. `nutria.rigascg.com` stays for the website.
+
+## Fifteenth round (2026-12-07): the website and the folders
+
+- **One site, nutria.rigascg.com:** home (with the room-code box for
+  phones), Download, Documentation, and later an FAQ, each a Markdown page
+  in the MkDocs project. Splitting it would mean several deploys for little.
+  The documentation repository was renamed `k-pasta/Nutria_FMV_Website`;
+  the docs moved under `/docs/`. Deployed with `mkdocs gh-deploy` to its
+  `gh-pages` branch.
+- The old pages under rigascg.com/nutriafmvdocs/ become redirects (a branch
+  of the personal site, pushed once the new site is live). The READMEs keep
+  the old link until then.
+- **Repositories stay under k-pasta** (no organization for now).
+- **Local folders:** `C:\dev\nutria\{maker,player,website,graphics}` and
+  `C:\dev\rigascg.com`, moved by `C:\dev\reorganize-nutria.ps1`, which the
+  user runs with VS Code closed. `tool/bundle_runtime.ps1` now looks for
+  the Player at `..\..\..\player` (pass `-Player` otherwise).

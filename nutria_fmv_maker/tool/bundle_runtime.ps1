@@ -3,8 +3,10 @@
 # runtime/. Run it again after the Player changes.
 #
 # usage (from nutria_fmv_maker/): powershell -File tool/bundle_runtime.ps1 [-Player <path>]
+# By default the Player is next to the Maker's repository, in a folder named
+# player (C:\dev\nutria\maker and C:\dev\nutria\player).
 param(
-  [string]$Player = (Join-Path $PSScriptRoot '..\..\..\Nutria_FMV_Player\nutria_fmv_player')
+  [string]$Player = (Join-Path $PSScriptRoot '..\..\..\player')
 )
 $ErrorActionPreference = 'Stop'
 $Player = (Resolve-Path $Player).Path
