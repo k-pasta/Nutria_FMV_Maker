@@ -6,6 +6,7 @@ import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/protocol/game_export.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
+import 'package:nutria_fmv_maker/features/project/providers/recent_projects_provider.dart';
 import 'package:nutria_fmv_maker/services/exe_resources.dart';
 import 'package:nutria_fmv_maker/services/game_runtime.dart';
 import 'package:nutria_fmv_maker/services/icon_renderer.dart';
@@ -120,6 +121,7 @@ class DocumentNotifier extends _$DocumentNotifier {
   Future<void> openPath(String path) async {
     final document = await _files.readProject(path);
     state = _fresh(document, generation: state.generation + 1, path: path);
+    ref.read(recentProjectsProvider.notifier).add(path);
   }
 
   /// Saves to the current path, or asks for one if the project is new.
@@ -141,6 +143,7 @@ class DocumentNotifier extends _$DocumentNotifier {
     );
     if (path == null) return FileOutcome.cancelled;
     state = state.copyWith(savedDocument: document, savePath: path);
+    ref.read(recentProjectsProvider.notifier).add(path);
     return FileOutcome.done;
   }
 

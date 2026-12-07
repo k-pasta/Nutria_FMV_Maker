@@ -44,6 +44,14 @@ const kShortcutGridSnapping = SingleActivator(
   control: true,
 );
 
+/// Play mode: the project from its start, or from the selected node.
+const kShortcutPlayFromStart = SingleActivator(LogicalKeyboardKey.f5);
+const kShortcutPlayFromSelected = SingleActivator(
+  LogicalKeyboardKey.f5,
+  shift: true,
+);
+const kShortcutStopPlaying = SingleActivator(LogicalKeyboardKey.escape);
+
 /// Previewed video: play/pause, seek, volume.
 const kShortcutPlayPause = SingleActivator(LogicalKeyboardKey.space);
 const kShortcutSeekBack = SingleActivator(
@@ -133,6 +141,8 @@ Map<ShortcutActivator, AppShortcut> appShortcuts(
     kShortcutSaveAs: always(commands.saveAs),
     kShortcutExport: always(commands.export),
     kShortcutExit: always(commands.exitApp),
+    kShortcutPlayFromStart: always(commands.playFromStart),
+    kShortcutPlayFromSelected: always(commands.playFromSelected),
     kShortcutUndo: always(commands.undo),
     kShortcutRedo: always(commands.redo),
     kShortcutRedoAlt: always(commands.redo),
@@ -162,6 +172,21 @@ Map<ShortcutActivator, AppShortcut> appShortcuts(
       key: always(() => commands.zoomCanvas(zoomIn: false)),
     for (final (:key, :direction) in kPanKeys)
       key: inGraph(() => commands.panCanvas(direction)),
+  };
+}
+
+/// The app's keys while a story plays in Play mode: the story has the
+/// others (see `PlayerKeys`), and no edit happens unseen.
+Map<ShortcutActivator, AppShortcut> playShortcuts(AppCommands commands) {
+  AppShortcut always(VoidCallback action) => () {
+    action();
+    return true;
+  };
+  return {
+    kShortcutPlayFromStart: always(commands.playFromStart),
+    kShortcutPlayFromSelected: always(commands.playFromSelected),
+    kShortcutStopPlaying: always(commands.stopPlaying),
+    kShortcutExit: always(commands.exitApp),
   };
 }
 

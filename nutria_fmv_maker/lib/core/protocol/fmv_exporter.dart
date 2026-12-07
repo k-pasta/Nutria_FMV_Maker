@@ -43,8 +43,13 @@ enum ExportIssueType {
 /// problems, the element's).
 typedef ExportIssue = ({ExportIssueType type, String nodeId});
 
-/// The exported project plus any issues found along the way.
-typedef FmvExport = ({FmvProject project, List<ExportIssue> issues});
+/// The exported project plus any issues found along the way, and the id
+/// each exported node got ([ids], by editor id).
+typedef FmvExport = ({
+  FmvProject project,
+  List<ExportIssue> issues,
+  Map<String, String> ids,
+});
 
 /// Exports [document] for the Player (see [FmvProject] for the format).
 ///
@@ -52,14 +57,25 @@ typedef FmvExport = ({FmvProject project, List<ExportIssue> issues});
 /// sequential ids in breadth-first order; the origin is `000` and is itself
 /// left out, so playback starts at `001`. Only connected choices are kept;
 /// a branched node left with one is an issue unless [allowSingleChoice].
+///
+/// With [from] (a video or logic node; the Maker's "play from here"), the
+/// story starts there instead: it is `001`, and only what it reaches is
+/// exported.
 FmvExport exportFmv(
   ProjectDocument document, {
   bool allowSingleChoice = false,
+  String? from,
 }) {
-  final order = reachableNodeIds(document);
+  final start = switch (document.nodes[from]) {
+    null || OriginNode() || CommentNode() => null,
+    _ => from,
+  };
+  final order = reachableNodeIds(document, from: start);
+  // The origin is left out as 000; a node played from goes first, as 001.
+  final first = start == null ? 0 : 1;
   final ids = {
     for (final (index, nodeId) in order.indexed)
-      nodeId: index.toString().padLeft(3, '0'),
+      nodeId: (index + first).toString().padLeft(3, '0'),
   };
   final issues = <ExportIssue>[];
 
@@ -220,6 +236,7 @@ FmvExport exportFmv(
       },
     ),
     issues: issues,
+    ids: ids,
   );
 }
 

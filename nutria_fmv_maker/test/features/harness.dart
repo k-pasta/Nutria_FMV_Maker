@@ -1,6 +1,7 @@
 // Test setup for providers: a ProviderContainer with in-memory fakes for disk,
 // dialogs, video playback and preferences.
 import 'dart:convert';
+import 'dart:io' show FileSystemException;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +61,9 @@ class MemoryProjectFiles extends ProjectFileService {
   Future<String?> pickFolder() async => nextFolder;
 
   @override
-  Future<ProjectDocument> readProject(String path) async => files[path]!;
+  Future<ProjectDocument> readProject(String path) async =>
+      files[path] ??
+      (throw ProjectIoException(path, const FileSystemException('missing')));
 
   @override
   Future<void> writeProject(String path, ProjectDocument document) async =>

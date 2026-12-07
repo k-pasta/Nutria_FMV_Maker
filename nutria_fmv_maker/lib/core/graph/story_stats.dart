@@ -10,11 +10,11 @@ import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 
-/// Node ids reachable from the origin, breadth-first, following each node's
-/// outputs in port order: what an export contains. Edges into deleted
-/// nodes are ignored.
-List<String> reachableNodeIds(ProjectDocument document) {
-  final start = document.origin.id;
+/// Node ids reachable from the origin (or from node [from]), breadth-first,
+/// following each node's outputs in port order: what an export contains.
+/// Edges into deleted nodes are ignored.
+List<String> reachableNodeIds(ProjectDocument document, {String? from}) {
+  final start = from ?? document.origin.id;
   final visited = <String>{start};
   final order = <String>[];
   final queue = Queue.of([start]);

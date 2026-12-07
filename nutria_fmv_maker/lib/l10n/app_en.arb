@@ -616,6 +616,29 @@
   "menuBarFile": "File",
   "menuBarHelp": "Help",
   "menuBarView": "View",
+  "menuBarPlay": "Play",
+  "playFromStart": "Play from Start",
+  "playFromSelected": "Play from Selected Node",
+  "nodePlayFromHere": "Play from Here",
+  "playStop": "Stop (Esc)",
+  "playRestart": "Play Again",
+  "playFullScreen": "Full Screen (F11)",
+  "playHideInfo": "Hide the Node and Variables",
+  "playShowInfo": "Show the Node and Variables",
+  "playMainMenu": "Main menu",
+  "playNoVariables": "No variables",
+  "notifyNothingToPlay": "Nothing to play: connect a node to the origin node.",
+  "fileOpenRecent": "Open Recent",
+  "fileNoRecent": "No Recent Projects",
+  "fileClearRecent": "Clear the List",
+  "notifyRecentMissing": "{fileName} couldn't be opened, so it was taken off the recent projects.",
+  "@notifyRecentMissing": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
   "nodeConvertToBranching": "Convert to Branching Node",
   "nodeConvertToSimple": "Convert to Simple Video Node",
   "nodeNoVideo": "No Video",

@@ -1,4 +1,4 @@
-// The menu bar contents: File, Edit, View, Help.
+// The menu bar contents: File, Edit, View, Play, Help.
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/app/app_commands.dart';
 import 'package:nutria_fmv_maker/app/app_shortcuts.dart';
@@ -7,11 +7,13 @@ import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dar
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_menu_bar.dart';
+import 'package:path/path.dart' as p;
 
 /// Builds the menus. [canUndo]/[canRedo] grey out Undo/Redo, [canPlay]
 /// Play/Pause (no video loaded), [canCopy] Copy/Duplicate (nothing copyable
 /// selected), [canPaste] Paste (no copied nodes); [preferences] marks the
-/// current language and theme.
+/// current language and theme. [recentProjects] (paths, newest first) fill
+/// File > Open Recent.
 List<NutriaMenu> buildAppMenus({
   required AppCommands commands,
   required AppLocalizations t,
@@ -21,6 +23,7 @@ List<NutriaMenu> buildAppMenus({
   required bool canPlay,
   required bool canCopy,
   required bool canPaste,
+  required List<String> recentProjects,
 }) => [
   NutriaMenu(
     title: t.menuBarFile,
@@ -36,6 +39,26 @@ List<NutriaMenu> buildAppMenus({
         icon: Icons.folder_open,
         shortcut: kShortcutOpen,
         onPressed: commands.open,
+      ),
+      NutriaMenuEntry(
+        label: t.fileOpenRecent,
+        icon: Icons.history,
+        children: [
+          if (recentProjects.isEmpty)
+            NutriaMenuEntry(label: t.fileNoRecent, onPressed: null)
+          else ...[
+            for (final (path, label) in _recentLabels(recentProjects))
+              NutriaMenuEntry(
+                label: label,
+                onPressed: () => commands.openRecent(path),
+              ),
+            NutriaMenuEntry(
+              label: t.fileClearRecent,
+              icon: Icons.clear_all,
+              onPressed: commands.clearRecentProjects,
+            ),
+          ],
+        ],
       ),
       NutriaMenuEntry(
         label: t.fileSaveProject,
@@ -225,6 +248,23 @@ List<NutriaMenu> buildAppMenus({
     ],
   ),
   NutriaMenu(
+    title: t.menuBarPlay,
+    entries: [
+      NutriaMenuEntry(
+        label: t.playFromStart,
+        icon: Icons.play_arrow,
+        shortcut: kShortcutPlayFromStart,
+        onPressed: commands.playFromStart,
+      ),
+      NutriaMenuEntry(
+        label: t.playFromSelected,
+        icon: Icons.play_circle_outline,
+        shortcut: kShortcutPlayFromSelected,
+        onPressed: commands.playFromSelected,
+      ),
+    ],
+  ),
+  NutriaMenu(
     title: t.menuBarHelp,
     entries: [
       NutriaMenuEntry(
@@ -245,3 +285,18 @@ List<NutriaMenu> buildAppMenus({
     ],
   ),
 ];
+
+/// Each recent project with its label: the file's name, and its folder's
+/// too when two have the same name.
+List<(String, String)> _recentLabels(List<String> paths) {
+  final names = [for (final path in paths) p.basename(path)];
+  return [
+    for (final (i, path) in paths.indexed)
+      (
+        path,
+        names.where((n) => n.toLowerCase() == names[i].toLowerCase()).length > 1
+            ? '${names[i]}  (${p.basename(p.dirname(path))})'
+            : names[i],
+      ),
+  ];
+}

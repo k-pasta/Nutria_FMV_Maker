@@ -138,4 +138,25 @@ void main() {
     doc = doc.editDefaults(0, (s) => s.copyWith(showQuestion: true));
     expect(question(), 'Which way?');
   });
+
+  test('from a node (Play mode): it is 001, with only what it reaches', () {
+    final doc = storyFixture();
+    final whole = exportFmv(doc);
+    expect(whole.ids, containsPair('A', '001'));
+
+    // B goes on to C only.
+    final fromB = exportFmv(doc, from: 'B');
+    expect(fromB.project.startNodeId, '001');
+    expect(fromB.ids['B'], '001');
+    expect(fromB.ids['C'], '002');
+    expect(fromB.project.nodes.keys, ['001', '002']);
+    expect(fromB.project.nodes['001']!.video, r'C:\videos\b.mp4');
+    expect(fromB.project.nodes['001']!.target, '002');
+
+    // The origin (or nothing playable) means from the start.
+    expect(
+      exportFmv(doc, from: kOriginNodeId).project.encode(),
+      whole.project.encode(),
+    );
+  });
 }

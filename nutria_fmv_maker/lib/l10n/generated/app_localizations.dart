@@ -2668,6 +2668,102 @@ abstract class AppLocalizations {
   /// **'View'**
   String get menuBarView;
 
+  /// No description provided for @menuBarPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get menuBarPlay;
+
+  /// No description provided for @playFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from Start'**
+  String get playFromStart;
+
+  /// No description provided for @playFromSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from Selected Node'**
+  String get playFromSelected;
+
+  /// No description provided for @nodePlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from Here'**
+  String get nodePlayFromHere;
+
+  /// No description provided for @playStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop (Esc)'**
+  String get playStop;
+
+  /// No description provided for @playRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Again'**
+  String get playRestart;
+
+  /// No description provided for @playFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Screen (F11)'**
+  String get playFullScreen;
+
+  /// No description provided for @playHideInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the Node and Variables'**
+  String get playHideInfo;
+
+  /// No description provided for @playShowInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Node and Variables'**
+  String get playShowInfo;
+
+  /// No description provided for @playMainMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Main menu'**
+  String get playMainMenu;
+
+  /// No description provided for @playNoVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'No variables'**
+  String get playNoVariables;
+
+  /// No description provided for @notifyNothingToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to play: connect a node to the origin node.'**
+  String get notifyNothingToPlay;
+
+  /// No description provided for @fileOpenRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Recent'**
+  String get fileOpenRecent;
+
+  /// No description provided for @fileNoRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'No Recent Projects'**
+  String get fileNoRecent;
+
+  /// No description provided for @fileClearRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the List'**
+  String get fileClearRecent;
+
+  /// No description provided for @notifyRecentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{fileName} couldn\'t be opened, so it was taken off the recent projects.'**
+  String notifyRecentMissing(String fileName);
+
   /// No description provided for @nodeConvertToBranching.
   ///
   /// In en, this message translates to:

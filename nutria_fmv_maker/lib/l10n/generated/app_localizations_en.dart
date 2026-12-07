@@ -1414,6 +1414,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuBarView => 'View';
 
   @override
+  String get menuBarPlay => 'Play';
+
+  @override
+  String get playFromStart => 'Play from Start';
+
+  @override
+  String get playFromSelected => 'Play from Selected Node';
+
+  @override
+  String get nodePlayFromHere => 'Play from Here';
+
+  @override
+  String get playStop => 'Stop (Esc)';
+
+  @override
+  String get playRestart => 'Play Again';
+
+  @override
+  String get playFullScreen => 'Full Screen (F11)';
+
+  @override
+  String get playHideInfo => 'Hide the Node and Variables';
+
+  @override
+  String get playShowInfo => 'Show the Node and Variables';
+
+  @override
+  String get playMainMenu => 'Main menu';
+
+  @override
+  String get playNoVariables => 'No variables';
+
+  @override
+  String get notifyNothingToPlay =>
+      'Nothing to play: connect a node to the origin node.';
+
+  @override
+  String get fileOpenRecent => 'Open Recent';
+
+  @override
+  String get fileNoRecent => 'No Recent Projects';
+
+  @override
+  String get fileClearRecent => 'Clear the List';
+
+  @override
+  String notifyRecentMissing(String fileName) {
+    return '$fileName couldn\'t be opened, so it was taken off the recent projects.';
+  }
+
+  @override
   String get nodeConvertToBranching => 'Convert to Branching Node';
 
   @override

@@ -23,9 +23,13 @@ import 'package:nutria_fmv_screens/nutria_fmv_screens.dart';
 /// stick pick answers, see `ChoiceInput`), A goes on after a video that
 /// waits.
 class PlayerKeys extends ConsumerStatefulWidget {
-  const PlayerKeys({super.key, required this.child});
+  const PlayerKeys({super.key, required this.child, this.onBack});
 
   final Widget child;
+
+  /// What Escape (or a gamepad's B) does when nothing is open to close:
+  /// without it, the pause menu; the Maker's Play mode stops.
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<PlayerKeys> createState() => _PlayerKeysState();
@@ -70,6 +74,8 @@ class _PlayerKeysState extends ConsumerState<PlayerKeys> {
       playthrough.closeSettings();
     } else if (p.savesOpen) {
       playthrough.closeSaves();
+    } else if (widget.onBack case final onBack?) {
+      onBack();
     } else {
       playthrough.togglePause();
     }

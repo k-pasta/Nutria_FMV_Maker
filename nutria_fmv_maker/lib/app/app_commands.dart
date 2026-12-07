@@ -17,10 +17,12 @@ import 'package:nutria_fmv_maker/features/media_library/providers/media_library_
 import 'package:nutria_fmv_maker/features/nodes/node_bounds.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/comment_provider.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/rename_provider.dart';
+import 'package:nutria_fmv_maker/features/play/providers/play_provider.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
+import 'package:nutria_fmv_maker/features/project/providers/recent_projects_provider.dart';
 import 'package:nutria_fmv_maker/features/project/widgets/export_dialogs.dart';
 import 'package:nutria_fmv_maker/features/project_info/story_problems.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
@@ -69,6 +71,25 @@ class AppCommands {
       _ref.read(overlayProvider.notifier).showModal(AppModal.missingFiles);
     }
   });
+
+  /// Opens recent project [path] (File > Open Recent). One that can't be
+  /// opened any more is taken off the list.
+  Future<void> openRecent(String path) => _guard(() async {
+    if (!await _confirmDiscard()) return;
+    try {
+      await _document.openPath(path);
+    } on ProjectIoException {
+      _ref.read(recentProjectsProvider.notifier).remove(path);
+      _notify(_t.notifyRecentMissing(p.basename(path)));
+      return;
+    }
+    if (_ref.read(missingMediaProvider).isNotEmpty) {
+      _ref.read(overlayProvider.notifier).showModal(AppModal.missingFiles);
+    }
+  });
+
+  void clearRecentProjects() =>
+      _ref.read(recentProjectsProvider.notifier).clear();
 
   /// Points the missing files at same-named files in a folder the user
   /// picks (not its subfolders).
@@ -392,6 +413,37 @@ class AppCommands {
     final player = _loadedPlayer;
     if (player == null) return;
     player.setVolume((player.status.value.volume + delta).clamp(0, 100));
+  }
+
+  // ------------------------------------------------------------------- play
+
+  /// Plays the project from its start (its main menu), in the window.
+  Future<void> playFromStart() => _play(null);
+
+  /// Plays the project from the first selected node, or from its start
+  /// when none is selected.
+  Future<void> playFromSelected() =>
+      _play(_ref.read(selectionProvider).selected.firstOrNull);
+
+  /// Plays the project from node [id].
+  Future<void> playFrom(String id) => _play(id);
+
+  Future<void> _play(String? from) async {
+    // The preview's video would play on under the story.
+    final preview = _ref.read(previewPlayerProvider);
+    if (preview.status.value.playing) await preview.playOrPause();
+    if (!await _ref.read(playModeProvider.notifier).start(from: from)) {
+      _notify(_t.notifyNothingToPlay);
+    }
+  }
+
+  /// Ends Play mode, on the node that was playing (selected, and framed on
+  /// the story graph).
+  void stopPlaying() {
+    final id = _ref.read(playModeProvider.notifier).stop();
+    if (id != null && _ref.read(editorViewProvider) == EditorView.graph) {
+      frameSelected();
+    }
   }
 
   // ------------------------------------------------------------------- view

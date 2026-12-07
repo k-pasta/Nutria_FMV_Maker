@@ -102,9 +102,21 @@ class PlaythroughNotifier extends Notifier<Playthrough>
       state = state.copyWith(problem: () => path);
       return;
     }
+    await openProject(project, opened!.media, storyPath: path);
+  }
+
+  /// Opens [project], a story already read, with its media in [media], and
+  /// shows its main menu. [storyPath] names it: its saved game is kept
+  /// under it. The Maker's Play mode plays its project this way.
+  Future<void> openProject(
+    FmvProject project,
+    StoryMedia media, {
+    required String storyPath,
+  }) async {
+    final path = storyPath;
     await _stopPlaying();
     await _media.close();
-    _media = opened!.media;
+    _media = media;
     _story = Story(project);
     if (project.info.title case final title? when title.trim().isNotEmpty) {
       await ref.read(playerWindowProvider).setTitle(plainTextOf(title));

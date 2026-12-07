@@ -15,7 +15,7 @@ The `.fmv` format itself is the pure-Dart package `packages/nutria_fmv_protocol/
 
 How designed screens are drawn is the Flutter package `packages/nutria_fmv_screens/` (`ScreenView` with a `ScreenContent`, answer layouts, timers, blur), shared with the Player so the designer shows exactly what viewers see. Answer input is shared too: `ChoiceInput` (arrows by layout, Enter/Space, 1 to 9; an `actions` stream for a future gamepad) and the fixed looks for hovered, focused, pressed and picked answers. It also ships the five built-in fonts (SIL OFL, with their licences; `builtInFontStyle`, `registerScreenFontLicences`).
 
-Playing a story is the Flutter package `packages/nutria_fmv_playback/`: `PlayerHome` inside `PlayerKeys`, run by `playthroughProvider`. The app provides `storyFilesProvider` and `playerWindowProvider` (full screen and quitting). The Player app is a thin shell around it; the Maker's Play mode and the Android app will use it too.
+Playing a story is the Flutter package `packages/nutria_fmv_playback/`: `PlayerHome` inside `PlayerKeys`, run by `playthroughProvider`. The app provides `storyFilesProvider` and `playerWindowProvider` (full screen and quitting). The Player app is a thin shell around it; the Maker's Play mode uses it too (and the Android app will).
 
 The voting server is `server/` (pure Dart, no dependencies but the protocol; `server/README.md`): the Player opens a room on it, phones vote on the page it serves (`server/web/`, plain HTML and JavaScript). Render runs it from `render.yaml` and `server/Dockerfile`; a push to `main` that changes `server/` or the protocol redeploys it.
 
@@ -123,6 +123,7 @@ lib/
 - **Selectors** (`document_selectors.dart`) give widgets narrow slices: `nodeProvider(id)`, `nodeContentProvider(id)` (the node without its position), `projectDocumentProvider`, and others.
   - Compare documents **by identity**, never with `==`: a freezed deep compare on every frame of a drag is what made dragging slow.
 - **Editor-only state** is never saved and never undone: selection, canvas view, connection drag, overlays, panel layout, preferences (persisted in `SharedPreferences`), clipboard state.
+- **Recent projects** (`recentProjectsProvider`, File > Open Recent): the last ten opened or saved under a new name, kept in `SharedPreferences`; one that can't be opened is taken off.
 
 ### Canvas and nodes
 - `CanvasView` is an `InteractiveViewer` with pan and scale turned off, over a 2,000,000px `SizedBox`.
@@ -153,6 +154,14 @@ lib/
 - **Saves** store the video node playing and the variables as they were when it started; loading plays that video again.
 - **Media** are found by the protocol's `fmvMediaCandidates`, or served from inside a `.fmvpack` over 127.0.0.1 with byte ranges.
 - No codegen: providers are plain `Provider`/`NotifierProvider`. The app overrides `storyFilesProvider` and `playerWindowProvider`.
+
+### Play mode (`features/play/`)
+- F5 plays the open project (unsaved changes included) from its main menu; Shift+F5, or a node's "Play from Here", straight from that node with the variables at their starting values. The Play menu and the button by the view switch do the same.
+- `PlayModeNotifier.start` exports in memory (`exportFmv(from:)`: the node played from is `001`; `ids` maps editor ids to exported ones) and gives each run its **own `ProviderContainer`** of the playback package's providers, shown by `PlayLayer` through an `UncontrolledProviderScope`. Ending the run disposes it, which stops the engines (`ref.onDispose`). Tests put fake engines in `playOverridesProvider`.
+- Media play from their imported paths (`ImportedMedia`); volume, subtitles and saved games are kept in the Maker's preferences (saves per project and starting point).
+- While a story plays, the story has the keys (`PlayerKeys`, whose `onBack` makes Escape stop) and the app only `playShortcuts`; `_KeyGuard` stops the rest reaching the editor. The menu bar stays above it unless full screen.
+- Stopping selects (and frames) the node that was playing. The corner shows that node's name and the variables (hideable).
+- Opening another project ends the run.
 
 ### Audience voting
 - `ProjectDocument.voting` (`VotingSettings`, the Project section's "Audience voting"): allowed or not, time to vote, when a vote is decided (`VoteDecision`), who settles ties (`VoteTies`). Exported as the optional `"Voting"` key (`FmvVoting`) only when allowed.

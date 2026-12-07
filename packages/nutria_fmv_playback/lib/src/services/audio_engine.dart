@@ -171,6 +171,13 @@ class MediaKitAudioEngine implements AudioEngine {
 }
 
 /// The app's audio engine; tests replace it.
-final audioEngineProvider = Provider<AudioEngine>(
-  (ref) => MediaKitAudioEngine(),
-);
+final audioEngineProvider = Provider<AudioEngine>((ref) {
+  final engine = MediaKitAudioEngine();
+  // Its players go with it (the Maker's Play mode ends this way).
+  ref.onDispose(() {
+    for (final channel in MusicChannel.values) {
+      engine.stop(channel);
+    }
+  });
+  return engine;
+});

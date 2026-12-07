@@ -164,6 +164,9 @@ class _Loaded {
 }
 
 /// The app's video engine; tests replace it.
-final videoEngineProvider = Provider<VideoEngine>(
-  (ref) => MediaKitVideoEngine(),
-);
+final videoEngineProvider = Provider<VideoEngine>((ref) {
+  final engine = MediaKitVideoEngine();
+  // Its players go with it (the Maker's Play mode ends this way).
+  ref.onDispose(engine.stop);
+  return engine;
+});

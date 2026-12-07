@@ -33,6 +33,9 @@ dependencies:
   riverpod_annotation: ^4.0.8
   media_metadata: ^2.2.2
   material_ui: ^1.11.0
+  # Playing stories (Play mode), shared with Nutria FMV Player.
+  nutria_fmv_playback:
+    path: ../packages/nutria_fmv_playback
   # The .fmv format, shared with Nutria FMV Player.
   nutria_fmv_protocol:
     path: ../packages/nutria_fmv_protocol

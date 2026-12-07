@@ -66,6 +66,7 @@ BoxDecoration _selectionOutline(
 
 /// The right-click menu of [node], on its body and its settings panel.
 List<NutriaContextMenuItem> _nodeMenu(
+  BuildContext context,
   WidgetRef ref,
   Node node,
   AppLocalizations t,
@@ -76,6 +77,11 @@ List<NutriaContextMenuItem> _nodeMenu(
     (e) => e.from.nodeId == node.id || e.to.nodeId == node.id,
   );
   return [
+    NutriaContextMenuItem(
+      icon: Icons.play_arrow,
+      label: t.nodePlayFromHere,
+      onSelected: () => AppCommands(context, ref).playFrom(node.id),
+    ),
     NutriaContextMenuItem(
       icon: Icons.edit,
       label: t.nodeRename,
@@ -335,7 +341,8 @@ class _NodeBodyState extends ConsumerState<_NodeBody> {
     final theme = context.appTheme;
     final node = widget.node;
     return NutriaContextMenuArea(
-      itemsAt: (_) => _nodeMenu(ref, widget.node, AppLocalizations.of(context)),
+      itemsAt: (_) =>
+          _nodeMenu(context, ref, widget.node, AppLocalizations.of(context)),
       onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
       // Tells noodle drags which node they're over (lazy connections).
       child: MouseRegion(
@@ -500,7 +507,8 @@ class _Expansion extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     return NutriaContextMenuArea(
-      itemsAt: (_) => _nodeMenu(ref, node, AppLocalizations.of(context)),
+      itemsAt: (_) =>
+          _nodeMenu(context, ref, node, AppLocalizations.of(context)),
       onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
       child: _MoveArea(
         node: node,

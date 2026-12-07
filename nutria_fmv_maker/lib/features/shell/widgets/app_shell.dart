@@ -13,9 +13,12 @@ import 'package:nutria_fmv_maker/features/canvas/widgets/noodle_layer.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
 import 'package:nutria_fmv_maker/features/media_library/widgets/missing_files_window.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/node_layer.dart';
+import 'package:nutria_fmv_maker/features/play/providers/play_provider.dart';
+import 'package:nutria_fmv_maker/features/play/widgets/play_layer.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/clipboard_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
+import 'package:nutria_fmv_maker/features/project/providers/recent_projects_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
@@ -114,60 +117,70 @@ class _AppShellState extends ConsumerState<AppShell> {
         if (event.buttons & kSecondaryMouseButton != 0) _refreshClipboard();
       },
       child: AppShortcuts(
-        bindings: appShortcuts(
-          commands,
-          () => ref.read(editorViewProvider) == EditorView.graph,
-        ),
+        bindings: ref.watch(playModeProvider.select((p) => p != null))
+            ? playShortcuts(commands)
+            : appShortcuts(
+                commands,
+                () => ref.read(editorViewProvider) == EditorView.graph,
+              ),
         child: Focus(
           focusNode: _shellFocus,
           autofocus: true,
           child: Scaffold(
-            body: Column(
+            body: Stack(
+              fit: StackFit.expand,
               children: [
-                NutriaMenuBar(
-                  menus: buildAppMenus(
-                    commands: commands,
-                    t: AppLocalizations.of(context),
-                    preferences: preferences,
-                    canUndo: history.canUndo,
-                    canRedo: history.canRedo,
-                    canPlay: ref.watch(previewIsPlayableProvider),
-                    canCopy: ref.watch(canCopySelectionProvider),
-                    canPaste: ref.watch(clipboardHasNodesProvider),
-                  ),
-                  onLogoTap: commands.showAbout,
-                  onOpenChanged: (open) {
-                    overlays.setMenuOpen(open);
-                    if (open) _refreshClipboard();
-                  },
-                  trailing: window.hasCustomFrame
-                      ? _WindowButtons(window: window)
-                      : null,
-                  onTitleDragStart: window.hasCustomFrame
-                      ? window.startDragging
-                      : null,
-                  onTitleDoubleTap: window.hasCustomFrame
-                      ? window.toggleMaximize
-                      : null,
-                  onTitleSecondaryTap: window.hasCustomFrame
-                      ? (at) => _windowMenu(context, window, at)
-                      : null,
-                ),
-                const Expanded(
-                  child: ClipRect(
-                    child: Stack(
-                      children: [
-                        _MainView(),
-                        SidePanels(),
-                        _ViewSwitch(),
-                        _LogoTail(),
-                        _Dimmer(),
-                        _ModalLayer(),
-                      ],
+                Column(
+                  children: [
+                    NutriaMenuBar(
+                      menus: buildAppMenus(
+                        commands: commands,
+                        t: AppLocalizations.of(context),
+                        preferences: preferences,
+                        canUndo: history.canUndo,
+                        canRedo: history.canRedo,
+                        canPlay: ref.watch(previewIsPlayableProvider),
+                        canCopy: ref.watch(canCopySelectionProvider),
+                        canPaste: ref.watch(clipboardHasNodesProvider),
+                        recentProjects: ref.watch(recentProjectsProvider),
+                      ),
+                      onLogoTap: commands.showAbout,
+                      onOpenChanged: (open) {
+                        overlays.setMenuOpen(open);
+                        if (open) _refreshClipboard();
+                      },
+                      trailing: window.hasCustomFrame
+                          ? _WindowButtons(window: window)
+                          : null,
+                      onTitleDragStart: window.hasCustomFrame
+                          ? window.startDragging
+                          : null,
+                      onTitleDoubleTap: window.hasCustomFrame
+                          ? window.toggleMaximize
+                          : null,
+                      onTitleSecondaryTap: window.hasCustomFrame
+                          ? (at) => _windowMenu(context, window, at)
+                          : null,
                     ),
-                  ),
+                    const Expanded(
+                      child: ClipRect(
+                        child: Stack(
+                          children: [
+                            _MainView(),
+                            SidePanels(),
+                            _ViewSwitch(),
+                            _LogoTail(),
+                            _Dimmer(),
+                            _ModalLayer(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const StatusBar(),
+                  ],
                 ),
-                const StatusBar(),
+                // Play mode, over all of it but the menu bar.
+                const PlayLayer(),
               ],
             ),
           ),
@@ -230,9 +243,9 @@ class _WindowButtons extends StatelessWidget {
   }
 }
 
-/// The button at the top right of the main area, next to the right panel,
-/// that switches between the story graph and the screen designer. It shows
-/// the other view's icon.
+/// The buttons at the top right of the main area, next to the right panel:
+/// Play from Start, and the switch between the story graph and the screen
+/// designer (with the other view's icon).
 class _ViewSwitch extends ConsumerWidget {
   const _ViewSwitch();
 
@@ -242,15 +255,28 @@ class _ViewSwitch extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final designing = ref.watch(editorViewProvider) == EditorView.screens;
     final layout = ref.watch(panelLayoutProvider);
+    final commands = AppCommands(context, ref);
     return Positioned(
       top: theme.dSectionPadding,
       right:
           (layout.rightClosed ? 0 : layout.right + kPanelHandleWidth) +
           theme.dSectionPadding,
-      child: NutriaButton.icon(
-        icon: designing ? Icons.polyline : Icons.palette,
-        tooltip: designing ? t.screenSwitchToGraph : t.screenSwitchToDesigner,
-        onTap: AppCommands(context, ref).toggleView,
+      child: Row(
+        children: [
+          NutriaButton.icon(
+            icon: Icons.play_arrow,
+            tooltip: '${t.playFromStart} (F5)',
+            onTap: commands.playFromStart,
+          ),
+          SizedBox(width: theme.dPanelRowDistance),
+          NutriaButton.icon(
+            icon: designing ? Icons.polyline : Icons.palette,
+            tooltip: designing
+                ? t.screenSwitchToGraph
+                : t.screenSwitchToDesigner,
+            onTap: commands.toggleView,
+          ),
+        ],
       ),
     );
   }

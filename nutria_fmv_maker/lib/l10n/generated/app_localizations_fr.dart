@@ -1422,6 +1422,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuBarView => 'Afficage';
 
   @override
+  String get menuBarPlay => 'Lecture';
+
+  @override
+  String get playFromStart => 'Lire depuis le début';
+
+  @override
+  String get playFromSelected => 'Lire depuis le nœud sélectionné';
+
+  @override
+  String get nodePlayFromHere => 'Lire à partir d\'ici';
+
+  @override
+  String get playStop => 'Arrêter (Échap)';
+
+  @override
+  String get playRestart => 'Rejouer';
+
+  @override
+  String get playFullScreen => 'Plein écran (F11)';
+
+  @override
+  String get playHideInfo => 'Masquer le nœud et les variables';
+
+  @override
+  String get playShowInfo => 'Afficher le nœud et les variables';
+
+  @override
+  String get playMainMenu => 'Menu principal';
+
+  @override
+  String get playNoVariables => 'Aucune variable';
+
+  @override
+  String get notifyNothingToPlay =>
+      'Rien à lire : reliez un nœud au nœud d\'origine.';
+
+  @override
+  String get fileOpenRecent => 'Projets récents';
+
+  @override
+  String get fileNoRecent => 'Aucun projet récent';
+
+  @override
+  String get fileClearRecent => 'Effacer la liste';
+
+  @override
+  String notifyRecentMissing(String fileName) {
+    return '$fileName n\'a pas pu être ouvert : il a été retiré des projets récents.';
+  }
+
+  @override
   String get nodeConvertToBranching => 'Convertir en Νœud Ramifié';
 
   @override

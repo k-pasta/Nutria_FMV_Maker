@@ -1420,6 +1420,57 @@ class AppLocalizationsEl extends AppLocalizations {
   String get menuBarView => 'Προβολή';
 
   @override
+  String get menuBarPlay => 'Αναπαραγωγή';
+
+  @override
+  String get playFromStart => 'Αναπαραγωγή από την Αρχή';
+
+  @override
+  String get playFromSelected => 'Αναπαραγωγή από τον Επιλεγμένο Κόμβο';
+
+  @override
+  String get nodePlayFromHere => 'Αναπαραγωγή από Εδώ';
+
+  @override
+  String get playStop => 'Διακοπή (Esc)';
+
+  @override
+  String get playRestart => 'Ξανά από την Αρχή';
+
+  @override
+  String get playFullScreen => 'Πλήρης Οθόνη (F11)';
+
+  @override
+  String get playHideInfo => 'Απόκρυψη Κόμβου και Μεταβλητών';
+
+  @override
+  String get playShowInfo => 'Εμφάνιση Κόμβου και Μεταβλητών';
+
+  @override
+  String get playMainMenu => 'Κύριο μενού';
+
+  @override
+  String get playNoVariables => 'Καμία μεταβλητή';
+
+  @override
+  String get notifyNothingToPlay =>
+      'Τίποτα για αναπαραγωγή: συνδέστε έναν κόμβο στον αρχικό κόμβο.';
+
+  @override
+  String get fileOpenRecent => 'Πρόσφατα Πρότζεκτ';
+
+  @override
+  String get fileNoRecent => 'Κανένα Πρόσφατο Πρότζεκτ';
+
+  @override
+  String get fileClearRecent => 'Εκκαθάριση Λίστας';
+
+  @override
+  String notifyRecentMissing(String fileName) {
+    return 'Το $fileName δεν άνοιξε, οπότε αφαιρέθηκε από τα πρόσφατα πρότζεκτ.';
+  }
+
+  @override
   String get nodeConvertToBranching => 'Μετατροπή σε Διακλαδικό Κόμβο';
 
   @override

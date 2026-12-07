@@ -1574,3 +1574,47 @@ a vote is decided, who settles ties); Android without voting at first.
 - **On hold:** the Release workflow. The `k-pasta` login can't push workflow
   files (no "workflow" scope); CLAUDE.md's "Actions > Release, in each
   repository" isn't true until they're pushed.
+
+## Seventeenth round (2026-12-07): Play mode and recent projects
+
+**Your answers:** build Play mode with the proposed defaults; add a recent
+projects list to the File menu.
+
+- **Play mode** (the Play menu, F5, Shift+F5, a node's "Play from Here",
+  and a ▶ button by the view switch):
+  - The project as it is now, unsaved changes included; no export to disk.
+    Media play from where they were imported.
+  - **From the start** shows the story's main menu, as the Player does.
+    **From a node** goes straight into it, the variables at their starting
+    values (a way to set them first could come later).
+  - **In the window**, below the menu bar (its window buttons and menus
+    stay); full screen with F or F11, or the corner's button.
+  - **Escape stops** when nothing (settings, saves, credits) is open,
+    instead of opening the pause menu as in the Player; Space still opens
+    it. The story's own Quit button stops too.
+  - **The corner:** stop, play again (from the same place), full screen,
+    and the playing node's name with the variables' values, which can be
+    hidden (remembered until the Maker closes).
+  - **Stopping selects the node that was playing** and frames it on the
+    story graph.
+  - The editor's keys don't act while a story plays (Delete would delete
+    unseen); F5, Shift+F5 and Ctrl+Q still work.
+  - **No audience voting** in Play mode; the Player has it.
+  - Volume, subtitles and saved games are kept between runs, in the
+    Maker's preferences. Saved games are per project and starting point,
+    since a story played from a node numbers its nodes differently.
+  - Opening another project stops it.
+- **The playback package** gained `openProject` (a story already in
+  memory), engines that stop when their container goes, `PlayerKeys.onBack`,
+  and exports of the engine types (for the Maker's test fakes). The Player
+  is unchanged by them.
+- **Recent projects** (File > Open Recent): the last ten opened or saved
+  under a new name, newest first; the folder is added to the name when two
+  have the same one. One that can't be opened any more is taken off, with
+  a notice. "Clear the List" empties it.
+- **Not tried yet in the real app** (only in widget tests): the video
+  inside the Maker's window, full screen, and the corner's look.
+- **Noticed, not changed:** the French View menu is spelled "Afficage"
+  (Affichage), and the Greek "Load Project" is "Άνοιγμα " with a trailing
+  space.
+
