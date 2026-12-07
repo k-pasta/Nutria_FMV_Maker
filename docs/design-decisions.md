@@ -1530,3 +1530,7 @@ a vote is decided, who settles ties); Android without voting at first.
 - A real phone voting hasn't been tried.
 - The check workflow (on the local `release-workflows` branch) doesn't run
   the server's tests yet.
+
+**Later (2026-12-07):** the voting server's address is
+`join.nutria.rigascg.com` (what phones do there: join a room), not
+`vote.nutria.rigascg.com`. `nutria.rigascg.com` stays for the website.

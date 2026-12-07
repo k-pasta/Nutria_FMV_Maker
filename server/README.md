@@ -51,9 +51,9 @@ variable `NUTRIA_VOTING_SERVER` set to your server's address, for example
    `server/Dockerfile` and runs it on the free plan. Pushes to `main` that
    change `server/` or the protocol deploy it again.
 3. Settings > Custom Domains: add the server's name (the Player's default
-   is `vote.nutria.rigascg.com`, `kDefaultVotingServer` in the playback
+   is `join.nutria.rigascg.com`, `kDefaultVotingServer` in the playback
    package). At the domain's registrar, add the CNAME record Render shows
-   (`vote.nutria` → `<service>.onrender.com`). Render sets up HTTPS.
+   (`join.nutria` → `<service>.onrender.com`). Render sets up HTTPS.
 
 On the free plan the server sleeps after 15 minutes without visitors and
 takes about a minute to wake. The Player wakes it when someone opens a room

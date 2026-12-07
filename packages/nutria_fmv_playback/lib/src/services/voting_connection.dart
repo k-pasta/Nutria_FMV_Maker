@@ -9,7 +9,7 @@ import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 /// The voting server everyone uses, unless the app or the
 /// `NUTRIA_VOTING_SERVER` environment variable names another (anyone can
 /// run their own: see server/README.md).
-const kDefaultVotingServer = 'https://vote.nutria.rigascg.com';
+const kDefaultVotingServer = 'https://join.nutria.rigascg.com';
 
 /// How long connecting may take: a free server that was asleep takes about
 /// a minute to wake.
