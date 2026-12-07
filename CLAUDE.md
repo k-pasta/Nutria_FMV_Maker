@@ -45,6 +45,9 @@ powershell -File tool/bundle_runtime.ps1
 # New strings in all three languages (see the script for the JSON it takes)
 python tool/add_l10n.py strings.json
 
+# The sample projects in ../samples and their media (needs FFmpeg; see samples/README.md)
+dart run tool/make_samples.dart
+
 # Frame timings on a generated 300-node project, profile mode, both themes:
 flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --target=integration_test/drag_performance_test.dart
 # results: build/integration_response_data.json

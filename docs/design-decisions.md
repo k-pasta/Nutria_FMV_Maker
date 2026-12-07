@@ -1543,11 +1543,34 @@ a vote is decided, who settles ties); Android without voting at first.
   The documentation repository was renamed `k-pasta/Nutria_FMV_Website`;
   the docs moved under `/docs/`. Deployed with `mkdocs gh-deploy` to its
   `gh-pages` branch.
-- The old pages under rigascg.com/nutriafmvdocs/ become redirects (a branch
-  of the personal site, pushed once the new site is live). The READMEs keep
-  the old link until then.
+- The old pages under rigascg.com/nutriafmvdocs/ were deleted, not
+  redirected (your call: nobody links to them yet). The READMEs and Help >
+  Documentation point to nutria.rigascg.com/docs/.
 - **Repositories stay under k-pasta** (no organization for now).
 - **Local folders:** `C:\dev\nutria\{maker,player,website,graphics}` and
   `C:\dev\rigascg.com`, moved by `C:\dev\reorganize-nutria.ps1`, which the
   user runs with VS Code closed. `tool/bundle_runtime.ps1` now looks for
   the Player at `..\..\..\player` (pass `-Player` otherwise).
+- **Voting server** live at `join.nutria.rigascg.com` (Render, certificate
+  issued); the website enforces HTTPS.
+
+## Sixteenth round (2026-12-07): sample projects
+
+- **Why:** testing by hand keeps finding small bugs; projects made for it
+  make them quicker to find and to reproduce.
+- **`samples/`** at the repository's root: six projects, one area each
+  (branching, variables, music, subtitles, odd media, voting), each with a
+  comment node saying what to check.
+- **Made by `tool/make_samples.dart`** with the app's own model and encoder,
+  so they follow format changes (rerun it). `test/core/samples_test.dart`
+  checks they load and export without issues.
+- **Media from FFmpeg** (installed with winget, a developer tool only, never
+  shipped), not committed (about 5 MB, but they'd change on every remake):
+  numbered cards with the file name, a timer, a progress bar and a tone per
+  clip; odd files (portrait, 4K, 21:9, 23.976/60 fps, WebM, HEVC in MKV, 1 s,
+  90 s, no audio, a very long name); two music tracks; subtitles in three
+  languages. FFmpeg over Resolve and the like: scriptable and repeatable.
+- **Not tried yet:** opening and playing them in the Maker and the Player.
+- **On hold:** the Release workflow. The `k-pasta` login can't push workflow
+  files (no "workflow" scope); CLAUDE.md's "Actions > Release, in each
+  repository" isn't true until they're pushed.

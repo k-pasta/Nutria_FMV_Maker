@@ -1,0 +1,955 @@
+{
+  "formatVersion": 8,
+  "info": {
+    "title": "Sample 1: branching",
+    "description": null,
+    "languages": [],
+    "iconId": null
+  },
+  "settings": {
+    "selectionTimeMs": 6000,
+    "pauseOnEnd": false,
+    "showTimer": true,
+    "showQuestion": false,
+    "videoFit": "fit",
+    "defaultSelection": "first",
+    "musicTrackId": "",
+    "choiceScreenId": "choice"
+  },
+  "colorDefaults": {},
+  "nodes": {
+    "origin": {
+      "id": "origin",
+      "position": {
+        "x": 150.0,
+        "y": 250.0
+      },
+      "width": 230.0,
+      "name": null,
+      "swatch": 1,
+      "isExpanded": false,
+      "type": "origin"
+    },
+    "note": {
+      "id": "note",
+      "position": {
+        "x": 150.0,
+        "y": -150.0
+      },
+      "width": 520.0,
+      "name": null,
+      "swatch": 0,
+      "isExpanded": false,
+      "text": "**Branching.** Every clip shows its number, a timer and a progress bar.\n- 01 asks 3 answers (question shown, 6 s timer); 3 has no default.\n- 02 is a 2-answer node that defaults to the *last* answer.\n- 03 loops back to 01: check that the loop works more than once.\n- 04 pauses on its end until you pick.\n- 05, 06 and 07 are endings; 08 is unreachable (not exported).",
+      "attachedTo": null,
+      "type": "comment"
+    },
+    "q1": {
+      "id": "q1",
+      "position": {
+        "x": 450.0,
+        "y": 250.0
+      },
+      "width": 230.0,
+      "name": null,
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m1",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": null,
+        "showTimer": null,
+        "showQuestion": true,
+        "videoFit": null,
+        "defaultSelection": null,
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "choices": [
+        {
+          "id": "q1.1",
+          "text": "To 02"
+        },
+        {
+          "id": "q1.2",
+          "text": "To 03 (loops)"
+        },
+        {
+          "id": "q1.3",
+          "text": "To 04"
+        }
+      ],
+      "question": "Where to?",
+      "type": "branchedVideo"
+    },
+    "q2": {
+      "id": "q2",
+      "position": {
+        "x": 780.0,
+        "y": 20.0
+      },
+      "width": 230.0,
+      "name": null,
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m2",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": null,
+        "showTimer": null,
+        "showQuestion": null,
+        "videoFit": null,
+        "defaultSelection": "last",
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "choices": [
+        {
+          "id": "q2.1",
+          "text": "Ending 05"
+        },
+        {
+          "id": "q2.2",
+          "text": "Ending 06 (default)"
+        }
+      ],
+      "question": "",
+      "type": "branchedVideo"
+    },
+    "loop": {
+      "id": "loop",
+      "position": {
+        "x": 780.0,
+        "y": 296.0
+      },
+      "width": 230.0,
+      "name": "Back to 01",
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m3",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": null,
+        "showTimer": null,
+        "showQuestion": null,
+        "videoFit": null,
+        "defaultSelection": null,
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "type": "simpleVideo"
+    },
+    "q4": {
+      "id": "q4",
+      "position": {
+        "x": 780.0,
+        "y": 526.0
+      },
+      "width": 230.0,
+      "name": null,
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m4",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": true,
+        "showTimer": false,
+        "showQuestion": null,
+        "videoFit": null,
+        "defaultSelection": null,
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "choices": [
+        {
+          "id": "q4.1",
+          "text": "Ending 06"
+        },
+        {
+          "id": "q4.2",
+          "text": "Ending 07"
+        }
+      ],
+      "question": "",
+      "type": "branchedVideo"
+    },
+    "end5": {
+      "id": "end5",
+      "position": {
+        "x": 1110.0,
+        "y": -95.0
+      },
+      "width": 230.0,
+      "name": null,
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m5",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": null,
+        "showTimer": null,
+        "showQuestion": null,
+        "videoFit": null,
+        "defaultSelection": null,
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "type": "simpleVideo"
+    },
+    "end6": {
+      "id": "end6",
+      "position": {
+        "x": 1110.0,
+        "y": 181.0
+      },
+      "width": 230.0,
+      "name": null,
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m6",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": null,
+        "showTimer": null,
+        "showQuestion": null,
+        "videoFit": null,
+        "defaultSelection": null,
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "type": "simpleVideo"
+    },
+    "end7": {
+      "id": "end7",
+      "position": {
+        "x": 1110.0,
+        "y": 526.0
+      },
+      "width": 230.0,
+      "name": null,
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m7",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": null,
+        "showTimer": null,
+        "showQuestion": null,
+        "videoFit": null,
+        "defaultSelection": null,
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "type": "simpleVideo"
+    },
+    "lost": {
+      "id": "lost",
+      "position": {
+        "x": 1110.0,
+        "y": 802.0
+      },
+      "width": 230.0,
+      "name": "Unreachable",
+      "swatch": 0,
+      "isExpanded": false,
+      "videoId": "m8",
+      "overrides": {
+        "selectionTimeMs": null,
+        "pauseOnEnd": null,
+        "showTimer": null,
+        "showQuestion": null,
+        "videoFit": null,
+        "defaultSelection": null,
+        "musicTrackId": null,
+        "choiceScreenId": null
+      },
+      "type": "simpleVideo"
+    }
+  },
+  "edges": [
+    {
+      "from": {
+        "nodeId": "origin",
+        "port": "next"
+      },
+      "to": {
+        "nodeId": "q1",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "q1",
+        "port": "q1.1"
+      },
+      "to": {
+        "nodeId": "q2",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "q1",
+        "port": "q1.2"
+      },
+      "to": {
+        "nodeId": "loop",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "q1",
+        "port": "q1.3"
+      },
+      "to": {
+        "nodeId": "q4",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "loop",
+        "port": "next"
+      },
+      "to": {
+        "nodeId": "q1",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "q2",
+        "port": "q2.1"
+      },
+      "to": {
+        "nodeId": "end5",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "q2",
+        "port": "q2.2"
+      },
+      "to": {
+        "nodeId": "end6",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "q4",
+        "port": "q4.1"
+      },
+      "to": {
+        "nodeId": "end6",
+        "port": "in"
+      },
+      "kind": "flow"
+    },
+    {
+      "from": {
+        "nodeId": "q4",
+        "port": "q4.2"
+      },
+      "to": {
+        "nodeId": "end7",
+        "port": "in"
+      },
+      "kind": "flow"
+    }
+  ],
+  "media": [
+    {
+      "id": "m1",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_01.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_01.mp4"
+    },
+    {
+      "id": "m2",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_02.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_02.mp4"
+    },
+    {
+      "id": "m3",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_03.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_03.mp4"
+    },
+    {
+      "id": "m4",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_04.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_04.mp4"
+    },
+    {
+      "id": "m5",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_05.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_05.mp4"
+    },
+    {
+      "id": "m6",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_06.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_06.mp4"
+    },
+    {
+      "id": "m7",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_07.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_07.mp4"
+    },
+    {
+      "id": "m8",
+      "path": "C:\\dev\\nutria\\maker\\samples\\media\\clip_08.mp4",
+      "subtitles": {},
+      "relativePath": "media\\clip_08.mp4"
+    }
+  ],
+  "variables": [],
+  "musicTracks": [],
+  "screens": [
+    {
+      "id": "menu",
+      "kind": "menu",
+      "music": null,
+      "name": null,
+      "backgroundId": null,
+      "elements": [
+        {
+          "id": "menu-1",
+          "kind": "title",
+          "x": 0.5,
+          "y": 0.22,
+          "width": 0.7,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "menu-2",
+          "kind": "description",
+          "x": 0.5,
+          "y": 0.34,
+          "width": 0.6,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "menu-3",
+          "kind": "start",
+          "x": 0.5,
+          "y": 0.55,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "menu-4",
+          "kind": "load",
+          "x": 0.5,
+          "y": 0.65,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "menu-5",
+          "kind": "settings",
+          "x": 0.5,
+          "y": 0.75,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "menu-6",
+          "kind": "quit",
+          "x": 0.5,
+          "y": 0.8500000000000001,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        }
+      ],
+      "fadeInMs": 400,
+      "fadeOutMs": 300,
+      "entrance": "fade",
+      "effects": []
+    },
+    {
+      "id": "choice",
+      "kind": "choice",
+      "music": null,
+      "name": null,
+      "backgroundId": null,
+      "elements": [
+        {
+          "id": "choice-1",
+          "kind": "question",
+          "x": 0.5,
+          "y": 0.42,
+          "width": 0.8,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "choice-2",
+          "kind": "choices",
+          "x": 0.5,
+          "y": 0.68,
+          "width": 0.5,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "choice-3",
+          "kind": "timer",
+          "x": 0.5,
+          "y": 0.94,
+          "width": 0.6,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        }
+      ],
+      "fadeInMs": 400,
+      "fadeOutMs": 300,
+      "entrance": "fade",
+      "effects": []
+    },
+    {
+      "id": "pause",
+      "kind": "pause",
+      "music": null,
+      "name": null,
+      "backgroundId": null,
+      "elements": [
+        {
+          "id": "pause-1",
+          "kind": "title",
+          "x": 0.5,
+          "y": 0.2,
+          "width": 0.7,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "pause-2",
+          "kind": "resume",
+          "x": 0.5,
+          "y": 0.38,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "pause-3",
+          "kind": "save",
+          "x": 0.5,
+          "y": 0.47,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "pause-4",
+          "kind": "load",
+          "x": 0.5,
+          "y": 0.56,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "pause-5",
+          "kind": "settings",
+          "x": 0.5,
+          "y": 0.65,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "pause-6",
+          "kind": "mainMenu",
+          "x": 0.5,
+          "y": 0.74,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "pause-7",
+          "kind": "quit",
+          "x": 0.5,
+          "y": 0.83,
+          "width": 0.28,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        }
+      ],
+      "fadeInMs": 400,
+      "fadeOutMs": 300,
+      "entrance": "fade",
+      "effects": []
+    },
+    {
+      "id": "subtitles",
+      "kind": "subtitles",
+      "music": null,
+      "name": null,
+      "backgroundId": null,
+      "elements": [
+        {
+          "id": "subtitles-1",
+          "kind": "caption",
+          "x": 0.5,
+          "y": 0.88,
+          "width": 0.8,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        }
+      ],
+      "fadeInMs": 400,
+      "fadeOutMs": 300,
+      "entrance": "fade",
+      "effects": []
+    },
+    {
+      "id": "settings",
+      "kind": "settings",
+      "music": null,
+      "name": null,
+      "backgroundId": null,
+      "elements": [
+        {
+          "id": "settings-1",
+          "kind": "title",
+          "x": 0.5,
+          "y": 0.18,
+          "width": 0.7,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "settings-2",
+          "kind": "volume",
+          "x": 0.5,
+          "y": 0.4,
+          "width": 0.4,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "settings-3",
+          "kind": "subtitles",
+          "x": 0.5,
+          "y": 0.53,
+          "width": 0.4,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "settings-4",
+          "kind": "fullScreen",
+          "x": 0.5,
+          "y": 0.66,
+          "width": 0.4,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "settings-5",
+          "kind": "back",
+          "x": 0.5,
+          "y": 0.85,
+          "width": 0.22,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        }
+      ],
+      "fadeInMs": 400,
+      "fadeOutMs": 300,
+      "entrance": "fade",
+      "effects": []
+    },
+    {
+      "id": "saves",
+      "kind": "saves",
+      "music": null,
+      "name": null,
+      "backgroundId": null,
+      "elements": [
+        {
+          "id": "saves-1",
+          "kind": "title",
+          "x": 0.5,
+          "y": 0.18,
+          "width": 0.7,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "saves-2",
+          "kind": "saves",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 0.45,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        },
+        {
+          "id": "saves-3",
+          "kind": "back",
+          "x": 0.5,
+          "y": 0.85,
+          "width": 0.22,
+          "styleId": null,
+          "text": null,
+          "gap": 0.015,
+          "layout": "vertical",
+          "timerMode": "toStart",
+          "thickness": 0.012,
+          "rotation": 0.0,
+          "linkId": null
+        }
+      ],
+      "fadeInMs": 400,
+      "fadeOutMs": 300,
+      "entrance": "fade",
+      "effects": []
+    }
+  ],
+  "styles": [
+    {
+      "id": "heading",
+      "name": "Heading",
+      "fontSize": 0.09,
+      "bold": true,
+      "fontId": null,
+      "builtInFont": "manrope",
+      "textColor": 4294967295,
+      "backgroundColor": 4278190080,
+      "backgroundOpacity": 0.0,
+      "radius": 0.0,
+      "padding": 0.01,
+      "blur": 0.0
+    },
+    {
+      "id": "text",
+      "name": "Text",
+      "fontSize": 0.035,
+      "bold": false,
+      "fontId": null,
+      "builtInFont": "inter",
+      "textColor": 4294967295,
+      "backgroundColor": 4278190080,
+      "backgroundOpacity": 0.0,
+      "radius": 0.0,
+      "padding": 0.01,
+      "blur": 0.0
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "fontSize": 0.045,
+      "bold": false,
+      "fontId": null,
+      "builtInFont": "inter",
+      "textColor": 4294967295,
+      "backgroundColor": 4278190080,
+      "backgroundOpacity": 0.55,
+      "radius": 0.015,
+      "padding": 0.015,
+      "blur": 0.0
+    },
+    {
+      "id": "subtitle",
+      "name": "Subtitles",
+      "fontSize": 0.042,
+      "bold": false,
+      "fontId": null,
+      "builtInFont": "inter",
+      "textColor": 4294967295,
+      "backgroundColor": 4278190080,
+      "backgroundOpacity": 0.6,
+      "radius": 0.008,
+      "padding": 0.008,
+      "blur": 0.0
+    },
+    {
+      "id": "panel",
+      "name": "Panel",
+      "fontSize": 0.035,
+      "bold": false,
+      "fontId": null,
+      "builtInFont": "inter",
+      "textColor": 4294967295,
+      "backgroundColor": 4278190080,
+      "backgroundOpacity": 0.7,
+      "radius": 0.015,
+      "padding": 0.015,
+      "blur": 0.0
+    }
+  ],
+  "voting": {
+    "enabled": false,
+    "waitForVotes": true,
+    "decision": "everyoneVoted",
+    "ties": "automatic"
+  }
+}
