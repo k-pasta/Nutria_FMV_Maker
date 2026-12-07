@@ -2,7 +2,7 @@
 
 The node editor of Nutria FMV. For what the project is, see the
 [repository README](../README.md) and the
-[documentation](https://rigascg.com/nutriafmvdocs/).
+[documentation](https://nutria.rigascg.com/docs/).
 
 ## Development
 

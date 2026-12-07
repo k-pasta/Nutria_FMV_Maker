@@ -24,5 +24,5 @@ Found a bug? [Open an issue](https://github.com/k-pasta/Nutria_FMV_Maker/issues)
 
 ## More
 
-- [Documentation](https://rigascg.com/nutriafmvdocs/)
+- [Documentation](https://nutria.rigascg.com/docs/)
 - Working on the code: [nutria_fmv_maker/README.md](nutria_fmv_maker/README.md)

@@ -5,4 +5,4 @@ const kAppVersion = '0.1';
 const kAppVersionSuffix = '-alpha';
 
 final kGitHubUrl = Uri.parse('https://github.com/k-pasta/Nutria_FMV_Maker');
-final kDocumentationUrl = Uri.parse('http://rigascg.com/nutriafmvdocs/');
+final kDocumentationUrl = Uri.parse('https://nutria.rigascg.com/docs/');
