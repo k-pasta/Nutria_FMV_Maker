@@ -7,7 +7,7 @@ WORKDIR /src
 COPY packages/nutria_fmv_protocol packages/nutria_fmv_protocol
 COPY server server
 WORKDIR /src/server
-RUN dart pub get && dart compile exe bin/server.dart -o /out/server
+RUN mkdir -p /out && dart pub get && dart compile exe bin/server.dart -o /out/server
 
 # Only the compiled program, what it needs to run, and the phone page.
 FROM scratch
