@@ -1419,7 +1419,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuBarHelp => 'Aide';
 
   @override
-  String get menuBarView => 'Afficage';
+  String get menuBarView => 'Affichage';
 
   @override
   String get menuBarPlay => 'Lecture';

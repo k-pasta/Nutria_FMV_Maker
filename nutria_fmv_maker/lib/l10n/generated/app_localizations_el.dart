@@ -1383,7 +1383,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get fileExportProject => 'Εξαγωγή έργου';
 
   @override
-  String get fileLoadProject => 'Άνοιγμα ';
+  String get fileLoadProject => 'Άνοιγμα Πρότζεκτ';
 
   @override
   String get fileNewProject => 'Νέο Πρότζεκτ';

@@ -1614,7 +1614,7 @@ projects list to the File menu.
   a notice. "Clear the List" empties it.
 - **Not tried yet in the real app** (only in widget tests): the video
   inside the Maker's window, full screen, and the corner's look.
-- **Noticed, not changed:** the French View menu is spelled "Afficage"
-  (Affichage), and the Greek "Load Project" is "Άνοιγμα " with a trailing
-  space.
+- **Translation fixes (afterwards):** the French View menu was spelled
+  "Afficage", now "Affichage"; the Greek "Load Project" was a cut-off
+  "Άνοιγμα ", now "Άνοιγμα Πρότζεκτ" like the Save items.
 
