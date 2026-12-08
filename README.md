@@ -2,6 +2,8 @@
 
 **Nutria FMV Maker** is a free and open-source editor for interactive movies: branching video stories where the viewer chooses what happens. You connect videos in a node graph, design the menus and answer screens, and export a story for [Nutria FMV Player](https://github.com/k-pasta/Nutria_FMV_Player), or as a game of its own for Windows. It's published under the **GPLv3 license**.
 
+Website, downloads and documentation: **[nutria.rigascg.com](https://nutria.rigascg.com)**
+
 **This is an alpha.** Things can break and change. Keep backups: a newer alpha may not open projects exactly as you left them, and an older one can't open newer projects.
 
 ## Install
