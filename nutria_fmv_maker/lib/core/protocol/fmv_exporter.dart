@@ -356,6 +356,9 @@ FmvMenuScreen fmvScreenOf(ProjectDocument document, ScreenDesign screen) {
                     _ => null,
                   }
                 : null,
+            image: e.kind == ScreenElementKind.image
+                ? document.mediaById(e.imageId)?.path
+                : null,
             style: FmvScreenStyle(
               fontSize: style.fontSize,
               bold: style.bold,

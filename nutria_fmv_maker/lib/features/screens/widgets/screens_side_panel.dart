@@ -123,77 +123,90 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
       );
     }
 
-    Widget addButton(ScreenKind kind, String label) => NutriaButton(
-      onTap: () => screenEditor.addScreen(
-        kind,
-        t.screenNewScreenName(
-          screenKindLabel(kind, t),
-          doc.screensOf(kind).length + 1,
-        ),
+    // The last screen of a kind that can have several, and the last style,
+    // share their line with a square + that adds another, like a branched
+    // node's last answer.
+    Widget withAdd(Widget entry, String tooltip, VoidCallback onAdd) => Row(
+      children: [
+        Expanded(child: entry),
+        SizedBox(width: theme.dPanelPadding / 2),
+        NutriaButton.icon(icon: Icons.add, tooltip: tooltip, onTap: onAdd),
+      ],
+    );
+    void addScreen(ScreenKind kind) => screenEditor.addScreen(
+      kind,
+      t.screenNewScreenName(
+        screenKindLabel(kind, t),
+        doc.screensOf(kind).length + 1,
       ),
-      child: NutriaText(text: '+ $label'),
+    );
+    String? addTooltip(ScreenKind kind) => switch (kind) {
+      ScreenKind.choice => t.screenNewChoiceScreen,
+      ScreenKind.credits => t.screenNewCreditsScreen,
+      _ => null,
+    };
+
+    Widget styleEntry(ScreenStyle style) => _ListEntry(
+      label: style.name,
+      detail: t.screenStyleUses(doc.usesOfStyle(style.id)),
+      selected: style.id == (elementStyle ?? selectedStyle),
+      renaming: _renaming == ('style', style.id),
+      renameHint: t.screenRenameHint,
+      onRenamed: (name) =>
+          screenEditor.renameStyle(style.id, name, mergeKey: _renameSession),
+      onRenameDone: _stopRenaming,
+      // With an element selected, clicking a style gives it that style;
+      // otherwise it picks the style to edit.
+      onTap: () {
+        final element = ref.read(selectedScreenElementProvider);
+        if (element != null) {
+          screenEditor.setElementStyle(element, style.id);
+        } else {
+          ref.read(selectedScreenStyleProvider.notifier).select(style.id);
+        }
+      },
+      onDoubleTap: () => _rename('style', style.id),
+      menu: [
+        NutriaContextMenuItem(
+          icon: Icons.edit,
+          label: t.screenRename,
+          onSelected: () => _rename('style', style.id),
+        ),
+        if (!ScreenOps.isBuiltInStyle(style.id))
+          NutriaContextMenuItem(
+            icon: Icons.delete,
+            label: t.screenDeleteStyle,
+            onSelected: () => screenEditor.removeStyle(style.id),
+          ),
+      ],
+      onMenuOpenChanged: menuOpen,
     );
 
     final collapsed = ref.watch(collapsedDesignGroupsProvider);
     final rows = <Widget>[
       DesignGroupHeader(groupKey: 'screens', text: t.screenScreens),
       if (!collapsed.contains('screens'))
-        for (final kind in ScreenKind.values) ...[
-          for (final s in doc.screensOf(kind)) screenEntry(s),
-          if (kind == ScreenKind.choice)
-            addButton(kind, t.screenNewChoiceScreen),
-          if (kind == ScreenKind.credits)
-            addButton(kind, t.screenNewCreditsScreen),
-        ],
-      DesignGroupHeader(groupKey: 'styles', text: t.screenStyles),
-      if (!collapsed.contains('styles')) ...[
-        for (final style in doc.styles)
-          _ListEntry(
-            label: style.name,
-            detail: t.screenStyleUses(doc.usesOfStyle(style.id)),
-            selected: style.id == (elementStyle ?? selectedStyle),
-            renaming: _renaming == ('style', style.id),
-            renameHint: t.screenRenameHint,
-            onRenamed: (name) => screenEditor.renameStyle(
-              style.id,
-              name,
-              mergeKey: _renameSession,
-            ),
-            onRenameDone: _stopRenaming,
-            // With an element selected, clicking a style gives it that style;
-            // otherwise it picks the style to edit.
-            onTap: () {
-              final element = ref.read(selectedScreenElementProvider);
-              if (element != null) {
-                screenEditor.setElementStyle(element, style.id);
-              } else {
-                ref.read(selectedScreenStyleProvider.notifier).select(style.id);
-              }
+        for (final kind in ScreenKind.values)
+          for (final (i, s) in doc.screensOf(kind).indexed)
+            switch (addTooltip(kind)) {
+              final tooltip? when i == doc.screensOf(kind).length - 1 =>
+                withAdd(screenEntry(s), tooltip, () => addScreen(kind)),
+              _ => screenEntry(s),
             },
-            onDoubleTap: () => _rename('style', style.id),
-            menu: [
-              NutriaContextMenuItem(
-                icon: Icons.edit,
-                label: t.screenRename,
-                onSelected: () => _rename('style', style.id),
+      DesignGroupHeader(groupKey: 'styles', text: t.screenStyles),
+      if (!collapsed.contains('styles'))
+        for (final (i, style) in doc.styles.indexed)
+          if (i == doc.styles.length - 1)
+            withAdd(
+              styleEntry(style),
+              t.screenNewStyle,
+              () => screenEditor.addStyle(
+                t.screenNewStyleName(doc.styles.length + 1),
+                fromId: elementStyle ?? selectedStyle ?? 'button',
               ),
-              if (!ScreenOps.isBuiltInStyle(style.id))
-                NutriaContextMenuItem(
-                  icon: Icons.delete,
-                  label: t.screenDeleteStyle,
-                  onSelected: () => screenEditor.removeStyle(style.id),
-                ),
-            ],
-            onMenuOpenChanged: menuOpen,
-          ),
-        NutriaButton(
-          onTap: () => screenEditor.addStyle(
-            t.screenNewStyleName(doc.styles.length + 1),
-            fromId: elementStyle ?? selectedStyle ?? 'button',
-          ),
-          child: NutriaText(text: '+ ${t.screenNewStyle}'),
-        ),
-      ],
+            )
+          else
+            styleEntry(style),
       DesignGroupHeader(groupKey: 'presets', text: t.screenPresets),
       if (!collapsed.contains('presets'))
         for (final preset in ScreenPreset.values)

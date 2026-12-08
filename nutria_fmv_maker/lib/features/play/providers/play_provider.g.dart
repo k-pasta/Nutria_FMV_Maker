@@ -92,7 +92,7 @@ final class PlayModeProvider extends $NotifierProvider<PlayMode, PlaySession?> {
   }
 }
 
-String _$playModeHash() => r'ee4fc9cfabd7c6fde9b9aaf66639c47c2bfbeb15';
+String _$playModeHash() => r'e1dd19d4ef776e40b57da25b47863c6681ddae18';
 
 /// The play session, or `null` while editing.
 

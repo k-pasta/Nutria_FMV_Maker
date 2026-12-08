@@ -157,16 +157,32 @@
   },
   "dialogExportAnyway": "Export Anyway",
   "exportHow": "How should the story be exported?",
-  "exportFolder": "Folder with media",
-  "exportFolderDetail": "The .fmv and a media folder next to it with copies of the files. Move or share the folder as it is.",
-  "exportRelative": "Story file only",
-  "exportRelativeDetail": "Just the .fmv, pointing to the files where they are (relative paths). Files on another drive are copied into media.",
-  "exportBundle": "One bundle file (.fmvpack)",
-  "exportBundleDetail": "The story and all its files in one file, which the Player plays as it is (it's an uncompressed zip).",
-  "exportGame": "A game for Windows",
-  "exportGameDetail": "A folder with the story's own program (.exe), which plays it without the Player. Copy or share the whole folder.",
+  "exportHelp": "The ways to export, explained (documentation)",
+  "exportGameUnavailable": "Not included in this copy of the Maker",
+  "docsHelpOn": "Help: {area}",
+  "@docsHelpOn": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "docsMenuBar": "Menu Bar",
+  "docsStoryGraph": "Story Graph",
+  "docsScreenDesigner": "Screen Designer",
+  "docsInspector": "Inspector",
+  "docsStatusBar": "Status Bar",
+  "docsExporting": "Exporting",
+  "exportFolder": ".fmv + media",
+  "exportFolderDetail": "A folder containing the project settings and all used media",
+  "exportRelative": ".fmv",
+  "exportRelativeDetail": "The project settings only",
+  "exportBundle": ".fmvpack",
+  "exportBundleDetail": "A single file bundling project settings and media",
+  "exportGame": ".exe",
+  "exportGameDetail": "A folder with a standalone player and the media",
   "exportGameNoRuntime": "This copy of the Maker doesn't include the Player's runtime, which games are made from.",
-  "exportGameZip": "Also make a .zip to share",
+  "exportGameZip": "Pack into a .zip file",
   "notifyGameExported": "Game exported: {name}",
   "@notifyGameExported": {
     "placeholders": {
@@ -514,6 +530,9 @@
   "screenPreviewSettings": "Preview Settings",
   "screenPercentNote": "Numbers are percentages of the screen: widths of its width, other sizes of its height.",
   "screenText": "Text",
+  "screenImage": "Image",
+  "screenPicture": "Image file",
+  "screenNoPicture": "None",
   "screenBackdrop": "Behind",
   "screenBackdropNone": "Nothing",
   "screenBackdropFrame": "Video player's frame",

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show AspectRatio, CustomPaint, EditableText;
@@ -54,6 +55,7 @@ void main() {
         ScreenKind.choice,
         ScreenKind.pause,
         ScreenKind.subtitles,
+        ScreenKind.credits,
         // The classic menu has Settings and Load, so these come along.
         ScreenKind.settings,
         ScreenKind.saves,
@@ -171,7 +173,7 @@ void main() {
     final project = exportFmv(doc).project;
     final node = project.nodes.values.firstWhere((n) => n.screen != null);
     expect(node.screen, 'big');
-    expect(project.screens.keys, ['big']);
+    expect(project.screens.keys, ['big', 'credits']);
     expect(project.choiceScreenOf(node), same(project.screens['big']));
 
     // Deleting the screen sends its nodes back to the first one.
@@ -244,6 +246,8 @@ void main() {
       ),
     );
     final target = stage.topLeft + Offset(stage.width / 4, stage.height / 4);
+    removeMenuCredits(c);
+    await tester.pumpAndSettle();
     final from = tester.getCenter(find.text('+ Credits'));
     final gesture = await tester.startGesture(
       from,
@@ -282,7 +286,7 @@ void main() {
     c.read(editorViewProvider.notifier).show(EditorView.screens);
     c.read(panelLayoutProvider.notifier).showSection(LeftPanelSection.screen);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('+ New Choice Screen'));
+    await tester.tap(find.byTooltip('New Choice Screen'));
     await tester.pumpAndSettle();
     final screen = c.read(designedScreenProvider);
     expect(screen.kind, ScreenKind.choice);
@@ -339,6 +343,7 @@ void main() {
     final c = await pumpApp(tester);
     c.read(editorViewProvider.notifier).show(EditorView.screens);
     c.read(panelLayoutProvider.notifier).showSection(LeftPanelSection.screen);
+    removeMenuCredits(c);
     c.read(screenEditorProvider).addElement(ScreenElementKind.credits);
     await tester.pumpAndSettle();
     final before = c.read(projectDocumentProvider).styles;
@@ -378,6 +383,8 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
     expect(find.byType(ScreensView), findsOneWidget);
+    removeMenuCredits(c);
+    await tester.pumpAndSettle();
     final count = c
         .read(projectDocumentProvider)
         .screenOf(ScreenKind.menu)
@@ -419,4 +426,15 @@ void main() {
       hasLength(count),
     );
   });
+}
+
+/// Takes the Credits button off the main menu (new projects have one), so
+/// the tray offers it.
+void removeMenuCredits(ProviderContainer c) {
+  final button = c
+      .read(projectDocumentProvider)
+      .screenOf(ScreenKind.menu)
+      .elements
+      .firstWhere((e) => e.kind == ScreenElementKind.credits);
+  c.read(screenEditorProvider).removeElement(button.id);
 }

@@ -1,4 +1,5 @@
 // Right-click menu over any area, with items supplied by the caller.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -26,6 +27,48 @@ class NutriaContextMenuItem {
   final VoidCallback? onSelected;
 
   bool get isDivider => onSelected == null;
+}
+
+/// Adds [items] to the end of every right-click menu opened inside [child]
+/// (after a line), and is the whole menu where nothing inside has one of
+/// its own (empty space, buttons): e.g. a link to the page of the
+/// documentation about that area. The nearest one counts.
+class NutriaMenuExtras extends StatelessWidget {
+  const NutriaMenuExtras({
+    super.key,
+    required this.items,
+    required this.child,
+    this.onOpenChanged,
+  });
+
+  final List<NutriaContextMenuItem> items;
+  final Widget child;
+  final ValueChanged<bool>? onOpenChanged;
+
+  static List<NutriaContextMenuItem> _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_MenuExtrasScope>()?.items ??
+      const [];
+
+  @override
+  Widget build(BuildContext context) => _MenuExtrasScope(
+    items: items,
+    child: NutriaContextMenuArea(
+      behavior: HitTestBehavior.opaque,
+      itemsAt: (_) => const [],
+      onOpenChanged: onOpenChanged,
+      child: child,
+    ),
+  );
+}
+
+class _MenuExtrasScope extends InheritedWidget {
+  const _MenuExtrasScope({required this.items, required super.child});
+
+  final List<NutriaContextMenuItem> items;
+
+  @override
+  bool updateShouldNotify(_MenuExtrasScope oldWidget) =>
+      !identical(items, oldWidget.items);
 }
 
 /// Wraps [child]; right-clicking it opens a menu of the items [itemsAt]
@@ -80,10 +123,27 @@ class _NutriaContextMenuAreaState extends State<NutriaContextMenuArea>
     super.dispose();
   }
 
+  /// Whether a menu opened on the right-click being handled now: an area
+  /// that opens on raw pointer events ([fromPointerEvents]) does so before
+  /// the areas around it hear the click as a gesture, and they mustn't open
+  /// a second menu.
+  static bool _openedThisClick = false;
+
   void _open(Offset localPosition, Offset globalPosition) {
+    if (_openedThisClick) return;
     _close();
-    final items = widget.itemsAt(localPosition);
+    final own = widget.itemsAt(localPosition);
+    final extras = NutriaMenuExtras._of(context);
+    final items = [
+      ...own,
+      if (own.isNotEmpty && extras.isNotEmpty)
+        const NutriaContextMenuItem.divider(),
+      ...extras,
+    ];
     if (items.isEmpty) return;
+    _openedThisClick = true;
+    // The gestures hear the click in the same event, before this runs.
+    scheduleMicrotask(() => _openedThisClick = false);
     _entry = OverlayEntry(
       builder: (_) =>
           _menuOverlay(context.appTheme, globalPosition, items, _close),

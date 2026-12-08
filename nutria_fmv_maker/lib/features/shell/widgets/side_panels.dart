@@ -2,9 +2,11 @@
 // designer's lists) panels around the canvas.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nutria_fmv_maker/app/app_info.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screen_panel.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
+import 'package:nutria_fmv_maker/features/shell/widgets/docs_area.dart';
 import 'package:nutria_fmv_maker/features/shell/widgets/left_panel.dart';
 import 'package:nutria_fmv_maker/features/video_preview/widgets/video_preview_panel.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -36,8 +38,14 @@ class SidePanels extends ConsumerWidget {
       left: const LeftPanel(),
       // The screen designer's inspector: the selected element or style.
       right: ref.watch(editorViewProvider) == EditorView.screens
-          ? const ScreenPanel(inspector: true)
-          : const VideoPreviewPanel(),
+          ? const DocsArea(
+              page: DocPage.designerInspector,
+              child: ScreenPanel(inspector: true),
+            )
+          : const DocsArea(
+              page: DocPage.graphInspector,
+              child: VideoPreviewPanel(),
+            ),
     );
   }
 }

@@ -217,6 +217,7 @@ class AppCommands {
     if (!_context.mounted) return;
     final choice = await showExportModeDialog(
       _context,
+      onHelp: () => openDocs(DocPage.exporting),
       game: Platform.isWindows
           ? _ref.read(gameRuntimeProvider).folder != null
           : null,
@@ -491,5 +492,8 @@ class AppCommands {
       _ref.read(overlayProvider.notifier).showModal(AppModal.about);
 
   Future<void> openDocumentation() => launchUrl(kDocumentationUrl);
+
+  /// Opens the documentation's [page] in the browser.
+  Future<void> openDocs(DocPage page) => launchUrl(page.url);
   Future<void> openGitHub() => launchUrl(kGitHubUrl);
 }

@@ -23,6 +23,7 @@ const kScreenTexts = {
   'off': 'Off',
   'noSaves': 'No saved games',
   'text': 'Text',
+  'image': 'Image',
   'caption': 'Subtitles',
 };
 

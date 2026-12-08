@@ -24,6 +24,7 @@ class ScreenView extends StatelessWidget {
     required this.content,
     this.background,
     this.fontFamilyOf,
+    this.imageOf,
     this.decorate,
     this.visibility = 1,
     this.animate = true,
@@ -39,6 +40,10 @@ class ScreenView extends StatelessWidget {
   /// The family a font file (a style's `font`) is loaded under, or `null`
   /// while it isn't (the text then uses the style's built-in font).
   final String? Function(String path)? fontFamilyOf;
+
+  /// The picture of an "image" element (its `image` path), filling the
+  /// width it's given at its own proportions; `null` draws none.
+  final Widget Function(String path)? imageOf;
 
   /// See [ScreenElementDecorator].
   final ScreenElementDecorator? decorate;
@@ -118,6 +123,7 @@ class ScreenView extends StatelessWidget {
           screen: size,
           content: content,
           fontFamilyOf: fontFamilyOf,
+          imageOf: imageOf,
           wiggle: wiggle,
         );
         if (element.kind == 'choices' && element.layout.fillsScreen) {
@@ -183,6 +189,7 @@ class ScreenView extends StatelessWidget {
       'fullScreen' => content.fullScreen != null,
       'saves' => true,
       'text' => element.text?.trim().isNotEmpty ?? false,
+      'image' => element.image != null && imageOf != null,
       'caption' => content.caption?.trim().isNotEmpty ?? false,
       final kind => kScreenButtonKinds.contains(kind),
     };

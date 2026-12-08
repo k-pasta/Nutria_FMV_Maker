@@ -9,11 +9,30 @@ import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 
 void main() {
-  ProjectDocument withCredits() => ProjectDocument.empty().addScreenElement(
-    'menu',
-    'cred',
-    ScreenElementKind.credits,
-  );
+  /// A new project whose menu's Credits button ('cred') opens nothing.
+  ProjectDocument withCredits() {
+    final doc = ProjectDocument.empty();
+    final linked = doc
+        .screenOf(ScreenKind.menu)
+        .elements
+        .firstWhere((e) => e.kind == ScreenElementKind.credits);
+    return doc
+        .removeScreenElement(linked.id)
+        .addScreenElement('menu', 'cred', ScreenElementKind.credits);
+  }
+
+  test("a new project: its menu's Credits button opens its credits "
+      'screen, "Made with Nutria FMV"', () {
+    final export = exportFmv(ProjectDocument.empty());
+    final button = export.project.menuScreen.elements.firstWhere(
+      (e) => e.kind == 'credits',
+    );
+    expect(button.screen, ScreenKind.credits.defaultId);
+    expect(
+      export.project.screens[button.screen]!.elements.map((e) => e.text),
+      contains(kMadeWithNutriaFmv),
+    );
+  });
 
   test('an unlinked Credits button is an export problem', () {
     final export = exportFmv(withCredits());

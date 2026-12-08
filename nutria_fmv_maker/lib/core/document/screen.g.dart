@@ -56,6 +56,7 @@ _ScreenElement _$ScreenElementFromJson(Map<String, dynamic> json) =>
       thickness: (json['thickness'] as num?)?.toDouble() ?? 0.012,
       rotation: (json['rotation'] as num?)?.toDouble() ?? 0.0,
       linkId: json['linkId'] as String?,
+      imageId: json['imageId'] as String?,
     );
 
 Map<String, dynamic> _$ScreenElementToJson(_ScreenElement instance) =>
@@ -73,6 +74,7 @@ Map<String, dynamic> _$ScreenElementToJson(_ScreenElement instance) =>
       'thickness': instance.thickness,
       'rotation': instance.rotation,
       'linkId': instance.linkId,
+      'imageId': instance.imageId,
     };
 
 const _$ScreenElementKindEnumMap = {
@@ -95,6 +97,7 @@ const _$ScreenElementKindEnumMap = {
   ScreenElementKind.fullScreen: 'fullScreen',
   ScreenElementKind.saves: 'saves',
   ScreenElementKind.text: 'text',
+  ScreenElementKind.image: 'image',
   ScreenElementKind.caption: 'caption',
 };
 

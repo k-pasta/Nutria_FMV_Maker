@@ -130,6 +130,7 @@ class _LivePreview extends ConsumerWidget {
             screen: fmvScreenOf(doc, screen),
             background: ScreenBackground.of(doc, screen),
             fontFamilyOf: (path) => fonts[path],
+            imageOf: screenImage,
             content: ScreenContent(
               title: content.title,
               description: content.description,

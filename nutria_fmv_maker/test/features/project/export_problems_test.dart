@@ -88,7 +88,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('One bundle file (.fmvpack)'));
+    // A click beside the dialog closes it, exporting nothing.
+    expect(find.text('.fmvpack'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 450));
+    await tester.pumpAndSettle();
+    expect(find.text('.fmvpack'), findsNothing);
+    expect(files.lastExportStory, isNull);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('.fmvpack'));
     await tester.pumpAndSettle();
     expect(files.lastExportMode, ExportMode.bundle);
     expect(files.lastExportStory, contains('"media/intro.mp4"'));

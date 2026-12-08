@@ -38,8 +38,8 @@ List<String> _nextOf(ProjectDocument document, String nodeId) => [
 
 /// The imported files an export of [document] uses: the videos and
 /// subtitles of reachable nodes, the music tracks they pick (also through
-/// their defaults), and the backgrounds, fonts and music of the screens
-/// and the credits videos.
+/// their defaults), and the backgrounds, pictures, fonts and music of the
+/// screens and the credits videos.
 Set<String> usedMediaIds(ProjectDocument document) {
   final ids = <String>{};
   for (final nodeId in reachableNodeIds(document)) {
@@ -62,6 +62,7 @@ Set<String> usedMediaIds(ProjectDocument document) {
       if (element.kind == ScreenElementKind.credits) {
         if (element.linkId case final id?) ids.add(id);
       }
+      if (element.imageId case final id?) ids.add(id);
     }
     for (final element in screen.elements) {
       if (document.styleOf(element).fontId case final id?) ids.add(id);

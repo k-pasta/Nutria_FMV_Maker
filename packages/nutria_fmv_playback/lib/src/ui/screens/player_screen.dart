@@ -38,6 +38,7 @@ class PlayerScreen extends ConsumerWidget {
             ),
       background: backgroundOf(screen),
       fontFamilyOf: (path) => fonts[path],
+      imageOf: (path) => StoryImage(path: path),
       visibility: visibility,
     );
   }

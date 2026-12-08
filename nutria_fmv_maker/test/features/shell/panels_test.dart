@@ -15,6 +15,8 @@ import 'package:nutria_fmv_maker/features/project/providers/document_selectors.d
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
+import 'package:nutria_fmv_maker/features/shell/widgets/left_panel.dart';
+import 'package:nutria_fmv_maker/features/shell/widgets/status_bar.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
 
@@ -192,5 +194,36 @@ void main() {
     expect(c.read(overlayProvider).menuOpen, isTrue);
     overlays.setMenuOpen(false); // Edit
     expect(c.read(overlayProvider).menuOpen, isFalse);
+  });
+
+  testWidgets('right-clicking an area ends its menu with a link to its '
+      'documentation page', (tester) async {
+    await pumpApp(tester);
+    final status = tester.getRect(find.byType(StatusBar));
+    await rightClickAt(tester, status.center);
+    expect(find.text('Show All Notifications…'), findsOneWidget);
+    expect(find.text('Help: Status Bar'), findsOneWidget);
+    await tester.tapAt(const Offset(800, 400));
+    await tester.pumpAndSettle();
+
+    // Where nothing has a menu of its own (the bottom of the left panel).
+    final left = tester.getRect(find.byType(LeftPanel));
+    await rightClickAt(tester, left.bottomCenter - const Offset(0, 10));
+    expect(find.text('Help: Imported Media'), findsOneWidget);
+  });
+
+  testWidgets('the origin plays from the start; a video node, from itself', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    c.read(graphEditorProvider).addVideoNode(const Position(300, 0));
+    await tester.pumpAndSettle();
+    await rightClickAt(tester, tester.getCenter(find.text('Origin Node')));
+    expect(find.text('Play from Start'), findsOneWidget);
+    expect(find.text('Play from Here'), findsNothing);
+    await tester.tapAt(const Offset(800, 850));
+    await tester.pumpAndSettle();
+    await rightClickAt(tester, tester.getCenter(find.text(kNoVideo)));
+    expect(find.text('Play from Here'), findsOneWidget);
   });
 }

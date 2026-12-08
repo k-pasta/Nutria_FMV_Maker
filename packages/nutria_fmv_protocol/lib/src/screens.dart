@@ -400,6 +400,7 @@ class FmvScreenElement {
     this.rotation = 0,
     this.video,
     this.screen,
+    this.image,
     this.style = const FmvScreenStyle(),
   });
 
@@ -434,6 +435,12 @@ class FmvScreenElement {
   /// added after the first screens.)
   final String? screen;
 
+  /// "image": the picture it shows (a path, like a background), as wide as
+  /// the element and as high as the picture's proportions make it. (Added
+  /// after the first screens; older Players draw an image as a button
+  /// named "image".)
+  final String? image;
+
   final FmvScreenStyle style;
 
   Map<String, Object?> toJson() => {
@@ -449,6 +456,7 @@ class FmvScreenElement {
         if (rotation != 0) 'rotation': rotation,
         if (video != null) 'video': video,
         if (screen != null) 'screen': screen,
+        if (image != null) 'image': image,
         'style': style.toJson(),
       };
 
@@ -482,6 +490,7 @@ class FmvScreenElement {
       rotation: number(json['rotation'], 0),
       video: json['video'] is String ? json['video'] as String : null,
       screen: json['screen'] is String ? json['screen'] as String : null,
+      image: json['image'] is String ? json['image'] as String : null,
       style: FmvScreenStyle.fromJson(
         style is Map ? Map<String, Object?>.from(style) : const {},
       ),

@@ -147,6 +147,7 @@ class ScreenStage extends ConsumerWidget {
                           setup: ref.watch(previewSetupProvider),
                         ),
                         fontFamilyOf: (path) => fonts[path],
+                        imageOf: screenImage,
                         // Still while designing; the preview plays it.
                         animate: false,
                         decorate: (i, element, child) {
@@ -214,6 +215,14 @@ class ScreenStage extends ConsumerWidget {
     );
   }
 }
+
+/// The picture of an image element, from its file (nothing if it can't be
+/// read).
+Widget screenImage(String path) => Image.file(
+  File(path),
+  fit: BoxFit.contain,
+  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+);
 
 /// A screen's background: an image, or a video's thumbnail.
 class ScreenBackground extends ConsumerWidget {

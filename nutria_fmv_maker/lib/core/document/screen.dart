@@ -50,7 +50,8 @@ enum ScreenKind {
 /// What a screen element is. The Player shows the title and description of
 /// the project and the question as text, [choices] as the answers, [timer]
 /// as a bar that runs down, [volume], [subtitles] and [fullScreen] as
-/// settings, [saves] as the saved games; the others are buttons.
+/// settings, [saves] as the saved games, [image] as a picture; the others
+/// are buttons.
 enum ScreenElementKind {
   title,
   description,
@@ -71,9 +72,13 @@ enum ScreenElementKind {
   fullScreen,
   saves,
 
-  /// The author's own text, not clickable. The only kind a screen can have
-  /// more than one of.
+  /// The author's own text, not clickable. A screen can have any number
+  /// of these and of [image]s.
   text,
+
+  /// A picture (an imported image) as wide as the element, at its own
+  /// proportions; not clickable.
+  image,
 
   /// Where subtitles show (on the subtitles screen), in their style.
   caption,
@@ -85,6 +90,7 @@ const kScreenElementKinds = {
   ScreenKind.credits: [
     ScreenElementKind.title,
     ScreenElementKind.text,
+    ScreenElementKind.image,
     ScreenElementKind.back,
   ],
   ScreenKind.menu: [
@@ -96,12 +102,14 @@ const kScreenElementKinds = {
     ScreenElementKind.credits,
     ScreenElementKind.quit,
     ScreenElementKind.text,
+    ScreenElementKind.image,
   ],
   ScreenKind.choice: [
     ScreenElementKind.question,
     ScreenElementKind.choices,
     ScreenElementKind.timer,
     ScreenElementKind.text,
+    ScreenElementKind.image,
   ],
   ScreenKind.pause: [
     ScreenElementKind.title,
@@ -112,6 +120,7 @@ const kScreenElementKinds = {
     ScreenElementKind.mainMenu,
     ScreenElementKind.quit,
     ScreenElementKind.text,
+    ScreenElementKind.image,
   ],
   ScreenKind.settings: [
     ScreenElementKind.title,
@@ -120,19 +129,21 @@ const kScreenElementKinds = {
     ScreenElementKind.fullScreen,
     ScreenElementKind.back,
     ScreenElementKind.text,
+    ScreenElementKind.image,
   ],
   ScreenKind.saves: [
     ScreenElementKind.title,
     ScreenElementKind.saves,
     ScreenElementKind.back,
     ScreenElementKind.text,
+    ScreenElementKind.image,
   ],
 };
 
 /// The elements a screen can't do without (a menu needs Start, an answer
 /// screen its answers, …). Every screen has one of each; they can't be
 /// removed, so the tray doesn't offer them. (A screen has at most one of
-/// every kind but [ScreenElementKind.text] anyway.)
+/// every kind but texts and images anyway.)
 const kRequiredScreenElements = {
   ScreenKind.subtitles: {ScreenElementKind.caption},
   ScreenKind.credits: {ScreenElementKind.back},
@@ -155,7 +166,11 @@ const kRequiredScreenElements = {
 /// Whether an element of [kind] is drawn with text (so its style's text
 /// size, weight and font apply).
 bool screenElementHasText(ScreenElementKind kind) =>
-    kind != ScreenElementKind.timer;
+    kind != ScreenElementKind.timer && kind != ScreenElementKind.image;
+
+/// Whether a screen can have any number of elements of [kind].
+bool screenElementRepeats(ScreenElementKind kind) =>
+    kind == ScreenElementKind.text || kind == ScreenElementKind.image;
 
 /// How elements look. Sizes are fractions of the screen height, so a style
 /// looks the same at every resolution.
@@ -238,6 +253,16 @@ const kDefaultScreenStyles = [
     radius: 0.015,
     padding: 0.015,
   ),
+  // The answers' timer: the bar in the text color, on a faint track.
+  ScreenStyle(
+    id: 'timer',
+    name: 'Timer',
+    fontSize: 0.03,
+    builtInFont: 'inter',
+    backgroundOpacity: 0.35,
+    radius: 0.004,
+    padding: 0.003,
+  ),
 ];
 
 /// The style an element of [kind] uses unless it has its own.
@@ -245,6 +270,7 @@ String defaultStyleIdFor(ScreenElementKind kind) => switch (kind) {
   ScreenElementKind.title => 'heading',
   ScreenElementKind.description || ScreenElementKind.question => 'text',
   ScreenElementKind.caption => 'subtitle',
+  ScreenElementKind.timer => 'timer',
   _ => 'button',
 };
 
@@ -284,6 +310,10 @@ abstract class ScreenElement with _$ScreenElement {
     /// [ScreenElementKind.credits]: what it opens, an imported video's id
     /// or a credits screen's id; `null` until linked (an export problem).
     String? linkId,
+
+    /// [ScreenElementKind.image]: the imported image it shows; `null` shows
+    /// nothing in the Player.
+    String? imageId,
   }) = _ScreenElement;
 
   factory ScreenElement.fromJson(Map<String, dynamic> json) =>

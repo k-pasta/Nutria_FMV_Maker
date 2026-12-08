@@ -1,19 +1,37 @@
-// The export's dialogs: how to export (a folder, relative paths, one
+// The export's dialogs: how to export (the .fmv only, with its media, one
 // bundle file or a game), and its progress while media are copied.
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_modal.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
 
 /// How to export, as picked in [showExportModeDialog]: [zip] is for a game.
 typedef ExportChoice = ({ExportMode mode, bool zip});
 
-/// Asks how to export; `null` if cancelled. A game is offered with
-/// [game]: `true` when it can be made, `false` (shown, with why not) when
-/// this copy of the Maker has no runtime, `null` (not shown) off Windows.
-Future<ExportChoice?> showExportModeDialog(BuildContext context, {bool? game}) {
+/// The order the ways to export are listed in: from the least to the most
+/// that goes with the story.
+const _modes = [
+  ExportMode.relative,
+  ExportMode.folder,
+  ExportMode.bundle,
+  ExportMode.game,
+];
+
+/// Asks how to export; `null` if cancelled (the x, Escape or a click
+/// outside). Each way is one line: what it makes and, beside it, in short,
+/// what is in it; [onHelp] opens the page that explains them in full. A
+/// game is offered with [game]: `true` when it can be made, `false` (shown,
+/// faded, with why not) when this copy of the Maker has no runtime, `null`
+/// (not shown) off Windows.
+Future<ExportChoice?> showExportModeDialog(
+  BuildContext context, {
+  bool? game,
+  required VoidCallback onHelp,
+}) {
   final t = AppLocalizations.of(context);
   String title(ExportMode mode) => switch (mode) {
     ExportMode.folder => t.exportFolder,
@@ -26,34 +44,48 @@ Future<ExportChoice?> showExportModeDialog(BuildContext context, {bool? game}) {
     ExportMode.relative => t.exportRelativeDetail,
     ExportMode.bundle => t.exportBundleDetail,
     ExportMode.game =>
-      game == true ? t.exportGameDetail : t.exportGameNoRuntime,
+      game == true ? t.exportGameDetail : t.exportGameUnavailable,
   };
   var zip = false;
-  return showDialog<ExportChoice>(
-    context: context,
-    barrierColor: context.appTheme.cDimmer,
+  return showNutriaModal<ExportChoice>(
+    context,
     builder: (context) {
       final theme = context.appTheme;
-      return Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: NutriaModal(
-          onClose: () => Navigator.of(context).pop(),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: StatefulBuilder(
-              builder: (context, setState) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  NutriaText(
-                    text: t.exportHow,
-                    state: NutriaTextState.accented,
-                  ),
-                  for (final mode in ExportMode.values)
-                    if (mode != ExportMode.game || game != null) ...[
-                      SizedBox(height: theme.dPanelPadding),
-                      _ModeOption(
+      return NutriaModal(
+        onClose: () => Navigator.of(context).pop(),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: StatefulBuilder(
+            builder: (context, setState) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: NutriaText(
+                        text: t.exportHow,
+                        state: NutriaTextState.accented,
+                      ),
+                    ),
+                    SizedBox(width: theme.dPanelPadding),
+                    NutriaButton.icon(
+                      icon: Icons.info_outline,
+                      tooltip: t.exportHelp,
+                      onTap: onHelp,
+                    ),
+                    // Room for the modal's close button.
+                    SizedBox(width: theme.dButtonHeight),
+                  ],
+                ),
+                for (final mode in _modes)
+                  if (mode != ExportMode.game || game != null) ...[
+                    SizedBox(height: theme.dPanelPadding),
+                    NutriaTooltip(
+                      message: mode == ExportMode.game && game != true
+                          ? t.exportGameNoRuntime
+                          : null,
+                      child: _ModeOption(
                         title: title(mode),
                         detail: detail(mode),
                         isDefault: mode == ExportMode.folder,
@@ -63,15 +95,15 @@ Future<ExportChoice?> showExportModeDialog(BuildContext context, {bool? game}) {
                                 context,
                               ).pop((mode: mode, zip: zip)),
                       ),
-                    ],
-                  if (game == true)
-                    _Check(
-                      label: t.exportGameZip,
-                      value: zip,
-                      onChanged: (v) => setState(() => zip = v),
                     ),
-                ],
-              ),
+                    if (mode == ExportMode.game && game == true)
+                      _Check(
+                        label: t.exportGameZip,
+                        value: zip,
+                        onChanged: (v) => setState(() => zip = v),
+                      ),
+                  ],
+              ],
             ),
           ),
         ),
@@ -100,7 +132,10 @@ class _Check extends StatelessWidget {
       child: GestureDetector(
         onTap: () => onChanged(!value),
         child: Padding(
-          padding: EdgeInsets.only(top: theme.dPanelPadding),
+          padding: EdgeInsets.only(
+            top: theme.dPanelPadding,
+            left: theme.dPanelPadding * 1.5,
+          ),
           child: Row(
             children: [
               Icon(
@@ -118,8 +153,9 @@ class _Check extends StatelessWidget {
   }
 }
 
-/// One way to export: its name and what it gives, as a card to click (the
-/// usual choice accented; one that can't be used, with no [onTap], faded).
+/// One way to export, as a line to click: what it makes, and what is in
+/// it (the usual choice accented; one that can't be used, with no [onTap],
+/// faded).
 class _ModeOption extends StatelessWidget {
   const _ModeOption({
     required this.title,
@@ -143,29 +179,32 @@ class _ModeOption extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.all(theme.dPanelPadding * 1.5),
+          height: theme.dButtonHeight * 1.4,
+          padding: EdgeInsets.symmetric(horizontal: theme.dPanelPadding * 1.5),
           decoration: BoxDecoration(
             color: isDefault ? theme.cAccent : theme.cButton,
             borderRadius: BorderRadius.circular(theme.dButtonBorderRadius),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+          child: Row(
             children: [
-              NutriaText(
-                text: title,
-                textStyle: NutriaTextStyle.bold,
-                state:
-                    state ??
-                    (enabled
-                        ? NutriaTextState.normal
-                        : NutriaTextState.inactive),
+              SizedBox(
+                width: 120,
+                child: NutriaText(
+                  text: title,
+                  textStyle: NutriaTextStyle.bold,
+                  state:
+                      state ??
+                      (enabled
+                          ? NutriaTextState.normal
+                          : NutriaTextState.inactive),
+                ),
               ),
-              NutriaText(
-                text: detail,
-                maxLines: 3,
-                sizeMultiplier: 0.85,
-                state: state ?? NutriaTextState.inactive,
+              Expanded(
+                child: NutriaText(
+                  text: detail,
+                  sizeMultiplier: 0.85,
+                  state: state ?? NutriaTextState.inactive,
+                ),
               ),
             ],
           ),
@@ -189,32 +228,27 @@ Future<T> runWithExportProgress<T>(
   Future<void>? shown;
   void onProgress(double done) {
     progress.value = done;
-    shown ??= showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: theme.cDimmer,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: NutriaModal(
-          onClose: () {},
-          child: SizedBox(
-            width: 320,
-            child: ValueListenableBuilder(
-              valueListenable: progress,
-              builder: (context, done, _) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  NutriaText(text: t.exportProgress((done * 100).round())),
-                  SizedBox(height: theme.dPanelPadding),
-                  LinearProgressIndicator(
-                    value: done,
-                    color: theme.cAccent,
-                    backgroundColor: theme.cDivider,
-                  ),
-                ],
-              ),
+    shown ??= showNutriaModal<void>(
+      context,
+      dismissible: false,
+      builder: (context) => NutriaModal(
+        onClose: () {},
+        child: SizedBox(
+          width: 320,
+          child: ValueListenableBuilder(
+            valueListenable: progress,
+            builder: (context, done, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NutriaText(text: t.exportProgress((done * 100).round())),
+                SizedBox(height: theme.dPanelPadding),
+                LinearProgressIndicator(
+                  value: done,
+                  color: theme.cAccent,
+                  backgroundColor: theme.cDivider,
+                ),
+              ],
             ),
           ),
         ),

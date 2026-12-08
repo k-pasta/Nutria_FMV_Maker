@@ -1618,3 +1618,68 @@ projects list to the File menu.
   "Afficage", now "Affichage"; the Greek "Load Project" was a cut-off
   "Άνοιγμα ", now "Άνοιγμα Πρότζεκτ" like the Save items.
 
+
+## Eighteenth round (2026-12-08): help links, export dialog, designer lists, images
+
+**Your requests:** placeholder documentation pages; no Play button at the top
+right; the origin's menu says Play from Start; short labels and tooltips
+instead of text under buttons, and a documentation link on right-click in
+every area; the export dialog as five short lines with an info button,
+closing on a click outside; designer lists like a branched node; a default
+credits screen; the timer's own style; images on screens.
+
+- **Documentation:** 23 placeholder pages in the website repository
+  (`docs/docs/`): getting started, the Maker (overview, menu bar, story
+  graph, nodes, inspector, screen designer and its inspector, the seven
+  sections, status bar, Play mode, exporting, shortcuts), the Player
+  (overview, audience voting), file formats, troubleshooting. Each has its
+  planned sections and a "To be written" note. English only; the Greek and
+  French sites show the English pages until translated. Built, not deployed
+  (`mkdocs gh-deploy` is yours). "Code examples" stays, under Reference.
+- **Help links:** right-click menus in an area end with "Help: <area>";
+  empty space and buttons, which had no menu, show just that. One page per
+  area, as you listed: menu bar, story graph, screen designer, inspector in
+  each view, each left-panel section, status bar. Node menus link to the
+  story graph's page (not the nodes page): the area decides. **Ask:** should
+  a node's menu link to the Nodes page instead?
+- **Play:** "Play from Here" only on video nodes; the origin has "Play from
+  Start"; logic and comment nodes have neither.
+- **Export dialog:** `.fmv`, `.fmv + media` (still the accented usual
+  choice), `.fmvpack`, `.exe`, each one line with a short description beside
+  it; "Pack into a .zip file" right under `.exe`, since it only applies to
+  games (zipping the folder an `.fmv + media` export went into could sweep
+  up unrelated files). Without a runtime, `.exe` is faded with "Not included
+  in this copy of the Maker", the full reason in its tooltip.
+  **Ask:** a .zip for `.fmv + media` too (it would export into a new
+  folder of its own)?
+- **Click outside:** every dialog (export, questions, progress excepted)
+  closes on a click beside it. The cause was Flutter's `Dialog`, whose
+  invisible surface covered nearly the whole window.
+- **"Too much text under buttons":** applied to the export dialog. I found
+  no other menu with descriptions under its items. Tell me where else you saw it.
+- **Designer lists:** one line per screen; the last answer screen, the last
+  credits screen and the last style share their line with a square +
+  (tooltip: what it adds). The layout presets are still full-width buttons:
+  they are the thing clicked, not an "add".
+- **Credits:** every project gets a credits screen (title, "Made with
+  Nutria FMV", Back), and the default menu layout has a Credits button
+  opening it (the menu buttons moved up to fit). Projects made before get
+  the screen when opened, but keep their own menu.
+- **Timer style:** a built-in "Timer" style (thin, a faint track), the
+  timer's default instead of Button. Older projects get it on opening; a
+  timer that was set to another style keeps it.
+- **Images:** a new element, any number per screen (like texts), on every
+  screen but subtitles: an imported image, as wide as the element at its own
+  proportions, no style. The `.fmv` gets an optional `image` path on the
+  element (a protocol addition; an older Player would draw it as a button
+  named "image"). The Player reads it like backgrounds, so bundles and
+  games carry it. **Ask:** PNG and the other image types the Maker imports
+  (JPG, WebP…) all work; you said PNG, so tell me if others should be refused.
+- **Rounded positions:** preset buttons were placed at sums like
+  0.6799999999999999; they're rounded to three decimals now.
+
+### Feedback asked for, not built
+
+- **Conditional answers** (a compare-like node on the answer's side, dashed
+  line, parented): see my reply in the conversation of 2026-12-08.
+- **A credits node:** see the same reply.

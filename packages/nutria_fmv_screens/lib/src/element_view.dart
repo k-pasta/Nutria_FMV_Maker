@@ -1,5 +1,5 @@
-// One element of a screen: a title, a text, a button, a value row, the
-// answers or the timer, in its style.
+// One element of a screen: a title, a text, a picture, a button, a value
+// row, the answers or the timer, in its style.
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -18,6 +18,7 @@ class ElementView extends StatelessWidget {
     required this.screen,
     required this.content,
     required this.fontFamilyOf,
+    this.imageOf,
     this.wiggle,
   });
 
@@ -25,6 +26,9 @@ class ElementView extends StatelessWidget {
   final Size screen;
   final ScreenContent content;
   final String? Function(String path)? fontFamilyOf;
+
+  /// See [ScreenView.imageOf].
+  final Widget Function(String path)? imageOf;
 
   /// Makes each answer drift on its own, or `null`.
   final FmvEffect? wiggle;
@@ -83,6 +87,12 @@ class ElementView extends StatelessWidget {
               : const SizedBox.shrink();
         }
         return _timer(left);
+      case 'image':
+        final path = element.image;
+        if (path == null || imageOf == null) {
+          return placeholder(content.text('image'));
+        }
+        return SizedBox(width: width, child: imageOf!(path));
       case 'caption':
         final value = content.caption;
         if (value == null || value.trim().isEmpty) {

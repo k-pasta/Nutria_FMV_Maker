@@ -82,7 +82,10 @@ List<_Place> _column(
   required double step,
   required double width,
 }) => [
-  for (final (i, kind) in kinds.indexed) _at(kind, x, top + i * step, width),
+  // Rounded: the sums aren't exact (0.6799999999999999), and they're written
+  // to files.
+  for (final (i, kind) in kinds.indexed)
+    _at(kind, x, ((top + i * step) * 1000).round() / 1000, width),
 ];
 
 const _pauseButtons = [
@@ -97,16 +100,17 @@ const _pauseButtons = [
 /// The elements of [preset].
 List<_Place> _presetPlaces(ScreenPreset preset) => switch (preset) {
   ScreenPreset.classicMenu => [
-    _at(ScreenElementKind.title, 0.5, 0.22, 0.7),
-    _at(ScreenElementKind.description, 0.5, 0.34, 0.6),
+    _at(ScreenElementKind.title, 0.5, 0.2, 0.7),
+    _at(ScreenElementKind.description, 0.5, 0.32, 0.6),
     ..._column(
       const [
         ScreenElementKind.start,
         ScreenElementKind.load,
         ScreenElementKind.settings,
+        ScreenElementKind.credits,
         ScreenElementKind.quit,
       ],
-      top: 0.55,
+      top: 0.48,
       step: 0.1,
       width: 0.28,
     ),
@@ -233,6 +237,10 @@ List<ScreenElement> _elementsOf(ScreenPreset preset, String Function() newId) =>
           layout: p.layout,
           styleId: p.styleId,
           text: p.text,
+          // A Credits button opens the credits screen every project has.
+          linkId: p.kind == ScreenElementKind.credits
+              ? ScreenKind.credits.defaultId
+              : null,
         ),
     ];
 
@@ -303,7 +311,8 @@ extension ScreenOps on ProjectDocument {
       _menusHave(const {ScreenElementKind.load, ScreenElementKind.save});
 
   /// The screens and elements a project must have: a main menu, an answer
-  /// screen of each kind and a pause menu; a settings screen once a menu
+  /// screen, a pause menu, the subtitles and a credits screen (which says
+  /// "Made with Nutria FMV" until the author changes it); a settings screen once a menu
   /// has a Settings button, a saves screen once one has Load or Save; and
   /// on each screen its required elements ([kRequiredScreenElements]).
   ProjectDocument withRequiredScreens() {
@@ -318,6 +327,7 @@ extension ScreenOps on ProjectDocument {
     ensure(ScreenKind.choice);
     ensure(ScreenKind.pause);
     ensure(ScreenKind.subtitles);
+    ensure(ScreenKind.credits);
     var doc = copyWith(screens: list);
     if (doc.hasSettingsScreen) {
       if (!list.any((s) => s.kind == ScreenKind.settings)) {
@@ -329,8 +339,16 @@ extension ScreenOps on ProjectDocument {
         list.add(newScreen(ScreenKind.saves, ScreenKind.saves.defaultId));
       }
     }
-    doc = copyWith(screens: [for (final s in list) _withRequired(s)]);
-    return _same(doc) ? this : doc;
+    // Built-in styles added since the project was made (the timer's).
+    final newStyles = [
+      for (final style in kDefaultScreenStyles)
+        if (!styles.any((s) => s.id == style.id)) style,
+    ];
+    doc = copyWith(
+      screens: [for (final s in list) _withRequired(s)],
+      styles: newStyles.isEmpty ? styles : [...styles, ...newStyles],
+    );
+    return newStyles.isEmpty && _same(doc) ? this : doc;
   }
 
   /// Whether [doc] has the same screens as this (so nothing changed).
@@ -412,11 +430,11 @@ extension ScreenOps on ProjectDocument {
   }
 
   /// Whether screen [screenId] can take an element of [kind]: one of each
-  /// kind (buttons, the title, …), any number of texts.
+  /// kind (buttons, the title, …), any number of texts and images.
   bool canAddScreenElement(String screenId, ScreenElementKind kind) {
     final screen = screenById(screenId);
     if (screen == null) return false;
-    return kind == ScreenElementKind.text ||
+    return screenElementRepeats(kind) ||
         !screen.elements.any((e) => e.kind == kind);
   }
 
@@ -576,6 +594,11 @@ extension ScreenOps on ProjectDocument {
   /// Sets (or with `null` removes) the music of screen [screenId].
   ProjectDocument setScreenMusic(String screenId, ScreenMusic? music) =>
       _editScreen(screenId, (s) => s.copyWith(music: music));
+
+  /// Sets the picture of image element [elementId]: an imported image's
+  /// id, or `null` for none.
+  ProjectDocument setScreenElementImage(String elementId, String? imageId) =>
+      _element(elementId, (e) => e.copyWith(imageId: imageId));
 
   /// Links Credits button [elementId] to [linkId]: a video's id, a credits
   /// screen's id, or `null` for nothing.

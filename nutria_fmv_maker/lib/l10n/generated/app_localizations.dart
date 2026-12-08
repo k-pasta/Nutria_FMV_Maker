@@ -580,52 +580,106 @@ abstract class AppLocalizations {
   /// **'How should the story be exported?'**
   String get exportHow;
 
+  /// No description provided for @exportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The ways to export, explained (documentation)'**
+  String get exportHelp;
+
+  /// No description provided for @exportGameUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not included in this copy of the Maker'**
+  String get exportGameUnavailable;
+
+  /// No description provided for @docsHelpOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Help: {area}'**
+  String docsHelpOn(String area);
+
+  /// No description provided for @docsMenuBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu Bar'**
+  String get docsMenuBar;
+
+  /// No description provided for @docsStoryGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Story Graph'**
+  String get docsStoryGraph;
+
+  /// No description provided for @docsScreenDesigner.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen Designer'**
+  String get docsScreenDesigner;
+
+  /// No description provided for @docsInspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspector'**
+  String get docsInspector;
+
+  /// No description provided for @docsStatusBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Status Bar'**
+  String get docsStatusBar;
+
+  /// No description provided for @docsExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting'**
+  String get docsExporting;
+
   /// No description provided for @exportFolder.
   ///
   /// In en, this message translates to:
-  /// **'Folder with media'**
+  /// **'.fmv + media'**
   String get exportFolder;
 
   /// No description provided for @exportFolderDetail.
   ///
   /// In en, this message translates to:
-  /// **'The .fmv and a media folder next to it with copies of the files. Move or share the folder as it is.'**
+  /// **'A folder containing the project settings and all used media'**
   String get exportFolderDetail;
 
   /// No description provided for @exportRelative.
   ///
   /// In en, this message translates to:
-  /// **'Story file only'**
+  /// **'.fmv'**
   String get exportRelative;
 
   /// No description provided for @exportRelativeDetail.
   ///
   /// In en, this message translates to:
-  /// **'Just the .fmv, pointing to the files where they are (relative paths). Files on another drive are copied into media.'**
+  /// **'The project settings only'**
   String get exportRelativeDetail;
 
   /// No description provided for @exportBundle.
   ///
   /// In en, this message translates to:
-  /// **'One bundle file (.fmvpack)'**
+  /// **'.fmvpack'**
   String get exportBundle;
 
   /// No description provided for @exportBundleDetail.
   ///
   /// In en, this message translates to:
-  /// **'The story and all its files in one file, which the Player plays as it is (it\'s an uncompressed zip).'**
+  /// **'A single file bundling project settings and media'**
   String get exportBundleDetail;
 
   /// No description provided for @exportGame.
   ///
   /// In en, this message translates to:
-  /// **'A game for Windows'**
+  /// **'.exe'**
   String get exportGame;
 
   /// No description provided for @exportGameDetail.
   ///
   /// In en, this message translates to:
-  /// **'A folder with the story\'s own program (.exe), which plays it without the Player. Copy or share the whole folder.'**
+  /// **'A folder with a standalone player and the media'**
   String get exportGameDetail;
 
   /// No description provided for @exportGameNoRuntime.
@@ -637,7 +691,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportGameZip.
   ///
   /// In en, this message translates to:
-  /// **'Also make a .zip to share'**
+  /// **'Pack into a .zip file'**
   String get exportGameZip;
 
   /// No description provided for @notifyGameExported.
@@ -2097,6 +2151,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text'**
   String get screenText;
+
+  /// No description provided for @screenImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get screenImage;
+
+  /// No description provided for @screenPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Image file'**
+  String get screenPicture;
+
+  /// No description provided for @screenNoPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get screenNoPicture;
 
   /// No description provided for @screenBackdrop.
   ///

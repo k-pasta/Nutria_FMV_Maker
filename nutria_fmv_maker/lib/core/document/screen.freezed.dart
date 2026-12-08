@@ -350,7 +350,9 @@ mixin _$ScreenElement {
 /// degrees (0 to 180).
  double get rotation;/// [ScreenElementKind.credits]: what it opens, an imported video's id
 /// or a credits screen's id; `null` until linked (an export problem).
- String? get linkId;
+ String? get linkId;/// [ScreenElementKind.image]: the imported image it shows; `null` shows
+/// nothing in the Player.
+ String? get imageId;
 /// Create a copy of ScreenElement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -364,20 +366,20 @@ $ScreenElementCopyWith<ScreenElement> get copyWith => _$ScreenElementCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ScreenElement;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenElement&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.x, _this.x) || other.x == _this.x)&&(identical(other.y, _this.y) || other.y == _this.y)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.styleId, _this.styleId) || other.styleId == _this.styleId)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.gap, _this.gap) || other.gap == _this.gap)&&(identical(other.layout, _this.layout) || other.layout == _this.layout)&&(identical(other.timerMode, _this.timerMode) || other.timerMode == _this.timerMode)&&(identical(other.thickness, _this.thickness) || other.thickness == _this.thickness)&&(identical(other.rotation, _this.rotation) || other.rotation == _this.rotation)&&(identical(other.linkId, _this.linkId) || other.linkId == _this.linkId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScreenElement&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.x, _this.x) || other.x == _this.x)&&(identical(other.y, _this.y) || other.y == _this.y)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.styleId, _this.styleId) || other.styleId == _this.styleId)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.gap, _this.gap) || other.gap == _this.gap)&&(identical(other.layout, _this.layout) || other.layout == _this.layout)&&(identical(other.timerMode, _this.timerMode) || other.timerMode == _this.timerMode)&&(identical(other.thickness, _this.thickness) || other.thickness == _this.thickness)&&(identical(other.rotation, _this.rotation) || other.rotation == _this.rotation)&&(identical(other.linkId, _this.linkId) || other.linkId == _this.linkId)&&(identical(other.imageId, _this.imageId) || other.imageId == _this.imageId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ScreenElement;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.x,_this.y,_this.width,_this.styleId,_this.text,_this.gap,_this.layout,_this.timerMode,_this.thickness,_this.rotation,_this.linkId);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.x,_this.y,_this.width,_this.styleId,_this.text,_this.gap,_this.layout,_this.timerMode,_this.thickness,_this.rotation,_this.linkId,_this.imageId);
 }
 
 @override
 String toString() {
   final _this = this as ScreenElement;
-  return 'ScreenElement(id: ${_this.id}, kind: ${_this.kind}, x: ${_this.x}, y: ${_this.y}, width: ${_this.width}, styleId: ${_this.styleId}, text: ${_this.text}, gap: ${_this.gap}, layout: ${_this.layout}, timerMode: ${_this.timerMode}, thickness: ${_this.thickness}, rotation: ${_this.rotation}, linkId: ${_this.linkId})';
+  return 'ScreenElement(id: ${_this.id}, kind: ${_this.kind}, x: ${_this.x}, y: ${_this.y}, width: ${_this.width}, styleId: ${_this.styleId}, text: ${_this.text}, gap: ${_this.gap}, layout: ${_this.layout}, timerMode: ${_this.timerMode}, thickness: ${_this.thickness}, rotation: ${_this.rotation}, linkId: ${_this.linkId}, imageId: ${_this.imageId})';
 }
 
 
@@ -388,7 +390,7 @@ abstract mixin class $ScreenElementCopyWith<$Res>  {
   factory $ScreenElementCopyWith(ScreenElement value, $Res Function(ScreenElement) _then) = _$ScreenElementCopyWithImpl;
 @useResult
 $Res call({
- String id, ScreenElementKind kind, double x, double y, double width, String? styleId, String? text, double gap, FmvChoiceLayout layout, FmvTimerMode timerMode, double thickness, double rotation, String? linkId
+ String id, ScreenElementKind kind, double x, double y, double width, String? styleId, String? text, double gap, FmvChoiceLayout layout, FmvTimerMode timerMode, double thickness, double rotation, String? linkId, String? imageId
 });
 
 
@@ -405,7 +407,7 @@ class _$ScreenElementCopyWithImpl<$Res>
 
 /// Create a copy of ScreenElement
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? x = null,Object? y = null,Object? width = null,Object? styleId = freezed,Object? text = freezed,Object? gap = null,Object? layout = null,Object? timerMode = null,Object? thickness = null,Object? rotation = null,Object? linkId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? x = null,Object? y = null,Object? width = null,Object? styleId = freezed,Object? text = freezed,Object? gap = null,Object? layout = null,Object? timerMode = null,Object? thickness = null,Object? rotation = null,Object? linkId = freezed,Object? imageId = freezed,}) {
   return _then(ScreenElement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -420,6 +422,7 @@ as FmvChoiceLayout,timerMode: null == timerMode ? _self.timerMode : timerMode //
 as FmvTimerMode,thickness: null == thickness ? _self.thickness : thickness // ignore: cast_nullable_to_non_nullable
 as double,rotation: null == rotation ? _self.rotation : rotation // ignore: cast_nullable_to_non_nullable
 as double,linkId: freezed == linkId ? _self.linkId : linkId // ignore: cast_nullable_to_non_nullable
+as String?,imageId: freezed == imageId ? _self.imageId : imageId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -505,10 +508,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ScreenElementKind kind,  double x,  double y,  double width,  String? styleId,  String? text,  double gap,  FmvChoiceLayout layout,  FmvTimerMode timerMode,  double thickness,  double rotation,  String? linkId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ScreenElementKind kind,  double x,  double y,  double width,  String? styleId,  String? text,  double gap,  FmvChoiceLayout layout,  FmvTimerMode timerMode,  double thickness,  double rotation,  String? linkId,  String? imageId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScreenElement() when $default != null:
-return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_that.text,_that.gap,_that.layout,_that.timerMode,_that.thickness,_that.rotation,_that.linkId);case _:
+return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_that.text,_that.gap,_that.layout,_that.timerMode,_that.thickness,_that.rotation,_that.linkId,_that.imageId);case _:
   return orElse();
 
 }
@@ -526,10 +529,10 @@ return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ScreenElementKind kind,  double x,  double y,  double width,  String? styleId,  String? text,  double gap,  FmvChoiceLayout layout,  FmvTimerMode timerMode,  double thickness,  double rotation,  String? linkId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ScreenElementKind kind,  double x,  double y,  double width,  String? styleId,  String? text,  double gap,  FmvChoiceLayout layout,  FmvTimerMode timerMode,  double thickness,  double rotation,  String? linkId,  String? imageId)  $default,) {final _that = this;
 switch (_that) {
 case _ScreenElement():
-return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_that.text,_that.gap,_that.layout,_that.timerMode,_that.thickness,_that.rotation,_that.linkId);case _:
+return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_that.text,_that.gap,_that.layout,_that.timerMode,_that.thickness,_that.rotation,_that.linkId,_that.imageId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -546,10 +549,10 @@ return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ScreenElementKind kind,  double x,  double y,  double width,  String? styleId,  String? text,  double gap,  FmvChoiceLayout layout,  FmvTimerMode timerMode,  double thickness,  double rotation,  String? linkId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ScreenElementKind kind,  double x,  double y,  double width,  String? styleId,  String? text,  double gap,  FmvChoiceLayout layout,  FmvTimerMode timerMode,  double thickness,  double rotation,  String? linkId,  String? imageId)?  $default,) {final _that = this;
 switch (_that) {
 case _ScreenElement() when $default != null:
-return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_that.text,_that.gap,_that.layout,_that.timerMode,_that.thickness,_that.rotation,_that.linkId);case _:
+return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_that.text,_that.gap,_that.layout,_that.timerMode,_that.thickness,_that.rotation,_that.linkId,_that.imageId);case _:
   return null;
 
 }
@@ -561,7 +564,7 @@ return $default(_that.id,_that.kind,_that.x,_that.y,_that.width,_that.styleId,_t
 @JsonSerializable()
 
 class _ScreenElement implements ScreenElement {
-  const _ScreenElement({required this.id, required this.kind, this.x = 0.5, this.y = 0.5, this.width = 0.3, this.styleId, this.text, this.gap = 0.015, this.layout = FmvChoiceLayout.vertical, this.timerMode = FmvTimerMode.toStart, this.thickness = 0.012, this.rotation = 0.0, this.linkId});
+  const _ScreenElement({required this.id, required this.kind, this.x = 0.5, this.y = 0.5, this.width = 0.3, this.styleId, this.text, this.gap = 0.015, this.layout = FmvChoiceLayout.vertical, this.timerMode = FmvTimerMode.toStart, this.thickness = 0.012, this.rotation = 0.0, this.linkId, this.imageId});
   factory _ScreenElement.fromJson(Map<String, dynamic> json) => _$ScreenElementFromJson(json);
 
 @override final  String id;
@@ -588,6 +591,9 @@ class _ScreenElement implements ScreenElement {
 /// [ScreenElementKind.credits]: what it opens, an imported video's id
 /// or a credits screen's id; `null` until linked (an export problem).
 @override final  String? linkId;
+/// [ScreenElementKind.image]: the imported image it shows; `null` shows
+/// nothing in the Player.
+@override final  String? imageId;
 
 /// Create a copy of ScreenElement
 /// with the given fields replaced by the non-null parameter values.
@@ -602,18 +608,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenElement&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.width, width) || other.width == width)&&(identical(other.styleId, styleId) || other.styleId == styleId)&&(identical(other.text, text) || other.text == text)&&(identical(other.gap, gap) || other.gap == gap)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.timerMode, timerMode) || other.timerMode == timerMode)&&(identical(other.thickness, thickness) || other.thickness == thickness)&&(identical(other.rotation, rotation) || other.rotation == rotation)&&(identical(other.linkId, linkId) || other.linkId == linkId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScreenElement&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.width, width) || other.width == width)&&(identical(other.styleId, styleId) || other.styleId == styleId)&&(identical(other.text, text) || other.text == text)&&(identical(other.gap, gap) || other.gap == gap)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.timerMode, timerMode) || other.timerMode == timerMode)&&(identical(other.thickness, thickness) || other.thickness == thickness)&&(identical(other.rotation, rotation) || other.rotation == rotation)&&(identical(other.linkId, linkId) || other.linkId == linkId)&&(identical(other.imageId, imageId) || other.imageId == imageId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,x,y,width,styleId,text,gap,layout,timerMode,thickness,rotation,linkId);
+    return Object.hash(runtimeType,id,kind,x,y,width,styleId,text,gap,layout,timerMode,thickness,rotation,linkId,imageId);
 }
 
 @override
 String toString() {
-    return 'ScreenElement(id: $id, kind: $kind, x: $x, y: $y, width: $width, styleId: $styleId, text: $text, gap: $gap, layout: $layout, timerMode: $timerMode, thickness: $thickness, rotation: $rotation, linkId: $linkId)';
+    return 'ScreenElement(id: $id, kind: $kind, x: $x, y: $y, width: $width, styleId: $styleId, text: $text, gap: $gap, layout: $layout, timerMode: $timerMode, thickness: $thickness, rotation: $rotation, linkId: $linkId, imageId: $imageId)';
 }
 
 
@@ -624,7 +630,7 @@ abstract mixin class _$ScreenElementCopyWith<$Res> implements $ScreenElementCopy
   factory _$ScreenElementCopyWith(_ScreenElement value, $Res Function(_ScreenElement) _then) = __$ScreenElementCopyWithImpl;
 @override @useResult
 $Res call({
- String id, ScreenElementKind kind, double x, double y, double width, String? styleId, String? text, double gap, FmvChoiceLayout layout, FmvTimerMode timerMode, double thickness, double rotation, String? linkId
+ String id, ScreenElementKind kind, double x, double y, double width, String? styleId, String? text, double gap, FmvChoiceLayout layout, FmvTimerMode timerMode, double thickness, double rotation, String? linkId, String? imageId
 });
 
 
@@ -641,7 +647,7 @@ class __$ScreenElementCopyWithImpl<$Res>
 
 /// Create a copy of ScreenElement
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? x = null,Object? y = null,Object? width = null,Object? styleId = freezed,Object? text = freezed,Object? gap = null,Object? layout = null,Object? timerMode = null,Object? thickness = null,Object? rotation = null,Object? linkId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? x = null,Object? y = null,Object? width = null,Object? styleId = freezed,Object? text = freezed,Object? gap = null,Object? layout = null,Object? timerMode = null,Object? thickness = null,Object? rotation = null,Object? linkId = freezed,Object? imageId = freezed,}) {
   return _then(_ScreenElement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -656,6 +662,7 @@ as FmvChoiceLayout,timerMode: null == timerMode ? _self.timerMode : timerMode //
 as FmvTimerMode,thickness: null == thickness ? _self.thickness : thickness // ignore: cast_nullable_to_non_nullable
 as double,rotation: null == rotation ? _self.rotation : rotation // ignore: cast_nullable_to_non_nullable
 as double,linkId: freezed == linkId ? _self.linkId : linkId // ignore: cast_nullable_to_non_nullable
+as String?,imageId: freezed == imageId ? _self.imageId : imageId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

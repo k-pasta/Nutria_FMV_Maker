@@ -143,6 +143,13 @@ class ScreenEditor extends DocumentEditor {
     (d) => d.setScreenElementLink(elementId, linkId),
   );
 
+  /// Shows imported image [imageId] (or none) in image element
+  /// [elementId].
+  void setElementImage(String elementId, String? imageId) => document.apply(
+    'Set picture',
+    (d) => d.setScreenElementImage(elementId, imageId),
+  );
+
   /// Makes a credits screen named [name] for Credits button [elementId],
   /// links it, and designs it: one undo step.
   void newCreditsScreenFor(String elementId, String name) {

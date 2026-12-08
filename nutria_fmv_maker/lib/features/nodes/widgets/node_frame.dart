@@ -77,11 +77,19 @@ List<NutriaContextMenuItem> _nodeMenu(
     (e) => e.from.nodeId == node.id || e.to.nodeId == node.id,
   );
   return [
-    NutriaContextMenuItem(
-      icon: Icons.play_arrow,
-      label: t.nodePlayFromHere,
-      onSelected: () => AppCommands(context, ref).playFrom(node.id),
-    ),
+    // The origin plays the story from its main menu; a video, from itself.
+    if (node is OriginNode)
+      NutriaContextMenuItem(
+        icon: Icons.play_arrow,
+        label: t.playFromStart,
+        onSelected: AppCommands(context, ref).playFromStart,
+      )
+    else if (node.isVideoNode)
+      NutriaContextMenuItem(
+        icon: Icons.play_arrow,
+        label: t.nodePlayFromHere,
+        onSelected: () => AppCommands(context, ref).playFrom(node.id),
+      ),
     NutriaContextMenuItem(
       icon: Icons.edit,
       label: t.nodeRename,

@@ -289,39 +289,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportHow => 'How should the story be exported?';
 
   @override
-  String get exportFolder => 'Folder with media';
+  String get exportHelp => 'The ways to export, explained (documentation)';
+
+  @override
+  String get exportGameUnavailable => 'Not included in this copy of the Maker';
+
+  @override
+  String docsHelpOn(String area) {
+    return 'Help: $area';
+  }
+
+  @override
+  String get docsMenuBar => 'Menu Bar';
+
+  @override
+  String get docsStoryGraph => 'Story Graph';
+
+  @override
+  String get docsScreenDesigner => 'Screen Designer';
+
+  @override
+  String get docsInspector => 'Inspector';
+
+  @override
+  String get docsStatusBar => 'Status Bar';
+
+  @override
+  String get docsExporting => 'Exporting';
+
+  @override
+  String get exportFolder => '.fmv + media';
 
   @override
   String get exportFolderDetail =>
-      'The .fmv and a media folder next to it with copies of the files. Move or share the folder as it is.';
+      'A folder containing the project settings and all used media';
 
   @override
-  String get exportRelative => 'Story file only';
+  String get exportRelative => '.fmv';
 
   @override
-  String get exportRelativeDetail =>
-      'Just the .fmv, pointing to the files where they are (relative paths). Files on another drive are copied into media.';
+  String get exportRelativeDetail => 'The project settings only';
 
   @override
-  String get exportBundle => 'One bundle file (.fmvpack)';
+  String get exportBundle => '.fmvpack';
 
   @override
   String get exportBundleDetail =>
-      'The story and all its files in one file, which the Player plays as it is (it\'s an uncompressed zip).';
+      'A single file bundling project settings and media';
 
   @override
-  String get exportGame => 'A game for Windows';
+  String get exportGame => '.exe';
 
   @override
   String get exportGameDetail =>
-      'A folder with the story\'s own program (.exe), which plays it without the Player. Copy or share the whole folder.';
+      'A folder with a standalone player and the media';
 
   @override
   String get exportGameNoRuntime =>
       'This copy of the Maker doesn\'t include the Player\'s runtime, which games are made from.';
 
   @override
-  String get exportGameZip => 'Also make a .zip to share';
+  String get exportGameZip => 'Pack into a .zip file';
 
   @override
   String notifyGameExported(String name) {
@@ -1112,6 +1140,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenText => 'Text';
+
+  @override
+  String get screenImage => 'Image';
+
+  @override
+  String get screenPicture => 'Image file';
+
+  @override
+  String get screenNoPicture => 'None';
 
   @override
   String get screenBackdrop => 'Behind';

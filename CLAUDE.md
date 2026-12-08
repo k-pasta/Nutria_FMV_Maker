@@ -138,8 +138,9 @@ lib/
 - Laid-out node sizes are recorded in `NodeBounds` (no rebuilds) for box selection and framing.
 - **To add a node type:** add a variant to `Node`; handle it in the switches the compiler flags (`ports.dart`, `node_registry.dart`, `node_layout.dart`, `fmv_exporter.dart`, `fragment.dart`, `graph_ops.dart`); add a body widget.
 - **Screen designer:** `editorViewProvider` swaps the canvas for `ScreensView` (Ctrl+1 / Ctrl+2, or the floating button at the top right) and the right panel for `ScreensSidePanel` (screens, styles, layouts). The left panel then offers only Design, Imported Media and Preferences.
-  - `ProjectDocument.screens` is a list of `ScreenDesign`s (id, `ScreenKind`, name). One main menu, pause menu, settings and saves screen; any number of answer screens (`choice`), picked per node by the `choiceScreen` setting. Answer screens also have fade-in/out, an entrance and an effect.
-  - A screen has at most one element of each kind (`canAddScreenElement`), except free `text` elements.
+  - `ProjectDocument.screens` is a list of `ScreenDesign`s (id, `ScreenKind`, name). One main menu, pause menu, settings and saves screen; any number of answer screens (`choice`), picked per node by the `choiceScreen` setting, and of credits screens (every project has one, "Made with Nutria FMV", which the default menu's Credits button opens). Answer screens also have fade-in/out, an entrance and an effect.
+  - A screen has at most one element of each kind (`canAddScreenElement`), except free `text` and `image` elements (`screenElementRepeats`). An image shows an imported picture (`imageId`; the `.fmv` writes its path, and `ScreenView.imageOf` draws it).
+  - Built-in styles (`kDefaultScreenStyles`, the timer's included) can't be deleted; `withRequiredScreens()` adds those an older project lacks.
   - `withRequiredScreens()` keeps what a project must have: the screens (settings and saves once a menu has their buttons) and each screen's `kRequiredScreenElements`, which can't be removed. New projects and loaded files get it.
   - The stage draws with the shared `ScreenView` (`fmvScreenOf` converts a design, `designerContent` gives sample content); `decorate` adds selection and dragging. Element ids are unique across screens, so element ops (`screen_ops.dart`) find the screen themselves.
   - Element positions and sizes are fractions of the screen; style sizes are fractions of its height.
@@ -156,7 +157,7 @@ lib/
 - No codegen: providers are plain `Provider`/`NotifierProvider`. The app overrides `storyFilesProvider` and `playerWindowProvider`.
 
 ### Play mode (`features/play/`)
-- F5 plays the open project (unsaved changes included) from its main menu; Shift+F5, or a node's "Play from Here", straight from that node with the variables at their starting values. The Play menu and the button by the view switch do the same.
+- F5 plays the open project (unsaved changes included) from its main menu; Shift+F5, or a node's "Play from Here", straight from that node with the variables at their starting values. The Play menu and the origin's right-click menu ("Play from Start") do the same.
 - `PlayModeNotifier.start` exports in memory (`exportFmv(from:)`: the node played from is `001`; `ids` maps editor ids to exported ones) and gives each run its **own `ProviderContainer`** of the playback package's providers, shown by `PlayLayer` through an `UncontrolledProviderScope`. Ending the run disposes it, which stops the engines (`ref.onDispose`). Tests put fake engines in `playOverridesProvider`.
 - Media play from their imported paths (`ImportedMedia`); volume, subtitles and saved games are kept in the Maker's preferences (saves per project and starting point).
 - While a story plays, the story has the keys (`PlayerKeys`, whose `onBack` makes Escape stop) and the app only `playShortcuts`; `_KeyGuard` stops the rest reaching the editor. The menu bar stays above it unless full screen.
@@ -202,6 +203,8 @@ lib/
   - `NutriaButton` (give icon-only buttons a `tooltip`; a test checks this) and `NutriaTextField`
   - `NutriaNumberField` (arrows, typing, and dragging its middle sideways; accepts a comma as decimal point; a drag is one undo step via `GraphEditor.beginValueDrag`/`endValueDrag`) and `NutriaSettingRow` (`options` gives a right-click menu of all values)
   - `NutriaContextMenuArea`, `showNutriaChoiceDialog`, and others
+  - Dialogs go through `showNutriaModal` (a click outside closes them; a `Dialog` would swallow that click).
+- **Help links:** each area of the window (menu bar, story graph, screen designer, both inspectors, each left-panel section, status bar) is a `DocsArea` with its `DocPage` (`app/app_info.dart`): every right-click menu in it ends with "Help: <area>", and empty space offers just that (`NutriaMenuExtras`). The pages are in the website repository (`../website`, `docs/docs/`); a new page there needs its path in `DocPage`.
   - For a setting in any panel, use the rows in `features/project_settings/widgets/setting_rows.dart` (`ChoiceRow`, `SwitchRow`, `NumberRow`, `SearchRow`, `SpacedRows`), which bring the right-click list, undo sessions and override look; the designer's `FractionRow` and `SecondsRow` build on them.
 - **Shortcuts:** all commands go through `AppCommands`. The key table is in `app_shortcuts.dart`; the menus show the same activators.
   - `NutriaTextField` swallows every character key and keeps Ctrl+C/X/V/A for its own text, so single-key app shortcuts (T, N, F, Space, …) never fire while typing.

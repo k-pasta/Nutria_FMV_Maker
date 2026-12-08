@@ -33,6 +33,7 @@ String screenElementLabel(ScreenElementKind kind, AppLocalizations t) =>
       ScreenElementKind.fullScreen => t.screenFullScreen,
       ScreenElementKind.saves => t.screenSaves,
       ScreenElementKind.text => t.screenText,
+      ScreenElementKind.image => t.screenImage,
       ScreenElementKind.caption => t.screenCaption,
     };
 

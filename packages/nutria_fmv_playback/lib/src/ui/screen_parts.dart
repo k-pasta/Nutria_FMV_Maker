@@ -1,5 +1,6 @@
 // What the Player adds to the shared screen drawing (nutria_fmv_screens):
-// loading a story's font files, and image or video backgrounds.
+// loading a story's font files, image or video backgrounds, and the
+// pictures of image elements.
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,4 +115,32 @@ class _StoryBackgroundState extends ConsumerState<StoryBackground> {
       fit: BoxFit.cover,
     );
   }
+}
+
+/// The bytes of a picture of the story (an image element's), or `null` if
+/// it can't be read. Dropped when no screen shows it: another story may
+/// have a picture at the same (relative) path.
+final storyImageProvider = FutureProvider.autoDispose
+    .family<Uint8List?, String>(
+      (ref, path) => ref.read(playthroughProvider.notifier).media.bytes(path),
+    );
+
+/// The picture of an image element: as wide as it's given, at its own
+/// proportions; nothing while it loads or if it can't be read.
+class StoryImage extends ConsumerWidget {
+  const StoryImage({super.key, required this.path});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      switch (ref.watch(storyImageProvider(path)).value) {
+        final bytes? => Image.memory(
+          bytes,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
+        null => const SizedBox.shrink(),
+      };
 }

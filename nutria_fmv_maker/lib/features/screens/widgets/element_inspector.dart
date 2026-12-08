@@ -1,5 +1,5 @@
-// The inspector's element settings: the selected element's text, layout,
-// size, timer or credits link, then its style.
+// The inspector's element settings: the selected element's text, picture,
+// layout, size, timer or credits link, then its style.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
@@ -51,6 +51,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
     final removable = doc.canRemoveScreenElement(element.id);
     final isChoices = element.kind == ScreenElementKind.choices;
     final isTimer = element.kind == ScreenElementKind.timer;
+    final isImage = element.kind == ScreenElementKind.image;
     return SpacedRows(
       rows: [
         Row(
@@ -74,7 +75,11 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
         ),
         if (element.kind == ScreenElementKind.credits)
           _CreditsLink(doc: doc, element: element),
-        if (!isChoices && !isTimer && element.kind != ScreenElementKind.saves)
+        if (isImage) _ImagePick(doc: doc, element: element),
+        if (!isChoices &&
+            !isTimer &&
+            !isImage &&
+            element.kind != ScreenElementKind.saves)
           NutriaTextField(
             key: ValueKey('text-${element.id}'),
             text: element.text ?? '',
@@ -171,15 +176,18 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
             ),
           ),
         ],
-        ChoiceRow(
-          label: t.screenStyle,
-          values: styleIds,
-          current: style.id,
-          name: (id) =>
-              doc.styles.where((s) => s.id == id).firstOrNull?.name ?? id,
-          onPicked: (id) => screenEditor.setElementStyle(element.id, id),
-        ),
-        StyleRows(style: style, forTimer: isTimer),
+        // A picture has no style: nothing of one shows on it.
+        if (!isImage) ...[
+          ChoiceRow(
+            label: t.screenStyle,
+            values: styleIds,
+            current: style.id,
+            name: (id) =>
+                doc.styles.where((s) => s.id == id).firstOrNull?.name ?? id,
+            onPicked: (id) => screenEditor.setElementStyle(element.id, id),
+          ),
+          StyleRows(style: style, forTimer: isTimer),
+        ],
       ],
     );
   }
@@ -230,6 +238,35 @@ class _CreditsLink extends ConsumerWidget {
       isError: target == null,
       options: [for (final (name, _) in options) name],
       onSelected: (i) => options[i].$2(),
+    );
+  }
+}
+
+/// The picture image element [element] shows: one of the imported images,
+/// or none.
+class _ImagePick extends ConsumerWidget {
+  const _ImagePick({required this.doc, required this.element});
+
+  final ProjectDocument doc;
+  final ScreenElement element;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final screenEditor = ref.read(screenEditorProvider);
+    final images = [
+      for (final m in doc.media)
+        if (m.kind == MediaKind.image) m,
+    ];
+    return SearchRow(
+      label: t.screenPicture,
+      text: doc.mediaById(element.imageId)?.fileName ?? t.screenNoPicture,
+      isPlaceholder: element.imageId == null,
+      options: [t.screenNoPicture, for (final m in images) m.fileName],
+      onSelected: (i) => screenEditor.setElementImage(
+        element.id,
+        i == 0 ? null : images[i - 1].id,
+      ),
     );
   }
 }

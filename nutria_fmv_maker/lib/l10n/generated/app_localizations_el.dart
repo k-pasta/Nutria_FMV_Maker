@@ -291,39 +291,68 @@ class AppLocalizationsEl extends AppLocalizations {
   String get exportHow => 'Πώς να εξαχθεί η ιστορία;';
 
   @override
-  String get exportFolder => 'Φάκελος με τα πολυμέσα';
+  String get exportHelp => 'Οι τρόποι εξαγωγής, αναλυτικά (τεκμηρίωση)';
+
+  @override
+  String get exportGameUnavailable =>
+      'Δεν περιλαμβάνεται σε αυτό το αντίγραφο του Maker';
+
+  @override
+  String docsHelpOn(String area) {
+    return 'Βοήθεια: $area';
+  }
+
+  @override
+  String get docsMenuBar => 'Γραμμή Μενού';
+
+  @override
+  String get docsStoryGraph => 'Γράφος Ιστορίας';
+
+  @override
+  String get docsScreenDesigner => 'Σχεδίαση Οθονών';
+
+  @override
+  String get docsInspector => 'Επιθεωρητής';
+
+  @override
+  String get docsStatusBar => 'Γραμμή Κατάστασης';
+
+  @override
+  String get docsExporting => 'Εξαγωγή';
+
+  @override
+  String get exportFolder => '.fmv + πολυμέσα';
 
   @override
   String get exportFolderDetail =>
-      'Το .fmv και δίπλα του ένας φάκελος media με αντίγραφα των αρχείων. Μετακινήστε ή μοιραστείτε τον φάκελο όπως είναι.';
+      'Ένας φάκελος με τις ρυθμίσεις του πρότζεκτ και όλα τα πολυμέσα που χρησιμοποιεί';
 
   @override
-  String get exportRelative => 'Μόνο το αρχείο ιστορίας';
+  String get exportRelative => '.fmv';
 
   @override
-  String get exportRelativeDetail =>
-      'Μόνο το .fmv, που δείχνει στα αρχεία εκεί που βρίσκονται (σχετικές διαδρομές). Αρχεία σε άλλο δίσκο αντιγράφονται στο media.';
+  String get exportRelativeDetail => 'Μόνο οι ρυθμίσεις του πρότζεκτ';
 
   @override
-  String get exportBundle => 'Ένα αρχείο πακέτου (.fmvpack)';
+  String get exportBundle => '.fmvpack';
 
   @override
   String get exportBundleDetail =>
-      'Η ιστορία και όλα της τα αρχεία σε ένα αρχείο, που το Player παίζει όπως είναι (είναι ένα ασυμπίεστο zip).';
+      'Ένα μόνο αρχείο με τις ρυθμίσεις του πρότζεκτ και τα πολυμέσα';
 
   @override
-  String get exportGame => 'Παιχνίδι για Windows';
+  String get exportGame => '.exe';
 
   @override
   String get exportGameDetail =>
-      'Ένας φάκελος με το δικό της πρόγραμμα (.exe), που παίζει την ιστορία χωρίς τον Player. Αντιγράψτε ή μοιραστείτε όλο τον φάκελο.';
+      'Ένας φάκελος με αυτόνομο πρόγραμμα αναπαραγωγής και τα πολυμέσα';
 
   @override
   String get exportGameNoRuntime =>
       'Αυτό το αντίγραφο του Maker δεν περιέχει το runtime του Player, από το οποίο φτιάχνονται τα παιχνίδια.';
 
   @override
-  String get exportGameZip => 'Φτιάξε και ένα .zip για μοίρασμα';
+  String get exportGameZip => 'Συμπίεση σε αρχείο .zip';
 
   @override
   String notifyGameExported(String name) {
@@ -1117,6 +1146,15 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get screenText => 'Κείμενο';
+
+  @override
+  String get screenImage => 'Εικόνα';
+
+  @override
+  String get screenPicture => 'Αρχείο εικόνας';
+
+  @override
+  String get screenNoPicture => 'Καμία';
 
   @override
   String get screenBackdrop => 'Από πίσω';

@@ -318,6 +318,7 @@ class _ChoicePlaybackState extends ConsumerState<ChoicePlayback>
                 screen: fmv,
                 background: ScreenBackground.of(doc, screen),
                 fontFamilyOf: (path) => fonts[path],
+                imageOf: screenImage,
                 visibility: frame.visibility,
                 content: ScreenContent(
                   question: base.question,
