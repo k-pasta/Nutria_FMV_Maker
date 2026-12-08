@@ -396,6 +396,24 @@ extension GraphOps on ProjectDocument {
 
   // ---------------------------------------------------------------- choices
 
+  /// Sets the condition of choice [choiceId] of branched node [nodeId]: an
+  /// expression (empty while being written), or `null` to offer it always.
+  ProjectDocument setChoiceCondition(
+    String nodeId,
+    String choiceId,
+    String? condition,
+  ) => updateNode(
+    nodeId,
+    (n) => n is BranchedVideoNode
+        ? n.copyWith(
+            choices: [
+              for (final c in n.choices)
+                c.id == choiceId ? c.copyWith(condition: condition) : c,
+            ],
+          )
+        : n,
+  );
+
   /// Sets the text of choice [index] on a branched node.
   ///
   /// Typing into the slot just past the last choice ([index] == choice count)
@@ -430,6 +448,7 @@ extension GraphOps on ProjectDocument {
     final choices = [...current.choices];
     while (choices.length > kMinChoices &&
         choices.last.text.isEmpty &&
+        choices.last.condition == null &&
         edgeFrom(PortRef(nodeId: nodeId, port: choices.last.id)) == null) {
       choices.removeLast();
     }

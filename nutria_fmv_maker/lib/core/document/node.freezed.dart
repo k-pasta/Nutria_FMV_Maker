@@ -16,7 +16,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Choice {
 
- String get id; String get text;
+ String get id; String get text;/// An expression the answer is offered under (same language as compare
+/// nodes, plus `visited("node name")`); `null` for always. Empty while
+/// the author hasn't written it yet (a problem).
+ String? get condition;
 /// Create a copy of Choice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +33,20 @@ $ChoiceCopyWith<Choice> get copyWith => _$ChoiceCopyWithImpl<Choice>(this as Cho
 @override
 bool operator ==(Object other) {
   final _this = this as Choice;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Choice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.text, _this.text) || other.text == _this.text));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Choice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Choice;
-  return Object.hash(runtimeType,_this.id,_this.text);
+  return Object.hash(runtimeType,_this.id,_this.text,_this.condition);
 }
 
 @override
 String toString() {
   final _this = this as Choice;
-  return 'Choice(id: ${_this.id}, text: ${_this.text})';
+  return 'Choice(id: ${_this.id}, text: ${_this.text}, condition: ${_this.condition})';
 }
 
 
@@ -54,7 +57,7 @@ abstract mixin class $ChoiceCopyWith<$Res>  {
   factory $ChoiceCopyWith(Choice value, $Res Function(Choice) _then) = _$ChoiceCopyWithImpl;
 @useResult
 $Res call({
- String id, String text
+ String id, String text, String? condition
 });
 
 
@@ -71,11 +74,12 @@ class _$ChoiceCopyWithImpl<$Res>
 
 /// Create a copy of Choice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? text = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? text = null,Object? condition = freezed,}) {
   return _then(Choice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,
+as String,condition: freezed == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -160,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String text)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String text,  String? condition)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Choice() when $default != null:
-return $default(_that.id,_that.text);case _:
+return $default(_that.id,_that.text,_that.condition);case _:
   return orElse();
 
 }
@@ -181,10 +185,10 @@ return $default(_that.id,_that.text);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String text)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String text,  String? condition)  $default,) {final _that = this;
 switch (_that) {
 case _Choice():
-return $default(_that.id,_that.text);case _:
+return $default(_that.id,_that.text,_that.condition);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +205,10 @@ return $default(_that.id,_that.text);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String text)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String text,  String? condition)?  $default,) {final _that = this;
 switch (_that) {
 case _Choice() when $default != null:
-return $default(_that.id,_that.text);case _:
+return $default(_that.id,_that.text,_that.condition);case _:
   return null;
 
 }
@@ -216,11 +220,15 @@ return $default(_that.id,_that.text);case _:
 @JsonSerializable()
 
 class _Choice implements Choice {
-  const _Choice({required this.id, this.text = ''});
+  const _Choice({required this.id, this.text = '', this.condition});
   factory _Choice.fromJson(Map<String, dynamic> json) => _$ChoiceFromJson(json);
 
 @override final  String id;
 @override@JsonKey() final  String text;
+/// An expression the answer is offered under (same language as compare
+/// nodes, plus `visited("node name")`); `null` for always. Empty while
+/// the author hasn't written it yet (a problem).
+@override final  String? condition;
 
 /// Create a copy of Choice
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Choice&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Choice&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.condition, condition) || other.condition == condition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,text);
+    return Object.hash(runtimeType,id,text,condition);
 }
 
 @override
 String toString() {
-    return 'Choice(id: $id, text: $text)';
+    return 'Choice(id: $id, text: $text, condition: $condition)';
 }
 
 
@@ -257,7 +265,7 @@ abstract mixin class _$ChoiceCopyWith<$Res> implements $ChoiceCopyWith<$Res> {
   factory _$ChoiceCopyWith(_Choice value, $Res Function(_Choice) _then) = __$ChoiceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String text
+ String id, String text, String? condition
 });
 
 
@@ -274,11 +282,12 @@ class __$ChoiceCopyWithImpl<$Res>
 
 /// Create a copy of Choice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? text = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? text = null,Object? condition = freezed,}) {
   return _then(_Choice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,
+as String,condition: freezed == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -41,6 +41,19 @@ Map<String, FmvValueType> variableTypes(ProjectDocument doc) => {
       v.name: v is BoolVariable ? FmvValueType.boolean : FmvValueType.number,
 };
 
+/// The nodes `visited("…")` can name, by name: video and logic nodes with
+/// a name no other node has (a name two nodes share names neither).
+Map<String, String> visitableNodes(ProjectDocument doc) {
+  final byName = <String, String?>{};
+  for (final node in doc.nodes.values) {
+    if (node is OriginNode || node is CommentNode) continue;
+    final name = node.name?.trim() ?? '';
+    if (name.isEmpty) continue;
+    byName[name] = byName.containsKey(name) ? null : node.id;
+  }
+  return {for (final MapEntry(:key, :value) in byName.entries) key: ?value};
+}
+
 Variable? _variable(ProjectDocument doc, String? id) =>
     doc.variables.where((v) => v.id == id).firstOrNull;
 
@@ -60,8 +73,9 @@ LogicProblem? _checkExpression(
   FmvValueType type,
   Map<String, FmvValueType> types, {
   required bool simple,
+  Set<String>? nodes,
 }) {
-  final e = FmvExpression.parse(source, types);
+  final e = FmvExpression.parse(source, types, nodes: nodes);
   final error = e.error;
   if (error != null) {
     return (type: LogicProblemType.invalidExpression, error: error);
@@ -86,6 +100,7 @@ LogicProblem? logicProblem(
   bool simple = false,
 }) {
   final types = variableTypes(doc);
+  final nodes = visitableNodes(doc).keys.toSet();
   switch (node) {
     case ChangeVariableNode(:final variableId, :final operation, :final value):
       if (variableId == null) {
@@ -111,6 +126,7 @@ LogicProblem? logicProblem(
         isBool ? FmvValueType.boolean : FmvValueType.number,
         types,
         simple: simple,
+        nodes: nodes,
       );
     case CompareNode(:final conditions, :final expression):
       if (expression != null) {
@@ -119,6 +135,7 @@ LogicProblem? logicProblem(
           FmvValueType.boolean,
           types,
           simple: false,
+          nodes: nodes,
         );
       }
       if (conditions.isEmpty) {
@@ -144,6 +161,7 @@ LogicProblem? logicProblem(
           isBool ? FmvValueType.boolean : FmvValueType.number,
           types,
           simple: simple,
+          nodes: nodes,
         );
         if (problem != null) return problem;
       }
@@ -151,6 +169,21 @@ LogicProblem? logicProblem(
     default:
       return null;
   }
+}
+
+/// What is wrong with [choice]'s condition (an expression that must be true
+/// or false, possibly naming nodes in `visited("…")`), or `null` (also when
+/// it has none).
+LogicProblem? choiceConditionProblem(ProjectDocument doc, Choice choice) {
+  final condition = choice.condition;
+  if (condition == null) return null;
+  return _checkExpression(
+    condition,
+    FmvValueType.boolean,
+    variableTypes(doc),
+    simple: false,
+    nodes: visitableNodes(doc).keys.toSet(),
+  );
 }
 
 /// A warning for change node [node], or `null`.

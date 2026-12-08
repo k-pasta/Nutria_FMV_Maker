@@ -1683,3 +1683,31 @@ credits screen; the timer's own style; images on screens.
 - **Conditional answers** (a compare-like node on the answer's side, dashed
   line, parented): see my reply in the conversation of 2026-12-08.
 - **A credits node:** see the same reply.
+
+## Nineteenth round: conditional answers, visited(), search engines
+
+### Conditional answers
+
+- **One condition per answer**, an expression field on a card held left of
+  the node, level with the answer, joined by a dashed line in the logic
+  color. Right-click an answer: "Make Answer Conditional" / "Remove
+  Condition". The card is red with the problem in its tooltip.
+- **`visited("node name")`** in every expression (answers, change and
+  compare nodes): true once the viewer has gone through that video or logic
+  node. Only names no other node has can be used; the `.fmv` gets exported
+  ids (a node that isn't exported is never visited). Saves keep the visited
+  nodes.
+- **When it's tested:** as the video starts (with the variables as they are
+  then), not again while it plays.
+- **A condition that can't be read never holds** (and export reports the node
+  once).
+- **All answers hidden:** the node plays like a video without answers and
+  goes where its default answer would (by its default selection, over all
+  answers).
+- Picks, votes, number keys and the default answer count only the answers
+  offered.
+- The protocol gains an optional `condition` on choices; an older Player
+  ignores it and offers every answer.
+- **Ask:** renaming a node doesn't update `visited("old name")`: the
+  expression turns red. Should renaming rewrite them?
+

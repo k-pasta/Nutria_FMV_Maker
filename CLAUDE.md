@@ -102,6 +102,7 @@ lib/
   - `ChangeVariableNode` and `CompareNode` (logic nodes; outputs `next`, or `true`/`false`). Their problems come from `core/graph/logic_check.dart`, which uses the protocol's expression parser.
   - `CommentNode` (never exported). With `attachedTo` it is drawn above that node by `CommentFrame` and takes its width; its own position is then unused.
   - A branched node has `choices`; each choice's `id` is also its output port key.
+  - A choice can have a `condition` (an expression, offered only while true; `null` means always). It is edited on a card left of the node (`ChoiceConditionView`, `choice_condition.dart`), opened from the answer's right-click menu. Expressions can say `visited("node name")` for video and logic nodes with unique names (`visitableNodes`); the exporter rewrites the names to exported ids (`fmvRenameVisited`).
   - Each video setting is defined once, as a `VideoSetting` (`core/document/video_settings.dart`): to add one, add its fields, its enum value, its `VideoSetting` and its row (`VideoSettingRows`); overriding, comparing and exporting per node follow.
   - Per-node `VideoSettingsOverride` overrides the project settings (or the node's color's defaults). Everything a video node can set is a setting: playback, Show Question, its music track (`musicTrackId`: a track, `kKeepMusic` or `kNoMusicTrack`), the answer screen. `kFmvSettingTypes` are the ones written as `.fmv` overrides; the exporter resolves the rest per node.
 - All edits are pure functions in `core/graph/`:
@@ -179,7 +180,7 @@ lib/
   - Any change to the package is a protocol change for both apps; `test/core/golden/` pins the Maker's output.
   - Keep the package Dart 3.5-compatible.
   - Newer optional keys (`question`, `subtitles`, `musicTrack`, "MusicTracks", screen `music`, "Screens", "Variables"; older files' `music`, `pauseMusic`, `menuMusic` are still read by the Player) are written only when set; older Players ignore them. Color defaults are folded into each node's `overrides`.
-  - Logic nodes (`"type": "change"`/`"compare"`) need a Player that knows them; `FmvVariableState` is the shared runtime, and `parseInlineMarkdown` the shared bold/italic reader.
+  - Logic nodes (`"type": "change"`/`"compare"`) need a Player that knows them; `FmvVariableState` is the shared runtime (with `visited`, the nodes gone through, and `allows(condition)` for answers), and `parseInlineMarkdown` the shared bold/italic reader.
   - The package also has the SubRip parser (`parseSrt`), so both apps read subtitles alike.
   - Variables are exported by name.
 

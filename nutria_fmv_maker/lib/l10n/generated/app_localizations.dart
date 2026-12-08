@@ -2764,6 +2764,36 @@ abstract class AppLocalizations {
   /// **'Play from Here'**
   String get nodePlayFromHere;
 
+  /// No description provided for @nodeMakeConditional.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Answer Conditional'**
+  String get nodeMakeConditional;
+
+  /// No description provided for @nodeRemoveCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Condition'**
+  String get nodeRemoveCondition;
+
+  /// No description provided for @choiceConditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered when… (e.g. coins > 2)'**
+  String get choiceConditionHint;
+
+  /// No description provided for @choiceConditionTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is offered only while this holds. Variables, and/or/not, and visited(\"node name\")'**
+  String get choiceConditionTooltip;
+
+  /// No description provided for @logicProblemUnknownNode.
+  ///
+  /// In en, this message translates to:
+  /// **'No node is called “{name}” (or more than one is)'**
+  String logicProblemUnknownNode(String name);
+
   /// No description provided for @playStop.
   ///
   /// In en, this message translates to:

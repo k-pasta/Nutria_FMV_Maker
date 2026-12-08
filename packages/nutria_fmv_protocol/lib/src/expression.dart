@@ -1,10 +1,25 @@
-// The small expression language of logic nodes: numbers, true/false,
-// variable names, arithmetic, comparisons and and/or/not. Both apps parse and
-// evaluate it with this code, so the Maker's checks match what plays.
+// The small expression language of logic nodes and answer conditions:
+// numbers, true/false, variable names, arithmetic, comparisons, and/or/not,
+// and visited("node") (whether the story went through that node). Both apps
+// parse and evaluate it with this code, so the Maker's checks match what
+// plays.
 import 'dart:math' as math;
 
 /// What kind of token a stretch of expression text is, for colouring.
-enum FmvTokenKind { number, boolean, variable, operator, paren, unknown }
+enum FmvTokenKind {
+  number,
+  boolean,
+  variable,
+  operator,
+  paren,
+  unknown,
+
+  /// A function's name: `visited`. (Added with answer conditions.)
+  function,
+
+  /// Quoted text: the node named in `visited("…")`.
+  text,
+}
 
 /// A token of an expression, from [start] to [end] in its text.
 class FmvToken {
@@ -30,6 +45,9 @@ enum FmvExpressionProblem {
   missingValue,
   unclosedParen,
   wrongType,
+
+  /// `visited("…")` names no node ([FmvExpressionError.detail]: the name).
+  unknownNode,
 }
 
 class FmvExpressionError {
@@ -39,7 +57,8 @@ class FmvExpressionError {
   final int start;
   final int end;
 
-  /// The variable name, for [FmvExpressionProblem.unknownVariable].
+  /// The variable name, for [FmvExpressionProblem.unknownVariable]; the
+  /// node's, for [FmvExpressionProblem.unknownNode].
   final String? detail;
 
   @override
@@ -74,23 +93,81 @@ class FmvExpression {
       (t.kind == FmvTokenKind.operator && (t.text == '/' || t.text == '^')) ||
       (t.kind == FmvTokenKind.number && t.text.contains('.')));
 
+  /// The nodes named in `visited("…")`, in order of first use.
+  List<String> get visitedNodes => [
+        for (final t in tokens)
+          if (t.kind == FmvTokenKind.text) _unquote(t.text),
+      ].toSet().toList();
+
   /// Reads [source]. [types] gives the type of every variable that exists,
-  /// by name.
-  static FmvExpression parse(String source, Map<String, FmvValueType> types) {
+  /// by name; [nodes], if given, the names `visited("…")` may use (any, if
+  /// not).
+  static FmvExpression parse(
+    String source,
+    Map<String, FmvValueType> types, {
+    Set<String>? nodes,
+  }) {
     final tokens = _tokenize(source, types.keys.toSet());
-    final parser = _Parser(source, tokens, types);
+    final parser = _Parser(source, tokens, types, nodes);
     final root = parser.parse();
     return FmvExpression._(
         source, tokens, parser.error == null ? root : null, parser.error);
   }
 
-  /// The value with [values] for the variables (num or bool, by name).
-  /// Throws [FmvEvaluationError] on division by zero or a missing value.
-  Object evaluate(Map<String, Object> values) {
+  /// The value with [values] for the variables (num or bool, by name) and
+  /// [visited] the nodes the story went through. Throws
+  /// [FmvEvaluationError] on division by zero or a missing value.
+  Object evaluate(
+    Map<String, Object> values, {
+    Set<String> visited = const {},
+  }) {
     final root = _root;
     if (root == null) throw StateError('Invalid expression: $error');
-    return root.evaluate(values);
+    return root.evaluate(_Env(values, visited));
   }
+}
+
+/// [source] with the node named in each `visited("…")` replaced by
+/// [rename] of it (left as it is where that gives `null`): the Maker writes
+/// node names, the `.fmv` node ids.
+String fmvRenameVisited(String source, String? Function(String name) rename) {
+  final tokens = _tokenize(source, const {});
+  final out = StringBuffer();
+  var at = 0;
+  for (final (i, t) in tokens.indexed) {
+    // Only the name in visited( … ), not other quoted text.
+    if (t.kind != FmvTokenKind.text ||
+        i < 2 ||
+        tokens[i - 2].kind != FmvTokenKind.function ||
+        tokens[i - 1].text != '(') {
+      continue;
+    }
+    final name = rename(_unquote(t.text));
+    if (name == null) continue;
+    out
+      ..write(source.substring(at, t.start))
+      ..write('"${name.replaceAll('"', '')}"');
+    at = t.end;
+  }
+  return (out..write(source.substring(at))).toString();
+}
+
+/// The text between the quotes of a text token (a missing closing quote
+/// allowed).
+String _unquote(String text) {
+  final inner = text.substring(1);
+  return inner.isNotEmpty && _quotes.contains(inner[inner.length - 1])
+      ? inner.substring(0, inner.length - 1)
+      : inner;
+}
+
+const _quotes = {'"', '“', '”'};
+
+/// What an expression is evaluated with.
+class _Env {
+  const _Env(this.values, this.visited);
+  final Map<String, Object> values;
+  final Set<String> visited;
 }
 
 /// Evaluation failed: a division by zero, or a variable without a value.
@@ -152,6 +229,16 @@ List<FmvToken> _tokenize(String s, Set<String> names) {
       i = end;
       continue;
     }
+    if (_quotes.contains(c)) {
+      var end = i + 1;
+      while (end < s.length && !_quotes.contains(s[end])) {
+        end++;
+      }
+      if (end < s.length) end++;
+      tokens.add(FmvToken(FmvTokenKind.text, i, end, s.substring(i, end)));
+      i = end;
+      continue;
+    }
     if (_isLetter(c)) {
       var end = i;
       while (end < s.length && _isNameChar(s[end])) {
@@ -174,6 +261,9 @@ List<FmvToken> _tokenize(String s, Set<String> names) {
       final lower = word.toLowerCase();
       if (lower == 'true' || lower == 'false') {
         tokens.add(FmvToken(FmvTokenKind.boolean, i, end, lower));
+      } else if (lower == 'visited' &&
+          s.substring(end).trimLeft().startsWith('(')) {
+        tokens.add(FmvToken(FmvTokenKind.function, i, end, lower));
       } else if (_words.containsKey(lower)) {
         tokens.add(FmvToken(FmvTokenKind.operator, i, end, _words[lower]!));
       } else {
@@ -215,7 +305,7 @@ List<FmvToken> _tokenize(String s, Set<String> names) {
 
 abstract class _Node {
   FmvValueType get type;
-  Object evaluate(Map<String, Object> values);
+  Object evaluate(_Env env);
 }
 
 class _Literal extends _Node {
@@ -225,7 +315,7 @@ class _Literal extends _Node {
   FmvValueType get type =>
       value is bool ? FmvValueType.boolean : FmvValueType.number;
   @override
-  Object evaluate(Map<String, Object> values) => value;
+  Object evaluate(_Env env) => value;
 }
 
 class _Variable extends _Node {
@@ -234,8 +324,17 @@ class _Variable extends _Node {
   @override
   final FmvValueType type;
   @override
-  Object evaluate(Map<String, Object> values) =>
-      values[name] ?? (throw FmvEvaluationError('No value for $name'));
+  Object evaluate(_Env env) =>
+      env.values[name] ?? (throw FmvEvaluationError('No value for $name'));
+}
+
+class _Visited extends _Node {
+  _Visited(this.node);
+  final String node;
+  @override
+  FmvValueType get type => FmvValueType.boolean;
+  @override
+  Object evaluate(_Env env) => env.visited.contains(node);
 }
 
 class _Unary extends _Node {
@@ -246,8 +345,8 @@ class _Unary extends _Node {
   FmvValueType get type =>
       op == '!' ? FmvValueType.boolean : FmvValueType.number;
   @override
-  Object evaluate(Map<String, Object> values) {
-    final v = operand.evaluate(values);
+  Object evaluate(_Env env) {
+    final v = operand.evaluate(env);
     return op == '!' ? !(v as bool) : -(v as num);
   }
 }
@@ -265,18 +364,16 @@ class _Binary extends _Node {
       };
 
   @override
-  Object evaluate(Map<String, Object> values) {
+  Object evaluate(_Env env) {
     // and/or skip the right side when the left decides.
     if (op == '&&') {
-      return (left.evaluate(values) as bool) &&
-          (right.evaluate(values) as bool);
+      return (left.evaluate(env) as bool) && (right.evaluate(env) as bool);
     }
     if (op == '||') {
-      return (left.evaluate(values) as bool) ||
-          (right.evaluate(values) as bool);
+      return (left.evaluate(env) as bool) || (right.evaluate(env) as bool);
     }
-    final a = left.evaluate(values);
-    final b = right.evaluate(values);
+    final a = left.evaluate(env);
+    final b = right.evaluate(env);
     if (op == '==') return a == b || (a is num && b is num && a == b);
     if (op == '!=') return !(a == b || (a is num && b is num && a == b));
     final x = a as num;
@@ -313,11 +410,12 @@ num _power(num x, num y) {
 
 /// Precedence climbing over the tokens.
 class _Parser {
-  _Parser(this.source, this.tokens, this.types);
+  _Parser(this.source, this.tokens, this.types, this.nodes);
 
   final String source;
   final List<FmvToken> tokens;
   final Map<String, FmvValueType> types;
+  final Set<String>? nodes;
   var _i = 0;
   FmvExpressionError? error;
 
@@ -425,7 +523,37 @@ class _Parser {
         }
         _i++;
         return inner;
-      case FmvTokenKind.operator || FmvTokenKind.paren || FmvTokenKind.unknown:
+      case FmvTokenKind.function:
+        // visited("name")
+        final open = _peek;
+        if (open == null || open.text != '(') {
+          _fail(FmvExpressionProblem.missingValue, t.start, t.end);
+          return null;
+        }
+        _i++;
+        final name = _peek;
+        if (name == null || name.kind != FmvTokenKind.text) {
+          final at = name ?? open;
+          _fail(FmvExpressionProblem.missingValue, at.start, at.end);
+          return null;
+        }
+        _i++;
+        final close = _peek;
+        if (close == null || close.text != ')') {
+          _fail(FmvExpressionProblem.unclosedParen, open.start, open.end);
+          return null;
+        }
+        _i++;
+        final node = _unquote(name.text);
+        if (nodes != null && !nodes!.contains(node)) {
+          _fail(FmvExpressionProblem.unknownNode, name.start, name.end, node);
+          return null;
+        }
+        return _Visited(node);
+      case FmvTokenKind.operator ||
+            FmvTokenKind.paren ||
+            FmvTokenKind.unknown ||
+            FmvTokenKind.text:
         _fail(FmvExpressionProblem.missingValue, t.start, t.end);
         return null;
     }

@@ -28,8 +28,15 @@ const int kMinChoices = 2;
 /// output port, so edges survive reordering and text edits.
 @freezed
 abstract class Choice with _$Choice {
-  const factory Choice({required String id, @Default('') String text}) =
-      _Choice;
+  const factory Choice({
+    required String id,
+    @Default('') String text,
+
+    /// An expression the answer is offered under (same language as compare
+    /// nodes, plus `visited("node name")`); `null` for always. Empty while
+    /// the author hasn't written it yet (a problem).
+    String? condition,
+  }) = _Choice;
 
   factory Choice.fromJson(Map<String, dynamic> json) => _$ChoiceFromJson(json);
 }

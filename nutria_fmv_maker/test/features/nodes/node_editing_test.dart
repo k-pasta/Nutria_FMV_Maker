@@ -207,4 +207,47 @@ void main() {
     final exported = exportFmv(c.read(projectDocumentProvider)).project;
     expect(exported.nodes['001']!.question, 'Which door?');
   });
+
+  testWidgets('an answer made conditional gets a card left of the node', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    final editor = c.read(graphEditorProvider);
+    final id = editor.addVideoNode(
+      const Position(-100, -350),
+      type: DefaultNodeType.branchedVideo,
+    );
+    await tester.pumpAndSettle();
+    final option = find.ancestor(
+      of: find.text('Option 1'),
+      matching: find.byType(TextField),
+    );
+    await rightClickAt(tester, tester.getCenter(option.first));
+    await tester.tap(find.text('Make Answer Conditional'));
+    await tester.pumpAndSettle();
+
+    var node = nodeOf(c, id) as BranchedVideoNode;
+    expect(node.choices[0].condition, '');
+    final card = find.ancestor(
+      of: find.text('Offered when… (e.g. coins > 2)'),
+      matching: find.byType(TextField),
+    );
+    expect(card, findsOneWidget);
+    expect(
+      tester.getCenter(card).dx,
+      lessThan(tester.getTopLeft(option.first).dx),
+    );
+
+    await tester.enterText(card, 'visited("Cave")');
+    await tester.pumpAndSettle();
+    node = nodeOf(c, id) as BranchedVideoNode;
+    expect(node.choices[0].condition, 'visited("Cave")');
+
+    await rightClickAt(tester, tester.getCenter(option.first));
+    await tester.tap(find.text('Remove Condition'));
+    await tester.pumpAndSettle();
+    node = nodeOf(c, id) as BranchedVideoNode;
+    expect(node.choices[0].condition, isNull);
+    expect(find.text('Offered when… (e.g. coins > 2)'), findsNothing);
+  });
 }

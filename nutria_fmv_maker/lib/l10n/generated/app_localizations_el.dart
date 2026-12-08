@@ -1470,6 +1470,24 @@ class AppLocalizationsEl extends AppLocalizations {
   String get nodePlayFromHere => 'Αναπαραγωγή από Εδώ';
 
   @override
+  String get nodeMakeConditional => 'Απάντηση υπό Συνθήκη';
+
+  @override
+  String get nodeRemoveCondition => 'Αφαίρεση Συνθήκης';
+
+  @override
+  String get choiceConditionHint => 'Εμφανίζεται όταν… (π.χ. coins > 2)';
+
+  @override
+  String get choiceConditionTooltip =>
+      'Η απάντηση εμφανίζεται μόνο όταν ισχύει αυτό. Μεταβλητές, and/or/not και visited(\"όνομα κόμβου\")';
+
+  @override
+  String logicProblemUnknownNode(String name) {
+    return 'Κανένας κόμβος δεν λέγεται «$name» (ή λέγονται περισσότεροι από ένας)';
+  }
+
+  @override
   String get playStop => 'Διακοπή (Esc)';
 
   @override

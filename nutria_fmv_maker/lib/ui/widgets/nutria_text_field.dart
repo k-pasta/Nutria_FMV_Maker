@@ -34,6 +34,8 @@ class NutriaTextField extends StatefulWidget {
     this.onEscape,
     this.markdown = false,
     this.expressionTypes,
+    this.expressionNodes,
+    this.menu = const [],
     this.focusNode,
     this.selectAllOnFocus = false,
   });
@@ -89,6 +91,13 @@ class NutriaTextField extends StatefulWidget {
   /// typed, and Tab completes variable names.
   final Map<String, FmvValueType>? expressionTypes;
 
+  /// The node names `visited("…")` may use in the expression (any, if
+  /// `null`).
+  final Set<String>? expressionNodes;
+
+  /// More right-click items, after the text editing ones.
+  final List<NutriaContextMenuItem> menu;
+
   @override
   State<NutriaTextField> createState() => _NutriaTextFieldState();
 }
@@ -98,6 +107,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
       ? ExpressionTextEditingController(
           text: widget.text,
           types: widget.expressionTypes!,
+          nodes: widget.expressionNodes,
         )
       : widget.markdown
       ? MarkdownTextEditingController(text: widget.text)
@@ -175,7 +185,9 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
     final controller = _controller;
     final types = widget.expressionTypes;
     if (controller is ExpressionTextEditingController && types != null) {
-      controller.types = types;
+      controller
+        ..types = types
+        ..nodes = widget.expressionNodes;
     }
     if (!_focus.hasFocus && widget.text != _controller.text) {
       _controller.text = widget.text;
@@ -363,6 +375,10 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
           extentOffset: _controller.text.length,
         ),
       ),
+      if (widget.menu.isNotEmpty) ...[
+        const NutriaContextMenuItem.divider(),
+        ...widget.menu,
+      ],
     ];
   }
 

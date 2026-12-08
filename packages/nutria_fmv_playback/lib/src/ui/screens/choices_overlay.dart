@@ -45,7 +45,8 @@ class ChoicesOverlay extends ConsumerWidget {
     final layout = design.elements
         .where((e) => e.kind == 'choices')
         .firstOrNull;
-    final answers = [for (final c in node.choices!) c.text];
+    // Only the answers whose condition holds.
+    final answers = [for (final c in notifier.offeredChoices) c.text];
     // The screen comes in over its fade-in (once per video), and fades out
     // after a pick while the video waits; its own background goes over the
     // video.

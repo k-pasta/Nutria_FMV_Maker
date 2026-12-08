@@ -29,11 +29,17 @@ import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
   return candidates.isEmpty ? null : (start, candidates.first);
 }
 
-/// A controller for expression fields. [types] are the variables, by name.
+/// A controller for expression fields. [types] are the variables, by name;
+/// [nodes], the names `visited("…")` may use (any, if `null`).
 class ExpressionTextEditingController extends TextEditingController {
-  ExpressionTextEditingController({super.text, this.types = const {}});
+  ExpressionTextEditingController({
+    super.text,
+    this.types = const {},
+    this.nodes,
+  });
 
   Map<String, FmvValueType> types;
+  Set<String>? nodes;
 
   @override
   TextSpan buildTextSpan({
@@ -51,15 +57,17 @@ class ExpressionTextEditingController extends TextEditingController {
     }
     final theme = context.appTheme;
     final source = text;
-    final parsed = FmvExpression.parse(source, types);
+    final parsed = FmvExpression.parse(source, types, nodes: nodes);
     final error = source.trim().isEmpty ? null : parsed.error;
     final colors = List<Color?>.filled(source.length, null);
     final bold = List<bool>.filled(source.length, false);
     for (final token in parsed.tokens) {
       for (var i = token.start; i < token.end; i++) {
         colors[i] = switch (token.kind) {
-          FmvTokenKind.variable => theme.cTextActive,
-          FmvTokenKind.operator || FmvTokenKind.paren => theme.cTextInactive,
+          FmvTokenKind.variable || FmvTokenKind.text => theme.cTextActive,
+          FmvTokenKind.operator ||
+          FmvTokenKind.paren ||
+          FmvTokenKind.function => theme.cTextInactive,
           FmvTokenKind.unknown => theme.cAccent,
           FmvTokenKind.number || FmvTokenKind.boolean => null,
         };

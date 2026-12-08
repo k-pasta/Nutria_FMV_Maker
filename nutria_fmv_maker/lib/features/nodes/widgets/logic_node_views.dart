@@ -159,6 +159,9 @@ String logicProblemText(LogicProblem problem, AppLocalizations t) =>
           problem.error?.detail ?? '',
         ),
         FmvExpressionProblem.empty => t.logicProblemEmpty,
+        FmvExpressionProblem.unknownNode => t.logicProblemUnknownNode(
+          problem.error?.detail ?? '',
+        ),
         _ => t.logicProblemExpression,
       },
     };
@@ -253,6 +256,9 @@ class _ValueFieldState extends ConsumerState<_ValueField> {
         expressionTypes: widget.isText
             ? null
             : variableTypes(ref.watch(projectDocumentProvider)),
+        expressionNodes: widget.isText
+            ? null
+            : visitableNodes(ref.watch(projectDocumentProvider)).keys.toSet(),
         onFocusChanged: (focused) {
           if (focused) _session = Object();
         },

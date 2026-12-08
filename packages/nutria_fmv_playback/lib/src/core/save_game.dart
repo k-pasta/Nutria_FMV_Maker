@@ -10,6 +10,7 @@ class SaveGame {
     required this.values,
     required this.lastPicked,
     required this.savedAt,
+    this.visited = const [],
   });
 
   final String nodeId;
@@ -17,11 +18,16 @@ class SaveGame {
   final int lastPicked;
   final DateTime savedAt;
 
+  /// The nodes the story had gone through, for `visited("…")` (older saves
+  /// have none).
+  final List<String> visited;
+
   String encode() => jsonEncode({
     'node': nodeId,
     'values': values,
     'lastPicked': lastPicked,
     'savedAt': savedAt.toIso8601String(),
+    if (visited.isNotEmpty) 'visited': visited,
   });
 
   /// `null` if [source] isn't a saved game.
@@ -43,6 +49,13 @@ class SaveGame {
         savedAt:
             DateTime.tryParse('${json['savedAt']}') ??
             DateTime.fromMillisecondsSinceEpoch(0),
+        visited: switch (json['visited']) {
+          final List<Object?> list => [
+            for (final id in list)
+              if (id is String) id,
+          ],
+          _ => const [],
+        },
       );
     } on FormatException {
       return null;

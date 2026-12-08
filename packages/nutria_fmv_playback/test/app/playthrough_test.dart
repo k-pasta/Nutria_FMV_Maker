@@ -236,4 +236,71 @@ void main() {
     await notifier.loadStory('none.fmv');
     expect(notifier.openCredits(), isFalse, reason: "the Player's own");
   });
+
+  test('conditional answers: only those whose condition holds are offered, '
+      'counted among themselves; visited() knows the nodes gone through; '
+      'none offered goes where the default answer leads', () async {
+    // a.mp4 asks; "Rich" needs 2 coins (there is 1), "Back" needs the
+    // change node to have been gone through.
+    FmvProject story(String richIf) => FmvProject(
+      variables: const {
+        'coins': FmvVariable(type: FmvVariableType.integer, initial: 0),
+      },
+      nodes: {
+        '001': const FmvNode(
+          type: FmvNodeType.change,
+          variable: 'coins',
+          operation: FmvChangeOperation.add,
+          value: '1',
+          target: '002',
+        ),
+        '002': FmvNode(
+          video: 'a.mp4',
+          choices: [
+            FmvChoice(text: 'Rich', target: '003', condition: richIf),
+            const FmvChoice(
+              text: 'Back',
+              target: '004',
+              condition: 'visited("001")',
+            ),
+          ],
+        ),
+        '003': const FmvNode(video: 'rich.mp4'),
+        '004': const FmvNode(video: 'back.mp4'),
+      },
+    );
+    files.files['c.fmv'] = story('coins >= 2').encode();
+    await player().loadStory('c.fmv');
+    await player().start();
+    expect(player().offeredChoices.map((c) => c.text), ['Back']);
+    video.at(_s * 9, _s * 10);
+    player().pick(0);
+    video.finish();
+    await pumpEventQueue();
+    expect(video.played.last, 'back.mp4', reason: 'the first offered');
+
+    // Nothing offered: no answers; the default answer (the first of all)
+    // is taken.
+    files.files['d.fmv'] = const FmvProject(
+      nodes: {
+        '001': FmvNode(
+          video: 'a.mp4',
+          choices: [
+            FmvChoice(text: 'Rich', target: '003', condition: 'false'),
+            FmvChoice(text: 'Back', target: '004', condition: 'visited("009")'),
+          ],
+        ),
+        '003': FmvNode(video: 'rich.mp4'),
+        '004': FmvNode(video: 'back.mp4'),
+      },
+    ).encode();
+    await player().loadStory('d.fmv');
+    await player().start();
+    expect(player().offeredChoices, isEmpty);
+    video.at(_s * 9, _s * 10);
+    expect(state().choicesShown, isFalse);
+    video.finish();
+    await pumpEventQueue();
+    expect(video.played.last, 'rich.mp4');
+  });
 }

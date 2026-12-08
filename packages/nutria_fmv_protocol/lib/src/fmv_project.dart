@@ -554,7 +554,7 @@ class FmvNode {
 
 /// One option of a branched node.
 class FmvChoice {
-  const FmvChoice({required this.text, this.target});
+  const FmvChoice({required this.text, this.target, this.condition});
 
   /// What the viewer reads.
   final String text;
@@ -562,14 +562,21 @@ class FmvChoice {
   /// The node it leads to; `null` ends the story.
   final String? target;
 
+  /// An expression (see `FmvExpression`; `visited("…")` names node ids):
+  /// the answer is offered only while it holds; `null` always. (Added after
+  /// the first logic nodes; older Players offer every answer.)
+  final String? condition;
+
   Map<String, Object?> toJson() => {
         'option': text,
         if (target != null) 'target': target,
+        if (condition != null) 'condition': condition,
       };
 
   factory FmvChoice.fromJson(Map<String, Object?> json) => FmvChoice(
         text: _string(json['option']) ?? '',
         target: _string(json['target']),
+        condition: _string(json['condition']),
       );
 }
 

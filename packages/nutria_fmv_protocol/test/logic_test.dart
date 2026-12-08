@@ -181,4 +181,27 @@ void main() {
     state.restore({'coins': 7, 'key': 'yes', 'gone': true});
     expect(state.values, {'coins': 7, 'key': false});
   });
+
+  test('answer conditions: none always holds, a broken one never', () {
+    final state = FmvVariableState({
+      'gold': const FmvVariable(type: FmvVariableType.integer, initial: 5),
+    });
+    expect(state.allows(null), isTrue);
+    expect(state.allows('gold > 3'), isTrue);
+    expect(state.allows('gold > 9'), isFalse);
+    expect(state.allows('gold >'), isFalse);
+    expect(state.allows('visited("002")'), isFalse);
+    state.visited.add('002');
+    expect(state.allows('visited("002")'), isTrue);
+    expect(state.copy().allows('visited("002")'), isTrue);
+  });
+
+  test("an answer's condition is written only when set", () {
+    expect(
+        const FmvChoice(text: 'A').toJson().containsKey('condition'), isFalse);
+    final read = FmvChoice.fromJson(
+      const FmvChoice(text: 'A', target: '002', condition: 'gold > 3').toJson(),
+    );
+    expect(read.condition, 'gold > 3');
+  });
 }

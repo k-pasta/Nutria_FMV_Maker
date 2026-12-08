@@ -1,5 +1,6 @@
-// Walking through a story: which video comes next, after logic nodes, and
-// which answer is taken when the viewer doesn't pick one.
+// Walking through a story: which video comes next, after logic nodes,
+// which answers are offered, and which is taken when the viewer doesn't
+// pick one.
 import 'dart:math' as math;
 
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
@@ -27,6 +28,8 @@ class Story {
     for (var steps = 0; current != null && steps < kMaxLogicSteps; steps++) {
       final node = project.nodes[current];
       if (node == null) return null;
+      // Logic nodes are gone through too (video nodes when they play).
+      if (node.type != FmvNodeType.video) variables.visited.add(current);
       switch (node.type) {
         case FmvNodeType.video:
           return current;
@@ -54,20 +57,29 @@ class Story {
   String? peek(String? id, FmvVariableState variables) =>
       resolve(id, variables.copy());
 
+  /// The answers of [node] offered with [variables]: the indices of those
+  /// whose condition holds (all of them for a node without conditions).
+  List<int> offered(FmvNode node, FmvVariableState variables) => [
+    for (final (i, c) in (node.choices ?? const <FmvChoice>[]).indexed)
+      if (variables.allows(c.condition)) i,
+  ];
+
   /// The settings for [node]: the project's, with the node's overrides.
   FmvSettings settingsOf(FmvNode node) =>
       project.settings.withOverrides(node.overrides);
 
   /// The answer taken when the time runs out without a pick, by the node's
-  /// default selection. [lastPicked] is the answer index picked last time
+  /// default selection, among [count] answers (those offered; all of the
+  /// node's by default). [lastPicked] is the answer index picked last time
   /// anywhere; [random] picks for "random".
   int defaultChoice(
     FmvNode node, {
+    int? count,
     required int lastPicked,
     required math.Random random,
   }) => fmvDefaultChoice(
     settingsOf(node).defaultSelection,
-    node.choices?.length ?? 0,
+    count ?? node.choices?.length ?? 0,
     lastPicked: lastPicked,
     random: random,
   );

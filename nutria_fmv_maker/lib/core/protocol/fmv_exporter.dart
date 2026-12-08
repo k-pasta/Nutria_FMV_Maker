@@ -27,7 +27,8 @@ enum ExportIssueType {
   unconnectedChoice,
 
   /// A logic node has no variable, an unknown one, or a value or condition
-  /// that isn't a valid expression; the Player would skip what it does.
+  /// that isn't a valid expression; the Player would skip what it does. (Or
+  /// an answer's condition can't be read: the Player never offers it.)
   invalidLogic,
 
   /// A branched node offers a single answer ("no-brainer") while that isn't
@@ -85,6 +86,11 @@ FmvExport exportFmv(
   }
 
   final names = {for (final v in document.variables) v.id: v.name};
+  // visited("name") names nodes; the .fmv, their ids. A node not exported
+  // (or no node) can't be visited: "" matches none.
+  final visitable = visitableNodes(document);
+  String withIds(String source) =>
+      fmvRenameVisited(source, (name) => ids[visitable[name]] ?? '');
   final nodes = <String, FmvNode>{};
   // Answer screens other than the first, used by the exported nodes.
   final usedScreens = <String>{};
@@ -131,7 +137,7 @@ FmvExport exportFmv(
           type: FmvNodeType.change,
           variable: variable,
           operation: node.operation,
-          value: node.operation.takesValue ? node.value : null,
+          value: node.operation.takesValue ? withIds(node.value) : null,
           target: targetOf(PortRef(nodeId: nodeId, port: kNextPortKey)),
         );
       case CompareNode():
@@ -140,7 +146,10 @@ FmvExport exportFmv(
         }
         nodes[ids[nodeId]!] = FmvNode(
           type: FmvNodeType.compare,
-          expression: node.expression,
+          expression: switch (node.expression) {
+            final e? => withIds(e),
+            null => null,
+          },
           conditions: [
             if (node.expression == null)
               for (final c in node.conditions)
@@ -148,7 +157,7 @@ FmvExport exportFmv(
                   FmvCondition(
                     variable: name,
                     comparison: c.comparison,
-                    value: c.value,
+                    value: withIds(c.value),
                   ),
           ],
           matchAny: node.matchAny,
@@ -169,7 +178,21 @@ FmvExport exportFmv(
         for (final choice in node.choices) {
           final target = targetOf(PortRef(nodeId: nodeId, port: choice.id));
           if (target != null) {
-            choices.add(FmvChoice(text: choice.text, target: target));
+            final issue = (type: ExportIssueType.invalidLogic, nodeId: nodeId);
+            if (choiceConditionProblem(document, choice) != null &&
+                !issues.contains(issue)) {
+              issues.add(issue);
+            }
+            choices.add(
+              FmvChoice(
+                text: choice.text,
+                target: target,
+                condition: switch (choice.condition) {
+                  final c? => withIds(c),
+                  null => null,
+                },
+              ),
+            );
           } else if (choice.text.isNotEmpty) {
             issues.add((
               type: ExportIssueType.unconnectedChoice,

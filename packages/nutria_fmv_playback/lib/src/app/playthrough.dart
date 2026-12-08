@@ -29,8 +29,15 @@ class PlaythroughNotifier extends Notifier<Playthrough>
   FmvVariableState? _variables;
 
   /// The variables as they were when the current video started (what a
-  /// save stores, so loading plays that video again from the same state).
+  /// save stores, so loading plays that video again from the same state),
+  /// and the nodes gone through by then.
   Map<String, Object> _variablesAtNode = const {};
+  List<String> _visitedAtNode = const [];
+
+  /// The answers of the video playing that are offered (indices into its
+  /// choices; those whose condition held when it started). Picks, votes
+  /// and the default answer count among these.
+  List<int> _offered = const [];
   MusicDirector _music = MusicDirector();
   int _lastPicked = 0;
   final _random = math.Random();
@@ -60,6 +67,16 @@ class PlaythroughNotifier extends Notifier<Playthrough>
 
   /// The video node playing.
   FmvNode? get currentNode => _story?.node(state.nodeId);
+
+  /// The answers offered for the video playing, in order.
+  List<FmvChoice> get offeredChoices => [
+    for (final i in _offered) currentNode!.choices![i],
+  ];
+
+  /// Whether [node] asks its question: it has answers, and at least one
+  /// is offered. With none offered it plays like a video without answers
+  /// and goes where its default answer leads.
+  bool _asks(FmvNode node) => node.isBranched && _offered.isNotEmpty;
 
   @override
   Playthrough build() {
@@ -144,7 +161,10 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     final story = _story;
     if (story == null) return;
     final variables = FmvVariableState(story.project.variables);
-    if (save != null) variables.restore(save.values);
+    if (save != null) {
+      variables.restore(save.values);
+      variables.visited.addAll(save.visited);
+    }
     _variables = variables;
     _lastPicked = save?.lastPicked ?? 0;
     _music = MusicDirector(story.project.musicTracks);
@@ -177,6 +197,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
       SaveGame(
         nodeId: nodeId,
         values: _variablesAtNode,
+        visited: _visitedAtNode,
         lastPicked: _lastPicked,
         savedAt: now,
       ).encode(),
@@ -216,6 +237,9 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     }
     final variables = _variables!;
     _variablesAtNode = Map.of(variables.values);
+    _visitedAtNode = [...variables.visited];
+    variables.visited.add(nodeId!);
+    _offered = story.offered(node, variables);
     state = state.copyWith(
       phase: Phase.playing,
       nodeId: () => nodeId,
@@ -252,7 +276,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     if (node == null || state.phase != Phase.playing) return;
     state = state.copyWith(position: position, duration: duration);
     final remaining = duration - position;
-    if (node.isBranched &&
+    if (_asks(node) &&
         !state.choicesShown &&
         duration > Duration.zero &&
         remaining.inMilliseconds <= _showAnswersBefore(node)) {
@@ -268,7 +292,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
   /// gives them time, its answers have no timer and wait at the end.
   FmvSettings settingsOf(FmvNode node) {
     final settings = _story!.settingsOf(node);
-    if (!node.isBranched || !(_voting?.waitForVotes ?? false)) return settings;
+    if (!_asks(node) || !(_voting?.waitForVotes ?? false)) return settings;
     return settings.withOverrides(
       const FmvOverrides(pauseOnEnd: true, showTimer: false),
     );
@@ -295,7 +319,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
           final q? => show(q),
           null => null,
         },
-        [for (final c in node.choices!) show(c.text)],
+        [for (final c in offeredChoices) show(c.text)],
       );
       state = state.copyWith(choicesShown: true, voteId: () => id);
     } else {
@@ -351,7 +375,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     final audience = ref.read(audienceProvider);
     final counts = audience.voteId == id && audience.counts != null
         ? audience.counts!
-        : List.filled(node.choices!.length, 0);
+        : List.filled(_offered.length, 0);
     final leaders = fmvVoteLeaders(counts);
     if (leaders.length == 1) {
       _take(leaders.single);
@@ -374,7 +398,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
   /// Answer [index] is taken.
   void _take(int index, {bool byDefault = false}) {
     final node = currentNode;
-    final count = node?.choices?.length ?? 0;
+    final count = _offered.length;
     if (node == null ||
         !state.choicesShown ||
         state.picked != null ||
@@ -412,7 +436,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
   void continueAtEnd() {
     final node = currentNode;
     if (node == null) return;
-    if (node.isBranched) {
+    if (_asks(node)) {
       if (_voting?.decision == FmvVoteDecision.hostEndsVoting) endVoting();
       return;
     }
@@ -463,7 +487,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     if (node == null || state.phase != Phase.playing) return;
     _run(MusicChannel.story, _music.videoEnded());
     final waits = settingsOf(node).pauseOnEnd;
-    if (node.isBranched) {
+    if (_asks(node)) {
       // A video shorter than the choosing time shows its answers now.
       if (!state.choicesShown) _showChoices(node);
       if (state.picked == null && state.voting) {
@@ -481,6 +505,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
         }
         final choice = _story!.defaultChoice(
           node,
+          count: _offered.length,
           lastPicked: _lastPicked,
           random: _random,
         );
@@ -497,11 +522,20 @@ class PlaythroughNotifier extends Notifier<Playthrough>
 
   void _advance() {
     final node = currentNode!;
-    final next = _story!.resolve(
-      _story!.nextOf(node, state.picked ?? 0),
-      _variables!,
-    );
-    _enter(next);
+    final story = _story!;
+    // The answer taken, among all of the node's; with none offered, the
+    // one its default selection takes among all.
+    final choice = switch (state.picked) {
+      final picked? when picked < _offered.length => _offered[picked],
+      _ when _offered.isEmpty && node.isBranched => story.defaultChoice(
+        node,
+        count: node.choices!.length,
+        lastPicked: _lastPicked,
+        random: _random,
+      ),
+      _ => 0,
+    };
+    _enter(story.resolve(story.nextOf(node, choice), _variables!));
   }
 
   /// Opens the pause menu: the video and its music pause, and the pause

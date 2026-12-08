@@ -190,10 +190,15 @@ class FmvVariableState {
   /// Current values by name.
   final Map<String, Object> values;
 
+  /// The ids of the nodes the story went through (videos and logic nodes),
+  /// for `visited("…")`.
+  final Set<String> visited = {};
+
   /// A separate state with the same values (to try what logic nodes would
   /// do without changing this one).
-  FmvVariableState copy() =>
-      FmvVariableState(definitions)..values.addAll(values);
+  FmvVariableState copy() => FmvVariableState(definitions)
+    ..values.addAll(values)
+    ..visited.addAll(visited);
 
   /// Sets the values saved earlier ([values] of another state), keeping
   /// only variables that still exist with a value of the right type.
@@ -221,8 +226,15 @@ class FmvVariableState {
     if (error != null) {
       throw FmvEvaluationError('Invalid expression "$source": $error');
     }
-    return expression.evaluate(values);
+    return expression.evaluate(values, visited: visited);
   }
+
+  /// Whether answer condition [condition] holds: no condition always does;
+  /// one that can't be evaluated doesn't.
+  bool allows(String? condition) =>
+      condition == null ||
+      condition.trim().isEmpty ||
+      test(expression: condition);
 
   /// Applies [operation] with [value] (an expression) to [variable].
   ///

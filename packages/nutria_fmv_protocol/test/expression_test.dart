@@ -80,4 +80,38 @@ void main() {
     expect(fmvRound(2.4), 2);
     expect(fmvRound(-0.4), 0);
   });
+
+  test('visited("node"): whether the story went through it', () {
+    final e = FmvExpression.parse(
+      'visited("Cellar door") and not visited(“Attic”)',
+      _types,
+      nodes: {'Cellar door', 'Attic'},
+    );
+    expect(e.error, isNull);
+    expect(e.type, FmvValueType.boolean);
+    expect(e.visitedNodes, ['Cellar door', 'Attic']);
+    expect(e.evaluate(const {}, visited: {'Cellar door'}), isTrue);
+    expect(e.evaluate(const {}, visited: {'Cellar door', 'Attic'}), isFalse);
+    expect(e.evaluate(const {}), isFalse);
+
+    expect(
+      FmvExpression.parse('visited("Nowhere")', _types, nodes: {'Attic'})
+          .error
+          ?.problem,
+      FmvExpressionProblem.unknownNode,
+    );
+    expect(problem('visited()'), FmvExpressionProblem.missingValue);
+    expect(problem('"Attic"'), FmvExpressionProblem.missingValue);
+    expect(problem('visited("Attic") + 1'), FmvExpressionProblem.wrongType);
+  });
+
+  test('node names in visited() are renamed (to the .fmv ids)', () {
+    expect(
+      fmvRenameVisited(
+        'coins > 2 or visited("Cellar door")',
+        (name) => name == 'Cellar door' ? '003' : null,
+      ),
+      'coins > 2 or visited("003")',
+    );
+  });
 }

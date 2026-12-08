@@ -11,6 +11,7 @@ import 'package:nutria_fmv_maker/features/project_settings/widgets/video_setting
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
@@ -108,9 +109,9 @@ class BranchedVideoNodeBody extends ConsumerWidget {
                           key: ValueKey(i),
                           nodeId: node.id,
                           index: i,
-                          text: i < node.choices.length
-                              ? node.choices[i].text
-                              : '',
+                          choice: i < node.choices.length
+                              ? node.choices[i]
+                              : null,
                         ),
                       ),
                       if (i == rows - 1) ...[
@@ -130,17 +131,20 @@ class BranchedVideoNodeBody extends ConsumerWidget {
 }
 
 /// One choice's text. All keystrokes while focused are one undo step.
+/// Right-click makes the answer conditional (or not any more).
 class _ChoiceField extends ConsumerStatefulWidget {
   const _ChoiceField({
     super.key,
     required this.nodeId,
     required this.index,
-    required this.text,
+    required this.choice,
   });
 
   final String nodeId;
   final int index;
-  final String text;
+
+  /// `null` for the empty row a new answer is typed into.
+  final Choice? choice;
 
   @override
   ConsumerState<_ChoiceField> createState() => _ChoiceFieldState();
@@ -150,24 +154,45 @@ class _ChoiceFieldState extends ConsumerState<_ChoiceField> {
   Object _editSession = Object();
 
   @override
-  Widget build(BuildContext context) => NutriaTextField(
-    markdown: true,
-    text: widget.text,
-    hint:
-        '${AppLocalizations.of(context).videoNodeChoice} '
-        '${widget.index + 1}',
-    onFocusChanged: (focused) {
-      if (focused) _editSession = Object();
-    },
-    onChanged: (text) => ref
-        .read(graphEditorProvider)
-        .setChoiceText(
-          widget.nodeId,
-          widget.index,
-          text,
-          mergeKey: _editSession,
-        ),
-  );
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final editor = ref.read(graphEditorProvider);
+    final choice = widget.choice;
+    return NutriaTextField(
+      markdown: true,
+      text: choice?.text ?? '',
+      menu: [
+        if (choice != null && choice.condition == null)
+          NutriaContextMenuItem(
+            icon: Icons.rule,
+            label: t.nodeMakeConditional,
+            onSelected: () =>
+                editor.makeChoiceConditional(widget.nodeId, choice.id),
+          ),
+        if (choice != null && choice.condition != null)
+          NutriaContextMenuItem(
+            icon: Icons.remove_circle_outline,
+            label: t.nodeRemoveCondition,
+            onSelected: () =>
+                editor.removeChoiceCondition(widget.nodeId, choice.id),
+          ),
+      ],
+      hint:
+          '${t.videoNodeChoice} '
+          '${widget.index + 1}',
+      onFocusChanged: (focused) {
+        if (focused) _editSession = Object();
+      },
+      onChanged: (text) => ref
+          .read(graphEditorProvider)
+          .setChoiceText(
+            widget.nodeId,
+            widget.index,
+            text,
+            mergeKey: _editSession,
+          ),
+    );
+  }
 }
 
 /// The question above a branched node's choices. All keystrokes while

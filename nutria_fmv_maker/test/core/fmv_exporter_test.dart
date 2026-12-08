@@ -159,4 +159,32 @@ void main() {
       whole.project.encode(),
     );
   });
+
+  test('answer conditions: written with node ids in visited(); one that '
+      "can't be read is an issue", () {
+    // A (Yes → B, No → C) and B → C: Yes needs C visited, No B.
+    var doc = storyFixture()
+        .renameNode('B', 'Bridge')
+        .renameNode('C', 'Cave')
+        .setChoiceCondition('A', 'yes', 'visited("Cave")')
+        .setChoiceCondition('A', 'no', 'visited("Bridge") and not false');
+    var export = exportFmv(doc);
+    final a = export.project.nodes[export.ids['A']]!;
+    expect(a.choices!.map((c) => c.condition), [
+      'visited("${export.ids['C']}")',
+      'visited("${export.ids['B']}") and not false',
+    ]);
+    expect(
+      export.issues.where((i) => i.type == ExportIssueType.invalidLogic),
+      isEmpty,
+    );
+
+    // Two nodes called the same can't be told apart.
+    doc = doc.renameNode('B', 'Cave');
+    export = exportFmv(doc);
+    expect(
+      export.issues.where((i) => i.type == ExportIssueType.invalidLogic),
+      [(type: ExportIssueType.invalidLogic, nodeId: 'A')],
+    );
+  });
 }

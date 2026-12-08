@@ -6,12 +6,16 @@ part of 'node.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_Choice _$ChoiceFromJson(Map<String, dynamic> json) =>
-    _Choice(id: json['id'] as String, text: json['text'] as String? ?? '');
+_Choice _$ChoiceFromJson(Map<String, dynamic> json) => _Choice(
+  id: json['id'] as String,
+  text: json['text'] as String? ?? '',
+  condition: json['condition'] as String?,
+);
 
 Map<String, dynamic> _$ChoiceToJson(_Choice instance) => <String, dynamic>{
   'id': instance.id,
   'text': instance.text,
+  'condition': instance.condition,
 };
 
 _LogicCondition _$LogicConditionFromJson(Map<String, dynamic> json) =>

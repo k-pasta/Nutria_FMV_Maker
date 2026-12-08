@@ -639,6 +639,18 @@
   "playFromStart": "Play from Start",
   "playFromSelected": "Play from Selected Node",
   "nodePlayFromHere": "Play from Here",
+  "nodeMakeConditional": "Make Answer Conditional",
+  "nodeRemoveCondition": "Remove Condition",
+  "choiceConditionHint": "Offered when… (e.g. coins > 2)",
+  "choiceConditionTooltip": "The answer is offered only while this holds. Variables, and/or/not, and visited(\"node name\")",
+  "logicProblemUnknownNode": "No node is called “{name}” (or more than one is)",
+  "@logicProblemUnknownNode": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "playStop": "Stop (Esc)",
   "playRestart": "Play Again",
   "playFullScreen": "Full Screen (F11)",

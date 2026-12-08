@@ -1463,6 +1463,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodePlayFromHere => 'Play from Here';
 
   @override
+  String get nodeMakeConditional => 'Make Answer Conditional';
+
+  @override
+  String get nodeRemoveCondition => 'Remove Condition';
+
+  @override
+  String get choiceConditionHint => 'Offered when… (e.g. coins > 2)';
+
+  @override
+  String get choiceConditionTooltip =>
+      'The answer is offered only while this holds. Variables, and/or/not, and visited(\"node name\")';
+
+  @override
+  String logicProblemUnknownNode(String name) {
+    return 'No node is called “$name” (or more than one is)';
+  }
+
+  @override
   String get playStop => 'Stop (Esc)';
 
   @override

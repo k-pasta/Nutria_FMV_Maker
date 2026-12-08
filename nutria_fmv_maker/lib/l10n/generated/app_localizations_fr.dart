@@ -1471,6 +1471,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nodePlayFromHere => 'Lire à partir d\'ici';
 
   @override
+  String get nodeMakeConditional => 'Rendre la réponse conditionnelle';
+
+  @override
+  String get nodeRemoveCondition => 'Retirer la condition';
+
+  @override
+  String get choiceConditionHint => 'Proposée quand… (ex. coins > 2)';
+
+  @override
+  String get choiceConditionTooltip =>
+      'La réponse n\'est proposée que si ceci est vrai. Variables, and/or/not et visited(\"nom du nœud\")';
+
+  @override
+  String logicProblemUnknownNode(String name) {
+    return 'Aucun nœud ne s\'appelle « $name » (ou plusieurs)';
+  }
+
+  @override
   String get playStop => 'Arrêter (Échap)';
 
   @override

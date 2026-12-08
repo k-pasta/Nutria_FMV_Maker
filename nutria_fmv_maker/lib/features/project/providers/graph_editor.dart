@@ -402,6 +402,32 @@ class GraphEditor extends DocumentEditor {
 
   /// Sets the text of choice [index]; typing just past the last choice adds
   /// one. Pass the same [mergeKey] for every keystroke of one editing session.
+  /// Gives answer [choiceId] of node [nodeId] an empty condition, to be
+  /// written in the field that appears beside it.
+  void makeChoiceConditional(String nodeId, String choiceId) =>
+      document.apply('Make answer conditional', (d) {
+        return d.setChoiceCondition(nodeId, choiceId, '');
+      });
+
+  /// Sets the condition of answer [choiceId] as it's typed (one undo step
+  /// per [mergeKey]).
+  void setChoiceCondition(
+    String nodeId,
+    String choiceId,
+    String condition, {
+    Object? mergeKey,
+  }) => document.apply(
+    'Edit answer condition',
+    (d) => d.setChoiceCondition(nodeId, choiceId, condition),
+    mergeKey: mergeKey,
+  );
+
+  /// The answer is offered always again.
+  void removeChoiceCondition(String nodeId, String choiceId) => document.apply(
+    'Remove answer condition',
+    (d) => d.setChoiceCondition(nodeId, choiceId, null),
+  );
+
   void setChoiceText(
     String nodeId,
     int index,
