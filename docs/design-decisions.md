@@ -1882,3 +1882,19 @@ Plan agreed on 2026-12-10 (review in the conversation); built in phases.
   (the second testing `not (…)`) and an empty video node nothing reached.
   The `<<else>>` jump is now the first Compare's False, and a passage
   with no prose, no links and nothing left over gets no node.
+
+## Documentation and the home page (2026-12-10)
+- The docs have three layers: a **Quick start**, task **guides** (questions
+  and answers, variables and conditions, designing screens, music and
+  subtitles, playing with an audience, coming from Twine, exporting), and
+  the **reference** pages each area's Help link opens (paths unchanged,
+  so `DocPage` needs nothing new), plus "Expressions and functions".
+- Every claim was checked against the code; where the app falls short it
+  says so (Default Selection "Specified" takes the first answer for now;
+  renaming a variable doesn't rewrite the expressions and `$name` texts
+  that use it, a gap to fix).
+- The home page shows four features with screenshots (no coding, the
+  screen designer, variables, Twine) and six cards, in en, fr and el.
+- The website's source is pushed; the live site isn't redeployed until
+  the 0.2-alpha drafts are published, so it never describes a version
+  that can't be downloaded.
