@@ -1,14 +1,52 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText;
+import 'package:material_ui/material_ui.dart'
+    show EditableText, TextInputAction;
 import 'package:material_ui/material_ui.dart' show TextField;
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
+import 'package:nutria_fmv_maker/features/variables/providers/variable_editor.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
 
 import '../app_tester.dart';
+
+/// Presses T (show or hide the left panel) and checks that it worked: the
+/// shortcuts receive keys.
+Future<void> expectShortcutsWork(
+  WidgetTester tester,
+  ProviderContainer c, {
+  required String after,
+}) async {
+  final before = c.read(panelLayoutProvider).leftClosed;
+  await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+  await tester.pumpAndSettle();
+  expect(
+    c.read(panelLayoutProvider).leftClosed,
+    !before,
+    reason: 'T did nothing after $after',
+  );
+  // Put the panel back, so the next step finds what it expects.
+  await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+  await tester.pumpAndSettle();
+}
+
+/// A change node (its variable list) and the Defaults section (the music
+/// track and other lists), with one variable to pick.
+Future<ProviderContainer> pumpWithSearchLists(WidgetTester tester) async {
+  final c = await pumpApp(tester);
+  c.read(variableEditorProvider).add('coins');
+  final editor = c.read(graphEditorProvider);
+  editor.addChangeNode(const Position(200, -200));
+  c
+      .read(panelLayoutProvider.notifier)
+      .showSection(LeftPanelSection.projectSettings);
+  await tester.pumpAndSettle();
+  return c;
+}
 
 void main() {
   testWidgets('shortcuts work again after typing in a node and clicking away', (
@@ -95,5 +133,71 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump();
     expect(field.controller.selection.baseOffset, 0);
+  });
+
+  group('shortcuts work again after a search list closes', () {
+    final closers = <String, Future<void> Function(WidgetTester)>{
+      'Escape': (tester) => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+      'a click on the canvas': (tester) => tester.tapAt(const Offset(800, 800)),
+      // On the desktop, Enter in a field reaches it as the "done" action.
+      'picking with Enter': (tester) =>
+          tester.testTextInput.receiveAction(TextInputAction.done),
+    };
+    for (final MapEntry(key: how, value: close) in closers.entries) {
+      testWidgets('closed by $how, for every search list on screen', (
+        tester,
+      ) async {
+        final c = await pumpWithSearchLists(tester);
+        final count = find.byType(NutriaSearchMenu).evaluate().length;
+        expect(count, greaterThan(1));
+        for (var i = 0; i < count; i++) {
+          final list = find.byType(NutriaSearchMenu).at(i);
+          await tester.ensureVisible(list);
+          await tester.pumpAndSettle();
+          await tester.tap(list);
+          await tester.pumpAndSettle();
+          await close(tester);
+          await tester.pumpAndSettle();
+          await expectShortcutsWork(tester, c, after: 'list $i, $how');
+        }
+      });
+    }
+
+    testWidgets('closed by clicking an option', (tester) async {
+      final c = await pumpWithSearchLists(tester);
+      // The change node's variable list.
+      await tester.tap(
+        find.ancestor(
+          of: find.text('Pick a Variable…'),
+          matching: find.byType(NutriaSearchMenu),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('coins'), findsWidgets);
+      await tester.tap(find.textContaining('coins').last);
+      await tester.pumpAndSettle();
+      await expectShortcutsWork(tester, c, after: 'picking coins');
+    });
+  });
+
+  testWidgets('shortcuts work after a context menu or the menu bar closes', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await rightClickAt(tester, const Offset(800, 600));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await expectShortcutsWork(tester, c, after: 'a context menu (Escape)');
+
+    await rightClickAt(tester, const Offset(800, 600));
+    await tester.tapAt(const Offset(1200, 800));
+    await tester.pumpAndSettle();
+    await expectShortcutsWork(tester, c, after: 'a context menu (click)');
+
+    await tester.tap(find.text('File'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await expectShortcutsWork(tester, c, after: 'the File menu');
   });
 }

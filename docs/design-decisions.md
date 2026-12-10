@@ -1711,3 +1711,19 @@ credits screen; the timer's own style; images on screens.
 - **Ask:** renaming a node doesn't update `visited("old name")`: the
   expression turns red. Should renaming rewrite them?
 
+## Twentieth round: shortcuts dead after a search list
+
+- **Cause:** a search list (a logic node's variable, the music track…) is
+  drawn in the window's overlay, outside the editor. Its search field has
+  focus while it's open. When the list closed by a click elsewhere or by
+  picking, Flutter dropped focus on the Navigator's scope, above the
+  shortcuts. The editor only took focus back from two other scopes, so no
+  key reached the shortcuts until something else took focus.
+- **Fix:** the rule is now structural, not a list. If focus is anywhere
+  above the editor and the editor's page is on top, the editor takes it
+  back. Dialogs (routes of their own) are left alone.
+- **Tests:** every search list on screen, closed by Escape, by a click on
+  the canvas and by Enter, plus picking with the mouse, context menus and
+  the File menu; after each, T must still toggle the panel. Three of
+  these failed before the fix.
+

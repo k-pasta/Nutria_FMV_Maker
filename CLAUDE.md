@@ -209,7 +209,7 @@ lib/
   - For a setting in any panel, use the rows in `features/project_settings/widgets/setting_rows.dart` (`ChoiceRow`, `SwitchRow`, `NumberRow`, `SearchRow`, `SpacedRows`), which bring the right-click list, undo sessions and override look; the designer's `FractionRow` and `SecondsRow` build on them.
 - **Shortcuts:** all commands go through `AppCommands`. The key table is in `app_shortcuts.dart`; the menus show the same activators.
   - `NutriaTextField` swallows every character key and keeps Ctrl+C/X/V/A for its own text, so single-key app shortcuts (T, N, F, Space, …) never fire while typing.
-  - `AppShell` takes focus back when nothing else has it.
+  - `AppShell` takes focus back whenever it falls onto anything enclosing the shell (null, the root, the Navigator's scope, the page's scope) while its page is the top route. Flutter picks which scope depending on where the vanished widget was, e.g. a search list in the overlay drops it on the Navigator's scope; don't go back to listing scopes. Dialogs are routes, so they keep their focus. `test/features/shell/shortcut_focus_test.dart` closes every search list on screen every way and checks a shortcut still works.
 
 ## Conventions
 - **Comments:** each file starts with a one-line `//` header saying what it's for. Public types and notifier methods get `///` docs. Comment the *why*. No commented-out code or `print`.

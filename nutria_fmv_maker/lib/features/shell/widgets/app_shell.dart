@@ -80,26 +80,28 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.dispose();
   }
 
-  /// When focus falls back to this page's scope (a text field was left or
-  /// removed), it would sit above the shortcuts and they'd stop working.
-  /// Dialogs have their own scope, so they keep their focus.
+  /// When a focused widget goes away (a search list closing, a text field
+  /// removed), Flutter hands focus to one of the scopes around it. Which
+  /// one depends on where the widget was: this page's scope, the
+  /// Navigator's (for lists drawn in the overlay), or the root. All of them
+  /// sit above the shortcuts, so keys would stop reaching them. So: whenever
+  /// focus is nowhere, or on anything enclosing this shell, and this page
+  /// is the one on top, the shell takes it back. Dialogs are routes of their
+  /// own, so they keep their focus.
   void _reclaimFocus() {
-    final primary = FocusManager.instance.primaryFocus;
-    final ownScope = _shellFocus.enclosingScope;
-    final fellBack =
-        primary == null ||
-        primary == ownScope ||
-        primary == FocusManager.instance.rootScope;
-    if (!fellBack) return;
+    if (!_focusFellBack()) return;
+    // After the frame: focus can pass through a scope on its way to a
+    // field (a dialog opening, a list's search field autofocusing).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final now = FocusManager.instance.primaryFocus;
-      if (mounted &&
-          (now == null ||
-              now == _shellFocus.enclosingScope ||
-              now == FocusManager.instance.rootScope)) {
-        _shellFocus.requestFocus();
-      }
+      if (mounted && _focusFellBack()) _shellFocus.requestFocus();
     });
+  }
+
+  bool _focusFellBack() {
+    final primary = FocusManager.instance.primaryFocus;
+    if (primary == _shellFocus) return false;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    return primary == null || _shellFocus.ancestors.contains(primary);
   }
 
   @override
