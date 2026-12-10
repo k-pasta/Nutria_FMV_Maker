@@ -188,6 +188,11 @@ lib/
   - The package also has the SubRip parser (`parseSrt`), so both apps read subtitles alike.
   - Variables are exported by name.
 
+### Twine import (File > Import a Twine Story, beta)
+- `core/import/twine/`: `readTwineStory` reads Twee (3 and older) or the HTML Twine publishes; `readPassageScript` reads a SugarCube or Harlowe passage (sets, links with their conditions and setters, jumps, prose, what it can't read); `importTwineStory` makes the nodes and `withTwineImport` adds them (one undo step, `GraphEditor.importTwine`).
+- A passage is a video node named after it: two or more links (or a conditional one) make a branched node, one a simple node. Its prose and what wasn't understood go into an attached comment. Its changes are Math nodes in front of it, its conditional jumps Compare nodes; setter links put Math nodes between the answer and the target. StoryInit (SugarCube) and `startup` passages (Harlowe) give the variables' starting values.
+- `convertTwineExpression` turns Twine's expressions into ours (`$x.includes("a")` → `x contains "a"`, `(round: x)` → `round(x)`, SugarCube's `visited` → `visits`); `null` when there's no equivalent. Fixtures are in `test/core/twine/`.
+
 ### Games (Export > A game for Windows)
 - The Player's runtime folder is copied next to the story's bundle (`story.fmvpack`), its program renamed after the story (`gameFileName`). The Player plays a bundle found next to it, and has no "Open a story" button then.
 - **The icon** is the image picked in Project Info (`ProjectInfo.iconId`).

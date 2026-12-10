@@ -112,6 +112,13 @@ void main() {
         .addVariable(const Variable.number(id: 'c', name: ''))
         .addVariable(const Variable.number(id: 'd', name: 'old name'));
     expect(doc.invalidVariableNames, {'variable_1', '', 'old name'});
+    expect(
+      doc
+          .addVariable(const Variable.number(id: 'e', name: 'Is'))
+          .invalidVariableNames,
+      contains('Is'),
+      reason: 'a word of expressions',
+    );
     doc = doc
         .removeVariable('b')
         .renameVariable('c', 'other')

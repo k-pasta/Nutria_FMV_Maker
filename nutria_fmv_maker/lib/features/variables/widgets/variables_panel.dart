@@ -297,9 +297,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
           textAlign: TextAlign.center,
           horizontalPadding: 2,
           isError: !variable.hasValidRange,
-          inputFormatters: [
-            NutriaNumberField.filter(decimals: true),
-          ],
+          inputFormatters: [NutriaNumberField.filter(decimals: true)],
           onFocusChanged: (focused) {
             if (focused) _limitSession = Object();
           },

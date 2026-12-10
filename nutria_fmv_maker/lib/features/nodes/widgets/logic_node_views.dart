@@ -105,8 +105,9 @@ String operationLabel(FmvChangeOperation op, AppLocalizations t) =>
 /// The operations a variable's stepper goes through (`null`: none picked
 /// yet, as for a number), and the rarely needed ones it offers only on
 /// right-click.
-({List<FmvChangeOperation> main, List<FmvChangeOperation> more})
-operationsFor(Variable? variable) => switch (variable) {
+({List<FmvChangeOperation> main, List<FmvChangeOperation> more}) operationsFor(
+  Variable? variable,
+) => switch (variable) {
   BoolVariable() => (
     main: const [FmvChangeOperation.set, FmvChangeOperation.toggle],
     more: const [

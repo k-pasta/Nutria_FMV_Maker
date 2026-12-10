@@ -58,6 +58,15 @@ class MemoryProjectFiles extends ProjectFileService {
   Future<String?> pickFileOf(MediaKind kind) async => nextFile;
 
   @override
+  Future<String?> pickTwineStory() async => nextFile;
+
+  /// Text files, by path.
+  final Map<String, String> texts = {};
+
+  @override
+  Future<String> readText(String path) async => texts[path] ?? '';
+
+  @override
   Future<String?> pickFolder() async => nextFolder;
 
   @override

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/app/app_info.dart';
 import 'package:nutria_fmv_maker/core/document/media.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
+import 'package:nutria_fmv_maker/core/import/twine/twine_story.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
@@ -94,6 +95,35 @@ class AppCommands {
 
   void clearRecentProjects() =>
       _ref.read(recentProjectsProvider.notifier).clear();
+
+  /// Adds a Twine story (Twee or published HTML) to the project: its
+  /// passages as nodes, selected and framed, and a notice of what came in.
+  Future<void> importTwine() => _guard(() async {
+    final files = _ref.read(projectFileServiceProvider);
+    final path = await files.pickTwineStory();
+    if (path == null) return;
+    final story = readTwineStory(await files.readText(path));
+    if (story == null || story.passages.isEmpty) {
+      _notify(_t.notifyTwineNotAStory);
+      return;
+    }
+    final result = _ref
+        .read(graphEditorProvider)
+        .importTwine(
+          story,
+          text: (
+            notImported: _t.twineNotImported,
+            missingPassage: _t.twineMissingPassage,
+          ),
+        );
+    _notify(
+      result.notes == 0
+          ? _t.notifyTwineImported(result.passages)
+          : _t.notifyTwineImportedNotes(result.passages, result.notes),
+    );
+    // Framed once the new nodes have been laid out.
+    WidgetsBinding.instance.addPostFrameCallback((_) => frameSelected());
+  });
 
   /// Points the missing files at same-named files in a folder the user
   /// picks (not its subfolders).

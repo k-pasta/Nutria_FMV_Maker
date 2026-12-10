@@ -1,6 +1,7 @@
 // Editing the project's variables.
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
+import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
 /// Variable edits. Each returns a new document; unknown ids change nothing.
 extension VariableOps on ProjectDocument {
@@ -47,7 +48,10 @@ extension VariableOps on ProjectDocument {
     final seen = <String>{};
     final invalid = <String>{};
     for (final v in variables) {
-      if (!Variable.isValidName(v.name) || !seen.add(v.name)) {
+      // A word expressions use ("and", "is", "gte"…) can't be a name.
+      if (!Variable.isValidName(v.name) ||
+          fmvReservedWords.contains(v.name.toLowerCase()) ||
+          !seen.add(v.name)) {
         invalid.add(v.name);
       }
     }

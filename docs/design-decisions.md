@@ -1831,3 +1831,28 @@ Plan agreed on 2026-12-10 (review in the conversation); built in phases.
   open. Arrows pick, Tab or Enter put it in, Escape closes it until the
   next edit. With nothing to offer, Tab moves on as before.
 - The faint completion after the cursor stays, for the picked item.
+
+### Phase 6: Twine import (beta)
+- File > Import a Twine Story… reads Twee or published HTML, SugarCube
+  or Harlowe, into the open project as one undo step: beside the origin
+  in an empty project (which also takes the story's title), below the
+  rest otherwise. Variables of the same name are shared.
+- A passage is a video node named after it, with no video yet. Two or
+  more links (or one with a condition) make answers; one link a simple
+  node; a jump without a condition is where the passage goes (its links
+  are then never seen). Changes become Math nodes before the passage,
+  conditional jumps Compare nodes before it, setter links Math nodes
+  between the answer and its target. `x to x + 1` becomes "add 1".
+- The prose goes into a comment on the node, with what couldn't be read
+  listed under it ("Not imported"): other macros, JavaScript, links to
+  passages that don't exist, changes inside conditions. One notice says
+  how many; the comments say what. Nothing is dropped silently.
+- Special passages (SugarCube's Story…/Passage…, widget/script tags,
+  Harlowe's header/footer) aren't places. StoryInit and `startup` give
+  starting values.
+- A variable read but never set is made, true/false when that makes the
+  expression valid, else a number.
+- Layout: columns by distance from the start, each node under the one
+  before; it's a first draft for the author to rearrange.
+- A passage linking straight to itself isn't connected (a line can't
+  loop on one node); through a Math node it is.

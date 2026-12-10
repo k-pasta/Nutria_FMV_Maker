@@ -37,8 +37,9 @@ String logicProblemText(LogicProblem problem, AppLocalizations t) =>
         FmvExpressionProblem.unknownFunction => t.logicProblemUnknownFunction(
           problem.error?.detail ?? '',
         ),
-        FmvExpressionProblem.wrongArgumentCount =>
-          t.logicProblemArguments(problem.error?.detail ?? ''),
+        FmvExpressionProblem.wrongArgumentCount => t.logicProblemArguments(
+          problem.error?.detail ?? '',
+        ),
         _ => t.logicProblemExpression,
       },
     };
@@ -148,9 +149,7 @@ class _LogicValueFieldState extends ConsumerState<LogicValueField> {
         hint: widget.hint,
         isError: widget.isError,
         expressionTypes: doc == null ? null : variableTypes(doc),
-        expressionNodes: doc == null
-            ? null
-            : visitableNodes(doc).keys.toSet(),
+        expressionNodes: doc == null ? null : visitableNodes(doc).keys.toSet(),
         onFocusChanged: (focused) {
           if (focused) _session = Object();
         },
@@ -198,7 +197,10 @@ class LogicStepper<T> extends ConsumerWidget {
     return NutriaContextMenuArea(
       onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
       itemsAt: (_) => [
-        for (final value in [...values, ...more.where((m) => !values.contains(m))])
+        for (final value in [
+          ...values,
+          ...more.where((m) => !values.contains(m)),
+        ])
           NutriaContextMenuItem(
             icon: value == current ? Icons.check : Icons.circle_outlined,
             label: label(value),

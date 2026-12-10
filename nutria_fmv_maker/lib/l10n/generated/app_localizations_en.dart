@@ -48,6 +48,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileLocateMissing => 'Locate Missing Files…';
 
   @override
+  String get fileImportTwine => 'Import a Twine Story… (Beta)';
+
+  @override
+  String get twineNotImported => 'Not imported (check these):';
+
+  @override
+  String twineMissingPassage(String passage) {
+    return 'A link to “$passage”, a passage the story doesn’t have';
+  }
+
+  @override
+  String get notifyTwineNotAStory =>
+      'This file isn’t a Twine story (Twee, or HTML published by Twine).';
+
+  @override
+  String notifyTwineImported(int count) {
+    return 'Imported $count passages.';
+  }
+
+  @override
+  String notifyTwineImportedNotes(int count, int notes) {
+    return 'Imported $count passages; $notes things weren’t understood (see the comments on the nodes).';
+  }
+
+  @override
   String get mediaFindMissing => 'Find Missing File…';
 
   @override
@@ -442,7 +467,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get variableNameError =>
-      'Names must be unique, start with a letter and use only letters, numbers, - and _';
+      'Names must be unique, start with a letter, use only letters, numbers, - and _, and not be a word expressions use (and, or, is…)';
 
   @override
   String get variableNameRejected =>

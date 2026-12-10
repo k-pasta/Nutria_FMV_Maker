@@ -48,6 +48,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fileLocateMissing => 'Localiser les fichiers manquants…';
 
   @override
+  String get fileImportTwine => 'Importer une histoire Twine… (bêta)';
+
+  @override
+  String get twineNotImported => 'Non importé (à vérifier) :';
+
+  @override
+  String twineMissingPassage(String passage) {
+    return 'Un lien vers « $passage », un passage que l’histoire n’a pas';
+  }
+
+  @override
+  String get notifyTwineNotAStory =>
+      'Ce fichier n’est pas une histoire Twine (Twee, ou HTML publié par Twine).';
+
+  @override
+  String notifyTwineImported(int count) {
+    return '$count passages importés.';
+  }
+
+  @override
+  String notifyTwineImportedNotes(int count, int notes) {
+    return '$count passages importés ; $notes éléments n’ont pas été compris (voir les commentaires sur les nœuds).';
+  }
+
+  @override
   String get mediaFindMissing => 'Trouver le fichier manquant…';
 
   @override
@@ -447,7 +472,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get variableNameError =>
-      'Les noms doivent être uniques, commencer par une lettre et ne contenir que des lettres, chiffres, - et _';
+      'Les noms doivent être uniques, commencer par une lettre, ne contenir que des lettres, chiffres, - et _, et ne pas être un mot des expressions (and, or, is…)';
 
   @override
   String get variableNameRejected =>

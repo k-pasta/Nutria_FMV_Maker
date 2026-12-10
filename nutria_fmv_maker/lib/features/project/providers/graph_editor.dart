@@ -10,6 +10,8 @@ import 'package:nutria_fmv_maker/core/graph/fragment.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
 import 'package:nutria_fmv_maker/core/graph/story_stats.dart';
+import 'package:nutria_fmv_maker/core/import/twine/twine_import.dart';
+import 'package:nutria_fmv_maker/core/import/twine/twine_story.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_bounds.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/condition_panel_provider.dart';
@@ -127,21 +129,30 @@ class GraphEditor extends DocumentEditor {
 
   /// Sets compare node [id]'s expression (its condition, from its rows or
   /// as typed).
-  void setCompareExpression(
-    String id,
-    String expression, {
-    Object? mergeKey,
-  }) => document.apply(
-    'Change condition',
-    (d) => d.updateCompare(id, (n) => n.copyWith(expression: expression)),
-    mergeKey: mergeKey,
-  );
+  void setCompareExpression(String id, String expression, {Object? mergeKey}) =>
+      document.apply(
+        'Change condition',
+        (d) => d.updateCompare(id, (n) => n.copyWith(expression: expression)),
+        mergeKey: mergeKey,
+      );
 
   /// Edits compare node [id]'s condition as text ([asText]) or as rows.
   void setCompareAsText(String id, bool asText) => document.apply(
     'Change condition',
     (d) => d.updateCompare(id, (n) => n.copyWith(asText: asText)),
   );
+
+  /// Adds Twine story [story] to the project as one undo step (see
+  /// `withTwineImport`) and selects its nodes.
+  TwineImport importTwine(TwineStory story, {required TwineImportText text}) {
+    final import = importTwineStory(story, newId: newId, text: text);
+    document.apply('Import Twine story', (d) => withTwineImport(d, import));
+    ref.read(selectionProvider.notifier).setSelected({
+      for (final n in import.nodes)
+        if (n is! CommentNode) n.id,
+    });
+    return import;
+  }
 
   /// Adds an empty comment at [position], or on top of node [attachTo], and
   /// returns its id.

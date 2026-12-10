@@ -178,6 +178,42 @@ abstract class AppLocalizations {
   /// **'Locate Missing Files…'**
   String get fileLocateMissing;
 
+  /// No description provided for @fileImportTwine.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a Twine Story… (Beta)'**
+  String get fileImportTwine;
+
+  /// No description provided for @twineNotImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not imported (check these):'**
+  String get twineNotImported;
+
+  /// No description provided for @twineMissingPassage.
+  ///
+  /// In en, this message translates to:
+  /// **'A link to “{passage}”, a passage the story doesn’t have'**
+  String twineMissingPassage(String passage);
+
+  /// No description provided for @notifyTwineNotAStory.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn’t a Twine story (Twee, or HTML published by Twine).'**
+  String get notifyTwineNotAStory;
+
+  /// No description provided for @notifyTwineImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} passages.'**
+  String notifyTwineImported(int count);
+
+  /// No description provided for @notifyTwineImportedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} passages; {notes} things weren’t understood (see the comments on the nodes).'**
+  String notifyTwineImportedNotes(int count, int notes);
+
   /// No description provided for @mediaFindMissing.
   ///
   /// In en, this message translates to:
@@ -835,7 +871,7 @@ abstract class AppLocalizations {
   /// No description provided for @variableNameError.
   ///
   /// In en, this message translates to:
-  /// **'Names must be unique, start with a letter and use only letters, numbers, - and _'**
+  /// **'Names must be unique, start with a letter, use only letters, numbers, - and _, and not be a word expressions use (and, or, is…)'**
   String get variableNameError;
 
   /// No description provided for @variableNameRejected.

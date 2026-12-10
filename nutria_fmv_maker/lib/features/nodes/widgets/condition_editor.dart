@@ -207,8 +207,7 @@ class _ConditionEditorState extends ConsumerState<ConditionEditor> {
             child: LogicValueField(
               text: widget.expression,
               kind: LogicValueKind.expression,
-              isError:
-                  problem != null && widget.expression.trim().isNotEmpty,
+              isError: problem != null && widget.expression.trim().isNotEmpty,
               hint: t.logicExpressionHint,
               tooltip: problem == null ? null : logicProblemText(problem, t),
               onChanged: widget.onChanged,

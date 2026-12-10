@@ -79,6 +79,11 @@ List<NutriaMenu> buildAppMenus({
         onPressed: commands.export,
       ),
       NutriaMenuEntry(
+        label: t.fileImportTwine,
+        icon: Icons.account_tree,
+        onPressed: commands.importTwine,
+      ),
+      NutriaMenuEntry(
         label: t.fileLocateMissing,
         icon: Icons.find_in_page,
         onPressed: commands.locateMissingFiles,

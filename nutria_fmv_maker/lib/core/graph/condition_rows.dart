@@ -213,8 +213,8 @@ bool _isWord(String word) =>
   var depth = 0;
   var start = 0;
   var i = 0;
-  bool isNameChar(String c) => RegExp(r'[\p{L}\p{N}_$-]', unicode: true)
-      .hasMatch(c);
+  bool isNameChar(String c) =>
+      RegExp(r'[\p{L}\p{N}_$-]', unicode: true).hasMatch(c);
   while (i < expression.length) {
     final c = expression[i];
     if ('"“”'.contains(c)) {

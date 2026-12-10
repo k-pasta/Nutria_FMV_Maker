@@ -66,6 +66,14 @@ class ProjectFileService {
   /// Asks the user for a folder.
   Future<String?> pickFolder() => _dialogs.pickFolder();
 
+  /// Asks the user for a Twine story: Twee, or the HTML Twine publishes.
+  Future<String?> pickTwineStory() =>
+      _dialogs.pickFile(extensions: const ['twee', 'tw', 'html', 'htm', 'txt']);
+
+  /// The text in the file at [path].
+  Future<String> readText(String path) =>
+      _guard(path, () => File(path).readAsString());
+
   /// Asks the user for video files only.
   Future<List<String>> pickVideoFiles() =>
       _dialogs.pickFiles(extensions: kMediaExtensions[MediaKind.video]!);

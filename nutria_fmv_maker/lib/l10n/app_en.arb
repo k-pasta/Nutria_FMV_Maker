@@ -12,6 +12,36 @@
   "libraryGroupKind": "Group by Kind",
   "libraryGroupFileType": "Group by File Type",
   "fileLocateMissing": "Locate Missing Files…",
+  "fileImportTwine": "Import a Twine Story… (Beta)",
+  "twineNotImported": "Not imported (check these):",
+  "twineMissingPassage": "A link to “{passage}”, a passage the story doesn’t have",
+  "@twineMissingPassage": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyTwineNotAStory": "This file isn’t a Twine story (Twee, or HTML published by Twine).",
+  "notifyTwineImported": "Imported {count} passages.",
+  "@notifyTwineImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifyTwineImportedNotes": "Imported {count} passages; {notes} things weren’t understood (see the comments on the nodes).",
+  "@notifyTwineImportedNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  },
   "mediaFindMissing": "Find Missing File…",
   "mediaReplace": "Replace…",
   "tooltipMissingFile": "Not found: {path}",
@@ -258,7 +288,7 @@
   "variablesEmpty": "No variables yet. Add one with +.",
   "variableDefaultName": "variable",
   "variableName": "Name",
-  "variableNameError": "Names must be unique, start with a letter and use only letters, numbers, - and _",
+  "variableNameError": "Names must be unique, start with a letter, use only letters, numbers, - and _, and not be a word expressions use (and, or, is…)",
   "variableNameRejected": "Variable names start with a letter and use only letters, numbers, - and _",
   "variableMin": "Minimum (empty: no limit)",
   "variableMax": "Maximum (empty: no limit)",

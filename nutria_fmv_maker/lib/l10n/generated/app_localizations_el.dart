@@ -48,6 +48,31 @@ class AppLocalizationsEl extends AppLocalizations {
   String get fileLocateMissing => 'Εντοπισμός Αρχείων που Λείπουν…';
 
   @override
+  String get fileImportTwine => 'Εισαγωγή Ιστορίας Twine… (Beta)';
+
+  @override
+  String get twineNotImported => 'Δεν εισήχθησαν (ελέγξτε τα):';
+
+  @override
+  String twineMissingPassage(String passage) {
+    return 'Σύνδεσμος στο «$passage», ένα απόσπασμα που δεν υπάρχει';
+  }
+
+  @override
+  String get notifyTwineNotAStory =>
+      'Αυτό το αρχείο δεν είναι ιστορία Twine (Twee, ή HTML από το Twine).';
+
+  @override
+  String notifyTwineImported(int count) {
+    return 'Εισήχθησαν $count αποσπάσματα.';
+  }
+
+  @override
+  String notifyTwineImportedNotes(int count, int notes) {
+    return 'Εισήχθησαν $count αποσπάσματα· $notes πράγματα δεν αναγνωρίστηκαν (δείτε τα σχόλια στους κόμβους).';
+  }
+
+  @override
   String get mediaFindMissing => 'Εύρεση Αρχείου που Λείπει…';
 
   @override
@@ -446,7 +471,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get variableNameError =>
-      'Τα ονόματα πρέπει να είναι μοναδικά, να αρχίζουν με γράμμα και να περιέχουν μόνο γράμματα, αριθμούς, - και _';
+      'Τα ονόματα πρέπει να είναι μοναδικά, να αρχίζουν με γράμμα, να περιέχουν μόνο γράμματα, αριθμούς, - και _, και να μην είναι λέξη των εκφράσεων (and, or, is…)';
 
   @override
   String get variableNameRejected =>

@@ -102,7 +102,7 @@ void main() {
     expect(c.read(invalidVariableNamesProvider), {'variable_1'});
     expect(
       find.byTooltip(
-        'Names must be unique, start with a letter and use only letters, numbers, - and _',
+        'Names must be unique, start with a letter, use only letters, numbers, - and _, and not be a word expressions use (and, or, is…)',
       ),
       findsNWidgets(2),
     );

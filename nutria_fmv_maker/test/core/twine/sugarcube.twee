@@ -1,0 +1,34 @@
+:: StoryTitle
+The Cellar
+
+:: StoryData
+{
+  "ifid": "D674C58C-DEFA-4F70-B7A2-27742230C0FC",
+  "format": "SugarCube",
+  "format-version": "2.36.1",
+  "start": "Start"
+}
+
+:: StoryInit
+<<set $coins to 3>>
+<<set $hasKey to false>>
+<<set $name to "Ada">>
+<<set $inventory to []>>
+
+:: Start [intro] {"position":"100,100"}
+You wake up in a //cold// cellar, $name.
+<<set $visits += 1>>
+[[Look around|Cellar]]
+[[Take the key|Door][$hasKey to true]]
+<<if $coins gte 5>>[[Bribe the guard->Freedom]]<<else>>[[Wait|Cellar]]<</if>>
+
+:: Cellar
+<<if $hasKey and not $inventory.includes("lamp")>><<goto "Door">><</if>>
+It is dark.
+<<link "Light a match" "Cellar">><<set $inventory.push("lamp")>><</link>>
+[[Back->Start]]
+<<audio "drip" play>>
+
+:: Door
+<<if visited("Cellar") > 1>>You know this place.<</if>>
+[[Open it|Nowhere]]
