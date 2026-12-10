@@ -46,6 +46,18 @@ void main() {
           ('emphasized text on $surface', t.cTextActive, color, 4.5),
           ('placeholder text on $surface', t.cTextInactive, color, 3.0),
         ],
+        // Expressions are read in fields and on answer condition cards.
+        for (final (kind, color) in [
+          ('variables', t.cCodeVariable),
+          ('signs', t.cCodeOperator),
+          ('numbers', t.cCodeNumber),
+          ('texts', t.cCodeText),
+          ('functions', t.cCodeFunction),
+        ]) ...[
+          ('$kind in an expression field', color, t.cTextField, 4.5),
+          ('$kind in a focused expression field', color, t.cTextFieldActive, 4.5),
+          ('$kind on a condition card', color, t.cCard, 4.5),
+        ],
         for (final (i, swatch) in t.cSwatches.indexed)
           (
             'node color $i on the canvas (knots, lines)',

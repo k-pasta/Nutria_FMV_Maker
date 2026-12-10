@@ -1786,3 +1786,38 @@ Plan agreed on 2026-12-10 (review in the conversation); built in phases.
   still reads the old set, so older saves load.
 - `integer` and `decimal` stay readable; the Maker will write `decimal`
   for its one Number type (Phase 3), which older Players already read.
+
+### Phase 3: one number type, one condition model (Maker)
+- Variables are true/false, Number, Text or List. Whole numbers and
+  decimals are one Number (`.nfmv` 9 turns them into it). Numbers step by
+  1 and show as 3, not 3.0. Rounding is asked for (`round(x)`), so the
+  "rounded" warning is gone.
+- Numbers are exported as `decimal`, which every Player already reads; a
+  whole one shows as 3 in texts.
+- A compare node is one expression. Older nodes' rows become
+  `coins ≥ 20 or key = true or hero ≠ "Al"` (text in quotes, an untouched
+  true/false row as `true`); a node that used an expression keeps it and
+  stays text (`asText`).
+- Simple Math is gone: a preference must not change what is valid. The
+  rare operations (power, absolute; and/or/xor) are on the stepper's
+  right-click list only, so the stepper shows the everyday ones.
+- Lists: Add Item, Remove Item and Clear; Set is for the others.
+
+### Phase 4: one condition editor
+- Rows (variable · sign · value; All / Any) whenever the expression is a
+  flat `and` or `or` of `name sign value`; anything else is text. The
+  reading looks only at the shape (not whether names are variables), so
+  the node layout counts rows without the project; a name that isn't a
+  variable shows in red on its picker. Empty parts are empty rows, so rows
+  being filled in stay rows ("coins = 3 and ").
+- Values by kind: true/false a button, text and list items plain text
+  written in quotes, numbers an expression.
+- Compare nodes show the rows inline (three lines each, as before), with
+  "Edit as Text" in the node's settings.
+- An answer's card is one line of colored text; a click opens the same
+  editor in a floating panel under it, at window scale whatever the zoom.
+  Escape (wherever the focus is) or a click outside closes it. Making an
+  answer conditional opens it with one empty row. A card can't grow rows:
+  it would cover the next answer's.
+- Expression colors are theme tokens (`cCode…`), checked for contrast on
+  fields and cards.

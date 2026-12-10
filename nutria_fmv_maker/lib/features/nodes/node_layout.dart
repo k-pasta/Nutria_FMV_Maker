@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
+import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/node_gesture_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -156,15 +157,17 @@ class NodeLayout {
       _logicTop + i * metrics.choiceStride + metrics.rowHeight / 2;
 
   /// How many rows a compare node has above its True and False rows: one
-  /// expression, or three per condition and the add/match row.
-  static int compareTestRows(CompareNode node) =>
-      node.expression != null ? 1 : node.conditions.length * 3 + 1;
+  /// expression, or three per condition row and the add/match row.
+  static int compareTestRows(CompareNode node) => switch (compareRows(node)) {
+    final rows? => rows.rows.length * 3 + 1,
+    null => 1,
+  };
 
   /// How many doubled gaps a compare node has above its True and False
-  /// rows: one before each condition after the first, and one before the
-  /// add/match row.
+  /// rows: one before each condition row after the first, and one before
+  /// the add/match row.
   static int compareExtraGaps(CompareNode node) =>
-      node.expression != null ? 0 : node.conditions.length;
+      compareRows(node)?.rows.length ?? 0;
 
   /// The middle of row [i] of compare node [node], past its doubled gaps.
   double _compareRow(CompareNode node, int i) =>

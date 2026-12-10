@@ -32,10 +32,14 @@ void main() {
     await tester.pumpAndSettle();
     Variable variable() => c.read(variablesProvider).single;
 
-    await rightClickAt(tester, tester.getCenter(find.text('Int')));
-    await tester.tap(find.text('Float'));
+    await rightClickAt(tester, tester.getCenter(find.text('Number')));
+    await tester.tap(find.text('List'));
     await tester.pumpAndSettle();
-    expect(variable(), isA<DecimalVariable>());
+    expect(variable(), isA<ListVariable>());
+    await rightClickAt(tester, tester.getCenter(find.text('List')));
+    await tester.tap(find.text('Number'));
+    await tester.pumpAndSettle();
+    expect(variable(), isA<NumberVariable>());
 
     final field = find.byType(NutriaNumberField);
     await tapArrow(tester, field, up: true);
@@ -43,14 +47,18 @@ void main() {
     await tapArrow(tester, field, up: true);
     await tapArrow(tester, field, up: false);
     await tester.pumpAndSettle();
-    expect((variable() as DecimalVariable).initial, 0.2);
+    expect(
+      (variable() as NumberVariable).initial,
+      2,
+      reason: 'numbers step by 1',
+    );
 
     await tester.enterText(
       find.descendant(of: field, matching: find.byType(TextField)),
       '-3,5',
     );
     await tester.pumpAndSettle();
-    expect((variable() as DecimalVariable).initial, -3.5);
+    expect((variable() as NumberVariable).initial, -3.5);
   });
 
   testWidgets('selection time: type seconds or step; options by right-click', (

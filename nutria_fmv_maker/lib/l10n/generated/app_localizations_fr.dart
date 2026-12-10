@@ -466,13 +466,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get variableTypeBool => 'Booléen';
 
   @override
-  String get variableTypeInt => 'Entier';
-
-  @override
-  String get variableTypeFloat => 'Décimal';
-
-  @override
   String get variableTypeText => 'Texte';
+
+  @override
+  String get variableTypeNumber => 'Nombre';
+
+  @override
+  String get variableTypeList => 'Liste';
+
+  @override
+  String get variableListItems => 'Éléments, séparés par des virgules';
 
   @override
   String get variableInitialText => 'Texte initial';
@@ -618,7 +621,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logicFalse => 'Faux';
 
   @override
-  String get logicUseExpression => 'Utiliser une expression';
+  String get logicEditAsText => 'Modifier en texte';
+
+  @override
+  String get logicEditAsRows => 'Modifier en lignes';
+
+  @override
+  String logicProblemUnknownFunction(String name) {
+    return 'Il n’y a pas de fonction appelée $name.';
+  }
+
+  @override
+  String logicProblemArguments(String name) {
+    return '$name ne prend pas autant de valeurs.';
+  }
 
   @override
   String get musicTrack => 'Musique';
@@ -1290,13 +1306,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get logicWarningRounded =>
-      'Le résultat peut avoir des décimales ; il est arrondi.';
-
-  @override
-  String get prefSimpleMath => 'Calcul simple';
-
-  @override
   String get prefAllowNoBrainers => 'Questions à une Réponse';
 
   @override
@@ -1487,6 +1496,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get choiceConditionHint => 'Proposée quand… (ex. coins > 2)';
+
+  @override
+  String get choiceConditionEdit => 'Modifier la condition';
 
   @override
   String get choiceConditionTooltip =>

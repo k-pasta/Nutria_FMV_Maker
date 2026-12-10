@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
+import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:path/path.dart' as p;
 
@@ -94,6 +95,7 @@ abstract final class NfmvCodec {
     if (version < 6) upgraded = _v5ToV6(upgraded);
     if (version < 7) upgraded = _v6ToV7(upgraded);
     if (version < 8) upgraded = _v7ToV8(upgraded);
+    if (version < 9) upgraded = _v8ToV9(upgraded);
 
     ProjectDocument document;
     try {
@@ -427,6 +429,77 @@ abstract final class NfmvCodec {
       'screens': screens,
       'musicTracks': tracks.values.toList(),
       'formatVersion': 8,
+    };
+  }
+
+  /// Version 9 has one number type, and compare nodes hold one expression:
+  /// whole numbers and decimals become numbers, and a node's condition
+  /// rows become `coins ≥ 3 and has_key = true` (text values in quotes).
+  /// A node that used an expression keeps it, edited as text.
+  static Map<String, dynamic> _v8ToV9(Map<String, dynamic> json) {
+    final variables = [
+      for (final v in (json['variables'] as List?) ?? const [])
+        if (v is Map<String, dynamic>)
+          v['type'] == 'integer' || v['type'] == 'decimal'
+              ? {...v, 'type': 'number'}
+              : v
+        else
+          v,
+    ];
+    final byId = {
+      for (final v in variables)
+        if (v is Map<String, dynamic> && v['id'] is String) v['id']: v,
+    };
+    const signs = {
+      'equal': '=',
+      'notEqual': '≠',
+      'less': '<',
+      'lessOrEqual': '≤',
+      'greater': '>',
+      'greaterOrEqual': '≥',
+    };
+    String rowOf(Map<String, dynamic> condition) {
+      final variable = byId[condition['variableId']];
+      final name = variable?['name'] as String? ?? '';
+      var value = condition['value'] as String? ?? '';
+      if (variable?['type'] == 'string') {
+        value = quoteConditionText(value);
+      } else if (variable?['type'] == 'boolean' && value.trim().isEmpty) {
+        // An untouched true/false button showed True.
+        value = 'true';
+      }
+      final sign = signs[condition['comparison']] ?? '=';
+      return [name, sign, value].where((s) => s.isNotEmpty).join(' ');
+    }
+
+    final nodes = <String, dynamic>{};
+    for (final MapEntry(:key, :value)
+        in ((json['nodes'] as Map<String, dynamic>?) ?? const {}).entries) {
+      if (value is! Map<String, dynamic> || value['type'] != 'compare') {
+        nodes[key] = value;
+        continue;
+      }
+      final expression = value['expression'];
+      final rows = [
+        for (final c in (value['conditions'] as List?) ?? const [])
+          if (c is Map<String, dynamic>) rowOf(c),
+      ];
+      nodes[key] = {
+        for (final MapEntry(key: k, value: v) in value.entries)
+          if (k != 'conditions' && k != 'matchAny') k: v,
+        if (expression is String)
+          'asText': true
+        else
+          'expression': rows.length == 1 && rows.single == '='
+              ? ''
+              : rows.join(value['matchAny'] == true ? ' or ' : ' and '),
+      };
+    }
+    return {
+      ...json,
+      'variables': variables,
+      'nodes': nodes,
+      'formatVersion': 9,
     };
   }
 

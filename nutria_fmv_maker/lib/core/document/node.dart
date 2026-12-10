@@ -44,21 +44,6 @@ abstract class Choice with _$Choice {
 /// The swatch new logic nodes get: the last color.
 const int kLogicNodeSwatch = 5;
 
-/// One test of a [CompareNode]: variable [variableId] [comparison] [value]
-/// (an expression).
-@freezed
-abstract class LogicCondition with _$LogicCondition {
-  const factory LogicCondition({
-    required String id,
-    String? variableId,
-    @Default(FmvComparison.equal) FmvComparison comparison,
-    @Default('') String value,
-  }) = _LogicCondition;
-
-  factory LogicCondition.fromJson(Map<String, dynamic> json) =>
-      _$LogicConditionFromJson(json);
-}
-
 /// A node in the story graph.
 ///
 /// Only data that belongs in the saved project lives here. Selection, hover,
@@ -146,8 +131,9 @@ sealed class Node with _$Node {
     @Default('') String value,
   }) = ChangeVariableNode;
 
-  /// Tests [conditions] (all, or any with [matchAny]) or, when not `null`,
-  /// [expression], and continues to its "true" or "false" output.
+  /// Tests [expression] and continues to its "true" or "false" output. It
+  /// is edited as rows (variable · sign · value) while it can be shown as
+  /// rows, unless [asText].
   @FreezedUnionValue('compare')
   const factory Node.compare({
     required String id,
@@ -156,9 +142,10 @@ sealed class Node with _$Node {
     String? name,
     @Default(kLogicNodeSwatch) int swatch,
     @Default(false) bool isExpanded,
-    @Default(<LogicCondition>[]) List<LogicCondition> conditions,
-    @Default(false) bool matchAny,
-    String? expression,
+    @Default('') String expression,
+
+    /// Edited as text even though it could be shown as rows.
+    @Default(false) bool asText,
   }) = CompareNode;
 
   factory Node.fromJson(Map<String, dynamic> json) => _$NodeFromJson(json);

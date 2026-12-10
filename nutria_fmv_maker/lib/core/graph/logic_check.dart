@@ -26,20 +26,28 @@ enum LogicProblemType {
 /// A problem, and the expression error behind it, if any.
 typedef LogicProblem = ({LogicProblemType type, FmvExpressionError? error});
 
-/// Something worth knowing that isn't an error.
-enum LogicWarning {
-  /// The result can have decimals but is stored in a whole-number variable,
-  /// so it's rounded.
-  rounded,
-}
-
-/// The type of each variable, by name, for parsing expressions (text
-/// variables aren't part of expressions).
+/// The type of each variable, by name, for parsing expressions.
 Map<String, FmvValueType> variableTypes(ProjectDocument doc) => {
-  for (final v in doc.variables)
-    if (v is! TextVariable)
-      v.name: v is BoolVariable ? FmvValueType.boolean : FmvValueType.number,
+  for (final v in doc.variables) v.name: valueTypeOf(v),
 };
+
+/// The kind of value [variable] holds, in expressions.
+FmvValueType valueTypeOf(Variable variable) => switch (variable) {
+  BoolVariable() => FmvValueType.boolean,
+  NumberVariable() => FmvValueType.number,
+  TextVariable() => FmvValueType.text,
+  ListVariable() => FmvValueType.list,
+};
+
+/// The operations that work on [variable]: text is only set, lists have
+/// their own.
+bool operationFits(FmvChangeOperation operation, Variable variable) =>
+    switch (variable) {
+      BoolVariable() => operation.isForBooleans,
+      NumberVariable() => operation.isForNumbers,
+      TextVariable() => operation == FmvChangeOperation.set,
+      ListVariable() => operation.isForLists,
+    };
 
 /// The nodes `visited("…")` can name, by name: video and logic nodes with
 /// a name no other node has (a name two nodes share names neither).
@@ -57,22 +65,11 @@ Map<String, String> visitableNodes(ProjectDocument doc) {
 Variable? _variable(ProjectDocument doc, String? id) =>
     doc.variables.where((v) => v.id == id).firstOrNull;
 
-/// With [simple] (the "simple math" preference), a value must be one
-/// number, `true`/`false` or one variable name.
-bool _isSimple(FmvExpression e) {
-  final tokens = e.tokens;
-  if (tokens.length == 1) return tokens.single.kind != FmvTokenKind.operator;
-  return tokens.length == 2 &&
-      tokens.first.text == '-' &&
-      tokens.last.kind == FmvTokenKind.number;
-}
-
 /// Parses [source] and checks that it gives [type].
 LogicProblem? _checkExpression(
   String source,
   FmvValueType type,
   Map<String, FmvValueType> types, {
-  required bool simple,
   Set<String>? nodes,
 }) {
   final e = FmvExpression.parse(source, types, nodes: nodes);
@@ -80,7 +77,7 @@ LogicProblem? _checkExpression(
   if (error != null) {
     return (type: LogicProblemType.invalidExpression, error: error);
   }
-  if (e.type != type || (simple && !_isSimple(e))) {
+  if (e.type != type) {
     return (
       type: LogicProblemType.invalidExpression,
       error: FmvExpressionError(
@@ -94,11 +91,7 @@ LogicProblem? _checkExpression(
 }
 
 /// The first thing wrong with logic node [node], or `null`.
-LogicProblem? logicProblem(
-  ProjectDocument doc,
-  Node node, {
-  bool simple = false,
-}) {
+LogicProblem? logicProblem(ProjectDocument doc, Node node) {
   final types = variableTypes(doc);
   final nodes = visitableNodes(doc).keys.toSet();
   switch (node) {
@@ -110,66 +103,43 @@ LogicProblem? logicProblem(
       if (variable == null) {
         return (type: LogicProblemType.unknownVariable, error: null);
       }
-      // Text is only set, to any text.
-      if (variable is TextVariable) {
-        return operation == FmvChangeOperation.set
-            ? null
-            : (type: LogicProblemType.wrongOperation, error: null);
-      }
-      final isBool = variable is BoolVariable;
-      if (isBool ? !operation.isForBooleans : !operation.isForNumbers) {
+      if (!operationFits(operation, variable)) {
         return (type: LogicProblemType.wrongOperation, error: null);
       }
       if (!operation.takesValue) return null;
+      // Texts and list items are any text (showing variables with
+      // `$name`), unless they are a valid text expression: never wrong.
+      if (variable is TextVariable || variable is ListVariable) return null;
       return _checkExpression(
         value,
-        isBool ? FmvValueType.boolean : FmvValueType.number,
+        valueTypeOf(variable),
         types,
-        simple: simple,
         nodes: nodes,
       );
-    case CompareNode(:final conditions, :final expression):
-      if (expression != null) {
-        return _checkExpression(
-          expression,
-          FmvValueType.boolean,
-          types,
-          simple: false,
-          nodes: nodes,
-        );
-      }
-      if (conditions.isEmpty) {
+    case CompareNode(:final expression):
+      if (expression.trim().isEmpty) {
         return (type: LogicProblemType.noConditions, error: null);
       }
-      for (final c in conditions) {
-        if (c.variableId == null) {
-          return (type: LogicProblemType.noVariable, error: null);
-        }
-        final variable = _variable(doc, c.variableId);
-        if (variable == null) {
-          return (type: LogicProblemType.unknownVariable, error: null);
-        }
-        final isBool = variable is BoolVariable;
-        if ((isBool || variable is TextVariable) &&
-            !c.comparison.isForBooleans) {
-          return (type: LogicProblemType.wrongOperation, error: null);
-        }
-        // Text is compared with any text.
-        if (variable is TextVariable) continue;
-        final problem = _checkExpression(
-          c.value,
-          isBool ? FmvValueType.boolean : FmvValueType.number,
-          types,
-          simple: simple,
-          nodes: nodes,
-        );
-        if (problem != null) return problem;
-      }
-      return null;
+      return _checkExpression(
+        expression,
+        FmvValueType.boolean,
+        types,
+        nodes: nodes,
+      );
     default:
       return null;
   }
 }
+
+/// What is wrong with condition [expression] (it must be true or false),
+/// or `null`.
+LogicProblem? expressionProblem(ProjectDocument doc, String expression) =>
+    _checkExpression(
+      expression,
+      FmvValueType.boolean,
+      variableTypes(doc),
+      nodes: visitableNodes(doc).keys.toSet(),
+    );
 
 /// What is wrong with [choice]'s condition (an expression that must be true
 /// or false, possibly naming nodes in `visited("…")`), or `null` (also when
@@ -181,21 +151,6 @@ LogicProblem? choiceConditionProblem(ProjectDocument doc, Choice choice) {
     condition,
     FmvValueType.boolean,
     variableTypes(doc),
-    simple: false,
     nodes: visitableNodes(doc).keys.toSet(),
   );
-}
-
-/// A warning for change node [node], or `null`.
-LogicWarning? logicWarning(ProjectDocument doc, Node node) {
-  if (node is! ChangeVariableNode || !node.operation.takesValue) return null;
-  final variable = _variable(doc, node.variableId);
-  if (variable is! IntVariable) return null;
-  final divides =
-      node.operation == FmvChangeOperation.divide ||
-      node.operation == FmvChangeOperation.power;
-  final e = FmvExpression.parse(node.value, variableTypes(doc));
-  return divides || (e.isValid && e.mayBeFractional)
-      ? LogicWarning.rounded
-      : null;
 }

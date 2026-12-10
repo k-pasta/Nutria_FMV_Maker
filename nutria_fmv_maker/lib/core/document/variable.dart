@@ -4,23 +4,30 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'variable.freezed.dart';
 part 'variable.g.dart';
 
-/// The kinds of value a variable holds.
-enum VariableType { boolean, integer, decimal, string }
+/// The kinds of value a variable holds. One number type: rounding is
+/// something an expression asks for (`round(x)`).
+enum VariableType { boolean, number, string, list }
 
 /// The starting text of a variable that becomes text with none to restore.
 const kDefaultVariableText = 'Value';
 
 /// What a variable held as each kind of value before its type changed, so
 /// changing back restores it. Editor-only, never saved.
-typedef VariableMemory = ({bool? boolean, String? text, double? number});
+typedef VariableMemory = ({
+  bool? boolean,
+  String? text,
+  double? number,
+  List<String>? list,
+});
 
 const VariableMemory kNoVariableMemory = (
   boolean: null,
   text: null,
   number: null,
+  list: null,
 );
 
-/// A named value with its starting value. Saved in the project; not yet
+/// A named value with its starting value. Saved in the project and
 /// exported to the Player.
 @Freezed(unionKey: 'type')
 sealed class Variable with _$Variable {
@@ -33,19 +40,9 @@ sealed class Variable with _$Variable {
     @Default(false) bool initial,
   }) = BoolVariable;
 
-  @FreezedUnionValue('integer')
-  const factory Variable.integer({
-    required String id,
-    required String name,
-    @Default(0) int initial,
-
-    /// Lowest and highest allowed value; `null` means no limit.
-    int? min,
-    int? max,
-  }) = IntVariable;
-
-  @FreezedUnionValue('decimal')
-  const factory Variable.decimal({
+  /// A number, whole or not.
+  @FreezedUnionValue('number')
+  const factory Variable.number({
     required String id,
     required String name,
     @Default(0.0) double initial,
@@ -53,16 +50,25 @@ sealed class Variable with _$Variable {
     /// Lowest and highest allowed value; `null` means no limit.
     double? min,
     double? max,
-  }) = DecimalVariable;
+  }) = NumberVariable;
 
-  /// Text: only set (to a text that may show other variables with
-  /// `$name`) and compared with = and ≠.
+  /// Text: set (to a text that may show other variables with `$name`, or a
+  /// text expression) and compared with = and ≠.
   @FreezedUnionValue('string')
   const factory Variable.string({
     required String id,
     required String name,
     @Default('') String initial,
   }) = TextVariable;
+
+  /// A list of words (an inventory): items are added and removed, and
+  /// conditions ask whether it `contains` one or `count` it.
+  @FreezedUnionValue('list')
+  const factory Variable.list({
+    required String id,
+    required String name,
+    @Default(<String>[]) List<String> initial,
+  }) = ListVariable;
 
   factory Variable.fromJson(Map<String, dynamic> json) =>
       _$VariableFromJson(json);
@@ -79,11 +85,10 @@ sealed class Variable with _$Variable {
 
   static bool isValidName(String name) => namePattern.hasMatch(name);
 
-  /// The limits of a number variable, `(null, null)` for true/false ones.
-  (num?, num?) get limits => switch (this) {
-    BoolVariable() || TextVariable() => (null, null),
-    IntVariable(:final min, :final max) => (min, max),
-    DecimalVariable(:final min, :final max) => (min, max),
+  /// The limits of a number variable, `(null, null)` for other kinds.
+  (double?, double?) get limits => switch (this) {
+    NumberVariable(:final min, :final max) => (min, max),
+    _ => (null, null),
   };
 
   /// Whether the limits are usable: not a minimum above the maximum.
@@ -97,191 +102,160 @@ sealed class Variable with _$Variable {
   Variable clamped() {
     if (!hasValidRange) return this;
     return switch (this) {
-      final BoolVariable v => v,
-      final TextVariable v => v,
-      final IntVariable v => v.copyWith(
+      final NumberVariable v => v.copyWith(
         initial: _clamp(v.initial, v.min, v.max),
       ),
-      final DecimalVariable v => v.copyWith(
-        initial: _clamp(v.initial, v.min, v.max),
-      ),
+      final other => other,
     };
   }
 
-  static T _clamp<T extends num>(T value, T? min, T? max) {
+  static double _clamp(double value, double? min, double? max) {
     if (min != null && value < min) return min;
     if (max != null && value > max) return max;
     return value;
   }
 
+  /// [text] as a number: a comma works as the decimal point too ("2,5");
+  /// `null` if it isn't one.
+  static double? parseNumber(String text) {
+    final value = double.tryParse(text.trim().replaceAll(',', '.'));
+    return value != null && value.isFinite ? value : null;
+  }
+
+  /// [value] as people write it: 3, not 3.0.
+  static String formatNumber(double value) =>
+      value == value.roundToDouble() && value.abs() < 1e15
+      ? '${value.toInt()}'
+      : '$value';
+
   /// The minimum ([isMin]) or maximum as typed in its field; empty if none.
   String limitText({required bool isMin}) {
     final (min, max) = limits;
     final limit = isMin ? min : max;
-    return switch (limit) {
-      null => '',
-      final double d => _formatDecimal(d),
-      final value => '$value',
-    };
+    return limit == null ? '' : formatNumber(limit);
   }
 
   /// This variable with the minimum ([isMin]) or maximum read from [text]
   /// (empty removes it), and its starting value clamped; `null` if [text]
-  /// isn't a number of its type.
+  /// isn't a number or this isn't a number variable.
   Variable? withLimitText({required bool isMin, required String text}) {
+    final v = this;
+    if (v is! NumberVariable) return null;
     final trimmed = text.trim();
-    switch (this) {
-      case BoolVariable() || TextVariable():
-        return null;
-      case final IntVariable v:
-        final value = trimmed.isEmpty ? null : int.tryParse(trimmed);
-        if (trimmed.isNotEmpty && value == null) return null;
-        return (isMin ? v.copyWith(min: value) : v.copyWith(max: value))
-            .clamped();
-      case final DecimalVariable v:
-        final value = trimmed.isEmpty
-            ? null
-            : double.tryParse(trimmed.replaceAll(',', '.'));
-        if (trimmed.isNotEmpty && (value == null || !value.isFinite)) {
-          return null;
-        }
-        return (isMin ? v.copyWith(min: value) : v.copyWith(max: value))
-            .clamped();
-    }
+    final value = trimmed.isEmpty ? null : parseNumber(trimmed);
+    if (trimmed.isNotEmpty && value == null) return null;
+    return (isMin ? v.copyWith(min: value) : v.copyWith(max: value)).clamped();
   }
 
   VariableType get type => switch (this) {
     BoolVariable() => VariableType.boolean,
-    IntVariable() => VariableType.integer,
-    DecimalVariable() => VariableType.decimal,
+    NumberVariable() => VariableType.number,
     TextVariable() => VariableType.string,
+    ListVariable() => VariableType.list,
   };
 
-  /// The starting value as a number (true is 1; text that is a number is
-  /// that number, other text 0).
-  double get _number => switch (this) {
-    BoolVariable(:final initial) => initial ? 1 : 0,
-    TextVariable(:final initial) =>
-      double.tryParse(initial.trim().replaceAll(',', '.')) ?? 0,
-    IntVariable(:final initial) => initial.toDouble(),
-    DecimalVariable(:final initial) => initial,
-  };
-
-  /// This variable as [type]. Whole numbers and decimals convert into each
-  /// other (decimals round), as does text that is a number. True/false and
-  /// text aren't made from other kinds (true would become 1, then "1.0"):
-  /// they take what [memory] remembers of the variable, or false and
-  /// [kDefaultVariableText]; numbers made from them take the remembered
-  /// number, or 0. The limits are dropped.
+  /// This variable as [type]. Text that is a number becomes that number;
+  /// a list and a text turn into each other (items separated by commas).
+  /// Otherwise a kind isn't made from another (true would become 1, then
+  /// "1"): it takes what [memory] remembers of the variable, or false, 0,
+  /// [kDefaultVariableText] or no items. The limits are dropped.
   Variable withType(
     VariableType type, {
     VariableMemory memory = kNoVariableMemory,
   }) {
     if (type == this.type) return this;
-    final number =
-        switch (this) {
-          IntVariable() || DecimalVariable() => _number,
-          TextVariable(:final initial) => double.tryParse(
-            initial.trim().replaceAll(',', '.'),
-          ),
-          BoolVariable() => null,
-        } ??
-        memory.number ??
-        0;
     return switch (type) {
       VariableType.boolean => Variable.boolean(
         id: id,
         name: name,
         initial: memory.boolean ?? false,
       ),
-      VariableType.integer => Variable.integer(
+      VariableType.number => Variable.number(
         id: id,
         name: name,
-        initial: number.round(),
-      ),
-      VariableType.decimal => Variable.decimal(
-        id: id,
-        name: name,
-        initial: number,
+        initial:
+            switch (this) {
+              TextVariable(:final initial) => parseNumber(initial),
+              _ => null,
+            } ??
+            memory.number ??
+            0,
       ),
       VariableType.string => Variable.string(
         id: id,
         name: name,
-        initial: memory.text ?? kDefaultVariableText,
+        initial: switch (this) {
+          ListVariable(:final initial) when initial.isNotEmpty => initial.join(
+            ', ',
+          ),
+          _ => memory.text ?? kDefaultVariableText,
+        },
+      ),
+      VariableType.list => Variable.list(
+        id: id,
+        name: name,
+        initial: memory.list ?? const [],
       ),
     };
   }
 
   /// [memory] with this variable's starting value remembered as its kind.
-  VariableMemory remembered(VariableMemory memory) => switch (this) {
-    BoolVariable(:final initial) => (
-      boolean: initial,
-      text: memory.text,
-      number: memory.number,
-    ),
-    TextVariable(:final initial) => (
-      boolean: memory.boolean,
-      text: initial,
-      number: memory.number,
-    ),
-    IntVariable() || DecimalVariable() => (
-      boolean: memory.boolean,
-      text: memory.text,
-      number: _number,
-    ),
-  };
+  VariableMemory remembered(VariableMemory memory) => (
+    boolean: switch (this) {
+      BoolVariable(:final initial) => initial,
+      _ => memory.boolean,
+    },
+    text: switch (this) {
+      TextVariable(:final initial) => initial,
+      _ => memory.text,
+    },
+    number: switch (this) {
+      NumberVariable(:final initial) => initial,
+      _ => memory.number,
+    },
+    list: switch (this) {
+      ListVariable(:final initial) => initial,
+      _ => memory.list,
+    },
+  );
 
   /// This variable with the starting value one step up ([direction] 1) or
-  /// down (-1), within its limits: whole numbers by 1, decimals by 0.1,
-  /// true/false flips.
-  Variable stepped(int direction) => _stepped(direction).clamped();
-
-  Variable _stepped(int direction) => switch (this) {
+  /// down (-1), within its limits: numbers by 1, true/false flips.
+  Variable stepped(int direction) => switch (this) {
     final BoolVariable v => v.copyWith(initial: !v.initial),
-    final TextVariable v => v,
-    final IntVariable v => v.copyWith(initial: v.initial + direction),
-    // Rounded, so repeated steps don't drift (0.30000000000000004).
-    final DecimalVariable v => v.copyWith(
-      initial: ((v.initial + direction / 10) * 1e6).roundToDouble() / 1e6,
-    ),
-  };
+    final NumberVariable v => v.copyWith(initial: v.initial + direction),
+    final other => other,
+  }.clamped();
 
-  /// The starting value as typed in a field.
+  /// The starting value as typed in a field (a list's items separated by
+  /// commas).
   String get initialText => switch (this) {
     BoolVariable(:final initial) => '$initial',
     TextVariable(:final initial) => initial,
-    IntVariable(:final initial) => '$initial',
-    DecimalVariable(:final initial) => _formatDecimal(initial),
+    NumberVariable(:final initial) => formatNumber(initial),
+    ListVariable(:final initial) => initial.join(', '),
   };
+
+  /// The items typed in [text], separated by commas (empty ones dropped).
+  static List<String> parseItems(String text) => [
+    for (final item in text.split(','))
+      if (item.trim().isNotEmpty) item.trim(),
+  ];
 
   /// This variable with the starting value read from [text] (and kept
   /// within its limits), or `null` if [text] isn't a value of its type.
-  Variable? withInitialText(String text) => _withInitialText(text)?.clamped();
-
-  Variable? _withInitialText(String text) {
-    final trimmed = text.trim();
-    return switch (this) {
-      // Text is kept as typed (spaces too).
-      final TextVariable v => v.copyWith(initial: text),
-      final BoolVariable v => switch (trimmed.toLowerCase()) {
-        'true' => v.copyWith(initial: true),
-        'false' => v.copyWith(initial: false),
-        _ => null,
-      },
-      final IntVariable v => switch (int.tryParse(trimmed)) {
-        final value? => v.copyWith(initial: value),
-        null => null,
-      },
-      // A comma works as the decimal point too ("2,5").
-      final DecimalVariable v => switch (double.tryParse(
-        trimmed.replaceAll(',', '.'),
-      )) {
-        final value? when value.isFinite => v.copyWith(initial: value),
-        _ => null,
-      },
-    };
-  }
-
-  static String _formatDecimal(double value) =>
-      value == value.roundToDouble() ? value.toStringAsFixed(1) : '$value';
+  Variable? withInitialText(String text) => switch (this) {
+    // Text is kept as typed (spaces too).
+    final TextVariable v => v.copyWith(initial: text),
+    final ListVariable v => v.copyWith(initial: parseItems(text)),
+    final BoolVariable v => switch (text.trim().toLowerCase()) {
+      'true' => v.copyWith(initial: true),
+      'false' => v.copyWith(initial: false),
+      _ => null,
+    },
+    final NumberVariable v => switch (parseNumber(text)) {
+      final value? => v.copyWith(initial: value).clamped(),
+      null => null,
+    },
+  };
 }

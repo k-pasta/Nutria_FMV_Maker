@@ -868,23 +868,29 @@ abstract class AppLocalizations {
   /// **'Bool'**
   String get variableTypeBool;
 
-  /// No description provided for @variableTypeInt.
-  ///
-  /// In en, this message translates to:
-  /// **'Int'**
-  String get variableTypeInt;
-
-  /// No description provided for @variableTypeFloat.
-  ///
-  /// In en, this message translates to:
-  /// **'Float'**
-  String get variableTypeFloat;
-
   /// No description provided for @variableTypeText.
   ///
   /// In en, this message translates to:
   /// **'Text'**
   String get variableTypeText;
+
+  /// No description provided for @variableTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get variableTypeNumber;
+
+  /// No description provided for @variableTypeList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get variableTypeList;
+
+  /// No description provided for @variableListItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items, separated by commas'**
+  String get variableListItems;
 
   /// No description provided for @variableInitialText.
   ///
@@ -1168,11 +1174,29 @@ abstract class AppLocalizations {
   /// **'False'**
   String get logicFalse;
 
-  /// No description provided for @logicUseExpression.
+  /// No description provided for @logicEditAsText.
   ///
   /// In en, this message translates to:
-  /// **'Use an Expression'**
-  String get logicUseExpression;
+  /// **'Edit as Text'**
+  String get logicEditAsText;
+
+  /// No description provided for @logicEditAsRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit as Rows'**
+  String get logicEditAsRows;
+
+  /// No description provided for @logicProblemUnknownFunction.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no function called {name}.'**
+  String logicProblemUnknownFunction(String name);
+
+  /// No description provided for @logicProblemArguments.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} doesn’t take this many values.'**
+  String logicProblemArguments(String name);
 
   /// No description provided for @musicTrack.
   ///
@@ -2416,18 +2440,6 @@ abstract class AppLocalizations {
   /// **'There is no variable called {name}.'**
   String logicProblemUnknownName(String name);
 
-  /// No description provided for @logicWarningRounded.
-  ///
-  /// In en, this message translates to:
-  /// **'The result may have decimals; it is rounded to a whole number.'**
-  String get logicWarningRounded;
-
-  /// No description provided for @prefSimpleMath.
-  ///
-  /// In en, this message translates to:
-  /// **'Simple Math'**
-  String get prefSimpleMath;
-
   /// No description provided for @prefAllowNoBrainers.
   ///
   /// In en, this message translates to:
@@ -2799,6 +2811,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offered when… (e.g. coins > 2)'**
   String get choiceConditionHint;
+
+  /// No description provided for @choiceConditionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Condition'**
+  String get choiceConditionEdit;
 
   /// No description provided for @choiceConditionTooltip.
   ///

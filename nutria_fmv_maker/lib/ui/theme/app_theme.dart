@@ -58,6 +58,11 @@ class AppTheme extends ThemeExtension<AppTheme> {
     this.cOnWindowClose = const Color(0xffffffff),
     this.cScreenStage = const Color(0xff16161b),
     this.cScreenStageText = const Color(0x99ffffff),
+    this.cCodeVariable = const Color(0xffffd866),
+    this.cCodeOperator = const Color(0xffb6f04a),
+    this.cCodeNumber = const Color(0xffe2d4ff),
+    this.cCodeText = const Color(0xffa4e2ff),
+    this.cCodeFunction = const Color(0xff7fe3ee),
     this.cSwatches = kDefaultSwatches,
     this.dTextHeight = 14,
     this.dTextfieldPadding = 8,
@@ -166,6 +171,21 @@ class AppTheme extends ThemeExtension<AppTheme> {
   final Color cScreenStage;
   final Color cScreenStageText;
 
+  /// Variables in expressions (yellow).
+  final Color cCodeVariable;
+
+  /// Signs and words that join or compare (light green).
+  final Color cCodeOperator;
+
+  /// Numbers, true and false in expressions.
+  final Color cCodeNumber;
+
+  /// Texts in quotes in expressions.
+  final Color cCodeText;
+
+  /// Functions in expressions (round, visited, …).
+  final Color cCodeFunction;
+
   /// Node color swatches, indexed by `Node.swatch`.
   final List<Color> cSwatches;
 
@@ -267,6 +287,11 @@ class AppTheme extends ThemeExtension<AppTheme> {
     Color? cOnWindowClose,
     Color? cScreenStage,
     Color? cScreenStageText,
+    Color? cCodeVariable,
+    Color? cCodeOperator,
+    Color? cCodeNumber,
+    Color? cCodeText,
+    Color? cCodeFunction,
     List<Color>? cSwatches,
     double? dTextHeight,
     double? dTextfieldPadding,
@@ -324,6 +349,11 @@ class AppTheme extends ThemeExtension<AppTheme> {
     cOnWindowClose: cOnWindowClose ?? this.cOnWindowClose,
     cScreenStage: cScreenStage ?? this.cScreenStage,
     cScreenStageText: cScreenStageText ?? this.cScreenStageText,
+    cCodeVariable: cCodeVariable ?? this.cCodeVariable,
+    cCodeOperator: cCodeOperator ?? this.cCodeOperator,
+    cCodeNumber: cCodeNumber ?? this.cCodeNumber,
+    cCodeText: cCodeText ?? this.cCodeText,
+    cCodeFunction: cCodeFunction ?? this.cCodeFunction,
     cSwatches: cSwatches ?? this.cSwatches,
     dTextHeight: dTextHeight ?? this.dTextHeight,
     dTextfieldPadding: dTextfieldPadding ?? this.dTextfieldPadding,

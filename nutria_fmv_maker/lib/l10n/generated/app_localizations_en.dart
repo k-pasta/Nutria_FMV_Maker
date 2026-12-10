@@ -461,13 +461,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get variableTypeBool => 'Bool';
 
   @override
-  String get variableTypeInt => 'Int';
-
-  @override
-  String get variableTypeFloat => 'Float';
-
-  @override
   String get variableTypeText => 'Text';
+
+  @override
+  String get variableTypeNumber => 'Number';
+
+  @override
+  String get variableTypeList => 'List';
+
+  @override
+  String get variableListItems => 'Items, separated by commas';
 
   @override
   String get variableInitialText => 'Initial text';
@@ -613,7 +616,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logicFalse => 'False';
 
   @override
-  String get logicUseExpression => 'Use an Expression';
+  String get logicEditAsText => 'Edit as Text';
+
+  @override
+  String get logicEditAsRows => 'Edit as Rows';
+
+  @override
+  String logicProblemUnknownFunction(String name) {
+    return 'There is no function called $name.';
+  }
+
+  @override
+  String logicProblemArguments(String name) {
+    return '$name doesn’t take this many values.';
+  }
 
   @override
   String get musicTrack => 'Music';
@@ -1285,13 +1301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get logicWarningRounded =>
-      'The result may have decimals; it is rounded to a whole number.';
-
-  @override
-  String get prefSimpleMath => 'Simple Math';
-
-  @override
   String get prefAllowNoBrainers => 'Allow No-Brainers';
 
   @override
@@ -1480,6 +1489,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choiceConditionHint => 'Offered when… (e.g. coins > 2)';
+
+  @override
+  String get choiceConditionEdit => 'Edit Condition';
 
   @override
   String get choiceConditionTooltip =>

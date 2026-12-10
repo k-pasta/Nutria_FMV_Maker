@@ -138,9 +138,9 @@ Map<String, Object> startingValues(ProjectDocument doc) => {
   for (final v in doc.variables)
     v.name: switch (v) {
       BoolVariable(:final initial) => initial,
-      IntVariable(:final initial) => initial,
-      DecimalVariable(:final initial) => initial,
+      NumberVariable(:final initial) => initial,
       TextVariable(:final initial) => initial,
+      ListVariable(:final initial) => initial,
     },
 };
 

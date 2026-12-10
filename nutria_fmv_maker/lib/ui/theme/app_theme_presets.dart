@@ -49,6 +49,12 @@ const kLightTheme = AppTheme(
   // Mascots drawn for light backgrounds.
   logoAsset: 'assets/icons/nutria_logo_top_light.svg',
   aboutLogoAsset: 'assets/icons/nutria_logo_light.svg',
+  // Expression colors deep enough to read on light fields.
+  cCodeVariable: Color(0xff8a5a00),
+  cCodeOperator: Color(0xff2a7a1e),
+  cCodeNumber: Color(0xff6a3fc0),
+  cCodeText: Color(0xff0b5fa0),
+  cCodeFunction: Color(0xff00727a),
   // Light surfaces are told apart by soft shadows more than by fill.
   dElevation: 1,
 );

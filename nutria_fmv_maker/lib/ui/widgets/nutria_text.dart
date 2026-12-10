@@ -34,10 +34,15 @@ class NutriaText extends StatelessWidget {
     this.maxLines = 1,
     this.textAlign = TextAlign.left,
     this.sizeMultiplier = 1.0,
+    this.spans,
     super.key,
   });
 
   final String text;
+
+  /// [text] in pieces of their own color (e.g. an expression's); the rest
+  /// of the style is the same.
+  final List<InlineSpan>? spans;
   final NutriaTextState state;
   final NutriaTextStyle textStyle;
   final int maxLines;
@@ -55,8 +60,9 @@ class NutriaText extends StatelessWidget {
     final italic =
         textStyle == NutriaTextStyle.italic ||
         textStyle == NutriaTextStyle.boldItalic;
-    return Text(
-      text,
+    final spans = this.spans;
+    return Text.rich(
+      spans == null ? TextSpan(text: text) : TextSpan(children: spans),
       textAlign: textAlign,
       softWrap: false,
       overflow: TextOverflow.ellipsis,

@@ -14,13 +14,13 @@ import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 void main() {
   final base = ProjectDocument.empty().copyWith(
     variables: const [
-      Variable.integer(id: 'c', name: 'coins', initial: 2, min: 0),
+      Variable.number(id: 'c', name: 'coins', initial: 2, min: 0),
+      Variable.list(id: 'b', name: 'bag'),
       Variable.boolean(id: 'k', name: 'has_key', initial: false),
     ],
   );
 
-  LogicProblemType? problem(Node node, {bool simple = false}) =>
-      logicProblem(base, node, simple: simple)?.type;
+  LogicProblemType? problem(Node node) => logicProblem(base, node)?.type;
 
   test('change nodes need a variable, a fitting operation and a value', () {
     const node = ChangeVariableNode(id: 'n', position: Position.zero);
@@ -50,12 +50,7 @@ void main() {
     );
     expect(problem(node.copyWith(variableId: 'c', value: 'coins * 2')), isNull);
     expect(
-      problem(node.copyWith(variableId: 'c', value: 'coins * 2'), simple: true),
-      LogicProblemType.invalidExpression,
-      reason: 'simple math takes one number or variable',
-    );
-    expect(
-      problem(node.copyWith(variableId: 'c', value: '-3'), simple: true),
+      problem(node.copyWith(variableId: 'c', value: 'round(coins / 3)')),
       isNull,
     );
     expect(
@@ -67,15 +62,43 @@ void main() {
     );
   });
 
-  test('a fraction stored in a whole number warns about rounding', () {
+  test('lists take items; their operations fit only them', () {
     const node = ChangeVariableNode(
       id: 'n',
       position: Position.zero,
-      variableId: 'c',
-      value: 'coins / 2',
+      variableId: 'b',
+      operation: FmvChangeOperation.addItem,
+      value: 'key',
     );
-    expect(logicWarning(base, node), LogicWarning.rounded);
-    expect(logicWarning(base, node.copyWith(value: 'coins + 1')), isNull);
+    expect(problem(node), isNull);
+    expect(
+      problem(node.copyWith(operation: FmvChangeOperation.clear)),
+      isNull,
+    );
+    expect(
+      problem(node.copyWith(operation: FmvChangeOperation.add)),
+      LogicProblemType.wrongOperation,
+    );
+    expect(
+      problem(node.copyWith(variableId: 'c')),
+      LogicProblemType.wrongOperation,
+    );
+  });
+
+  test('a compare node needs a condition that is true or false', () {
+    const node = CompareNode(id: 'm', position: Position.zero);
+    expect(problem(node), LogicProblemType.noConditions);
+    expect(problem(node.copyWith(expression: 'coins ≥ 3')), isNull);
+    expect(problem(node.copyWith(expression: r'$coins gte 3')), isNull);
+    expect(problem(node.copyWith(expression: 'bag contains "key"')), isNull);
+    expect(
+      problem(node.copyWith(expression: 'coins + 1')),
+      LogicProblemType.invalidExpression,
+    );
+    expect(
+      problem(node.copyWith(expression: 'coins ≥ ')),
+      LogicProblemType.invalidExpression,
+    );
   });
 
   test('logic nodes and variables are exported by name; saved and loaded', () {
@@ -93,14 +116,7 @@ void main() {
           const CompareNode(
             id: 'm',
             position: Position(300, 0),
-            conditions: [
-              LogicCondition(
-                id: 'x',
-                variableId: 'c',
-                comparison: FmvComparison.greaterOrEqual,
-                value: '3',
-              ),
-            ],
+            expression: 'coins ≥ 3',
           ),
         )
         .connect(
@@ -121,11 +137,17 @@ void main() {
     expect(project.nodes['001']!.type, FmvNodeType.change);
     expect(project.nodes['001']!.variable, 'coins');
     expect(project.nodes['001']!.target, '002');
-    expect(project.nodes['002']!.conditions.single.variable, 'coins');
+    expect(project.nodes['002']!.expression, 'coins ≥ 3');
     expect(project.nodes['002']!.whenTrue, '001');
     expect(project.nodes['002']!.whenFalse, isNull);
     expect(project.variables['coins']!.min, 0);
     expect(project.variables['has_key']!.type, FmvVariableType.boolean);
+    expect(
+      project.variables['coins']!.type,
+      FmvVariableType.decimal,
+      reason: 'the one number type, as every Player reads it',
+    );
+    expect(project.variables['bag']!.type, FmvVariableType.list);
 
     // A broken node is reported but still exported.
     final broken = doc.updateChange('n', (n) => n.copyWith(value: 'gold'));

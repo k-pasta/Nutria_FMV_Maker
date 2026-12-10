@@ -30,7 +30,7 @@ void main() {
         .apply(
           'variables',
           (d) => d.copyWith(
-            variables: const [Variable.integer(id: 'c', name: 'coins')],
+            variables: const [Variable.number(id: 'c', name: 'coins')],
           ),
         );
     final editor = c.read(graphEditorProvider);

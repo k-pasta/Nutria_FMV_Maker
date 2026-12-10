@@ -475,7 +475,7 @@ ProjectDocument _branching() {
 ProjectDocument _variables() {
   final b = _Builder(
     'Sample 2: variables',
-    '**Variables.** *coins* (integer, 0) and *key* (true/false).\n'
+    '**Variables.** *coins* (number, 0) and *key* (true/false).\n'
         '- 01: take the key or not. 02: earn 5 coins, or 20.\n'
         '- Then: key and 20 coins or more → 10; key only → 11; '
         'otherwise → 12.\n'
@@ -483,7 +483,7 @@ ProjectDocument _variables() {
   );
   b.doc = b.doc.copyWith(
     variables: const [
-      Variable.integer(id: 'coins', name: 'coins'),
+      Variable.number(id: 'coins', name: 'coins'),
       Variable.boolean(id: 'key', name: 'key'),
     ],
   );
@@ -513,20 +513,12 @@ ProjectDocument _variables() {
     ..nodes['rich'] = const CompareNode(
       id: 'rich',
       position: Position(450 + 330.0 * 4, 250),
-      conditions: [
-        LogicCondition(id: 'c1', variableId: 'key', value: 'true'),
-        LogicCondition(
-          id: 'c2',
-          variableId: 'coins',
-          comparison: FmvComparison.greaterOrEqual,
-          value: '20',
-        ),
-      ],
+      expression: 'key = true and coins ≥ 20',
     )
     ..nodes['hasKey'] = const CompareNode(
       id: 'hasKey',
       position: Position(450 + 330.0 * 5, 250 + 230.0 * 0.8),
-      conditions: [LogicCondition(id: 'c3', variableId: 'key', value: 'true')],
+      expression: 'key = true',
     )
     ..simple('end10', _c(10), _Builder.at(6, -0.6))
     ..simple('end11', _c(11), _Builder.at(6, 0.6))

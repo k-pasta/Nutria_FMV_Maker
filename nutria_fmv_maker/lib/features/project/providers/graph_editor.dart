@@ -8,9 +8,11 @@ import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/core/document/voting.dart';
 import 'package:nutria_fmv_maker/core/graph/fragment.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
+import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
 import 'package:nutria_fmv_maker/core/graph/story_stats.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_bounds.dart';
+import 'package:nutria_fmv_maker/features/nodes/providers/condition_panel_provider.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/node_gesture_provider.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/clipboard_provider.dart';
@@ -77,40 +79,33 @@ class GraphEditor extends DocumentEditor {
     return id;
   }
 
-  /// Adds a Compare node with one empty condition at [position] and
+  /// Adds a Compare node with one empty condition row at [position] and
   /// returns its id.
   String addCompareNode(Position position) {
     final id = newId();
     document.apply(
       'Add node',
-      (d) => d.putNode(
-        CompareNode(
-          id: id,
-          position: position,
-          conditions: [LogicCondition(id: newId())],
-        ),
-      ),
+      (d) => d.putNode(CompareNode(id: id, position: position)),
     );
     return id;
   }
 
   /// Picks the variable change node [id] changes. An operation that
-  /// doesn't fit the variable's kind becomes "set".
+  /// doesn't fit the variable's kind becomes "set" (for a list, "add item").
   void setChangeVariable(String id, String variableId) => document.apply(
     'Change variable',
     (d) {
       final variable = d.variables.where((v) => v.id == variableId).firstOrNull;
       final isBool = variable is BoolVariable;
       return d.updateChange(id, (n) {
-        // Text is only set.
-        final fits = variable is TextVariable
-            ? n.operation == FmvChangeOperation.set
-            : isBool
-            ? n.operation.isForBooleans
-            : n.operation.isForNumbers;
+        final fits = variable == null || operationFits(n.operation, variable);
         return n.copyWith(
           variableId: variableId,
-          operation: fits ? n.operation : FmvChangeOperation.set,
+          operation: fits
+              ? n.operation
+              : variable is ListVariable
+              ? FmvChangeOperation.addItem
+              : FmvChangeOperation.set,
           value: isBool && n.value.trim().isEmpty ? 'true' : n.value,
         );
       });
@@ -130,91 +125,22 @@ class GraphEditor extends DocumentEditor {
         mergeKey: mergeKey,
       );
 
-  void setConditionVariable(String id, String conditionId, String variableId) =>
-      document.apply('Change condition', (d) {
-        final variable = d.variables
-            .where((v) => v.id == variableId)
-            .firstOrNull;
-        final isBool = variable is BoolVariable;
-        // True/false and text are only compared with = and ≠.
-        final equalOnly = isBool || variable is TextVariable;
-        return d.updateCondition(
-          id,
-          conditionId,
-          (c) => c.copyWith(
-            variableId: variableId,
-            comparison: equalOnly && !c.comparison.isForBooleans
-                ? FmvComparison.equal
-                : c.comparison,
-            value: isBool && c.value.trim().isEmpty ? 'true' : c.value,
-          ),
-        );
-      });
-
-  void setConditionComparison(
-    String id,
-    String conditionId,
-    FmvComparison comparison,
-  ) => document.apply(
-    'Change condition',
-    (d) => d.updateCondition(
-      id,
-      conditionId,
-      (c) => c.copyWith(comparison: comparison),
-    ),
-  );
-
-  void setConditionValue(
-    String id,
-    String conditionId,
-    String value, {
-    Object? mergeKey,
-  }) => document.apply(
-    'Change condition',
-    (d) => d.updateCondition(id, conditionId, (c) => c.copyWith(value: value)),
-    mergeKey: mergeKey,
-  );
-
-  void addCondition(String id) => document.apply(
-    'Add condition',
-    (d) => d.updateCompare(
-      id,
-      (n) => n.copyWith(
-        conditions: [
-          ...n.conditions,
-          LogicCondition(id: newId()),
-        ],
-      ),
-    ),
-  );
-
-  void removeCondition(String id, String conditionId) => document.apply(
-    'Remove condition',
-    (d) => d.updateCompare(
-      id,
-      (n) => n.copyWith(
-        conditions: [
-          for (final c in n.conditions)
-            if (c.id != conditionId) c,
-        ],
-      ),
-    ),
-  );
-
-  void setMatchAny(String id, bool any) => document.apply(
-    'Change condition',
-    (d) => d.updateCompare(id, (n) => n.copyWith(matchAny: any)),
-  );
-
-  /// Sets compare node [id]'s expression; `null` goes back to conditions.
+  /// Sets compare node [id]'s expression (its condition, from its rows or
+  /// as typed).
   void setCompareExpression(
     String id,
-    String? expression, {
+    String expression, {
     Object? mergeKey,
   }) => document.apply(
-    'Change expression',
+    'Change condition',
     (d) => d.updateCompare(id, (n) => n.copyWith(expression: expression)),
     mergeKey: mergeKey,
+  );
+
+  /// Edits compare node [id]'s condition as text ([asText]) or as rows.
+  void setCompareAsText(String id, bool asText) => document.apply(
+    'Change condition',
+    (d) => d.updateCompare(id, (n) => n.copyWith(asText: asText)),
   );
 
   /// Adds an empty comment at [position], or on top of node [attachTo], and
@@ -400,14 +326,15 @@ class GraphEditor extends DocumentEditor {
   void setVideo(String nodeId, String videoId) =>
       document.apply('Set video', (d) => d.setVideo(nodeId, videoId));
 
-  /// Sets the text of choice [index]; typing just past the last choice adds
-  /// one. Pass the same [mergeKey] for every keystroke of one editing session.
-  /// Gives answer [choiceId] of node [nodeId] an empty condition, to be
-  /// written in the field that appears beside it.
-  void makeChoiceConditional(String nodeId, String choiceId) =>
-      document.apply('Make answer conditional', (d) {
-        return d.setChoiceCondition(nodeId, choiceId, '');
-      });
+  /// Gives answer [choiceId] of node [nodeId] an empty condition (one
+  /// empty row), and opens its editor beside the node.
+  void makeChoiceConditional(String nodeId, String choiceId) {
+    document.apply(
+      'Make answer conditional',
+      (d) => d.setChoiceCondition(nodeId, choiceId, ''),
+    );
+    ref.read(openConditionProvider.notifier).open(nodeId, choiceId);
+  }
 
   /// Sets the condition of answer [choiceId] as it's typed (one undo step
   /// per [mergeKey]).
@@ -428,6 +355,8 @@ class GraphEditor extends DocumentEditor {
     (d) => d.setChoiceCondition(nodeId, choiceId, null),
   );
 
+  /// Sets the text of choice [index]; typing just past the last choice adds
+  /// one. Pass the same [mergeKey] for every keystroke of one editing session.
   void setChoiceText(
     String nodeId,
     int index,

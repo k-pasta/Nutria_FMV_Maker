@@ -264,9 +264,10 @@
   "variableMax": "Maximum (empty: no limit)",
   "variableInitialValue": "Initial value",
   "variableTypeBool": "Bool",
-  "variableTypeInt": "Int",
-  "variableTypeFloat": "Float",
   "variableTypeText": "Text",
+  "variableTypeNumber": "Number",
+  "variableTypeList": "List",
+  "variableListItems": "Items, separated by commas",
   "variableInitialText": "Initial text",
   "logicTextHint": "Text ($name shows a variable)",
   "textVariablesHint": "Type $name in any text of the story (questions, answers, screen texts) to show a variable's value; $$ writes a $.",
@@ -314,7 +315,24 @@
   "logicMatchAny": "One Is Enough",
   "logicTrue": "True",
   "logicFalse": "False",
-  "logicUseExpression": "Use an Expression",
+  "logicEditAsText": "Edit as Text",
+  "logicEditAsRows": "Edit as Rows",
+  "logicProblemUnknownFunction": "There is no function called {name}.",
+  "@logicProblemUnknownFunction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "logicProblemArguments": "{name} doesn’t take this many values.",
+  "@logicProblemArguments": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "musicTrack": "Music",
   "boardMusic": "Music",
   "musicKeep": "Keep what plays",
@@ -581,8 +599,6 @@
       }
     }
   },
-  "logicWarningRounded": "The result may have decimals; it is rounded to a whole number.",
-  "prefSimpleMath": "Simple Math",
   "prefAllowNoBrainers": "Allow No-Brainers",
   "prefAllowNoBrainersNote": "Branched nodes may offer a single answer.",
   "prefGroupAppearance": "Appearance",
@@ -645,6 +661,7 @@
   "nodeMakeConditional": "Make Answer Conditional",
   "nodeRemoveCondition": "Remove Condition",
   "choiceConditionHint": "Offered when… (e.g. coins > 2)",
+  "choiceConditionEdit": "Edit Condition",
   "choiceConditionTooltip": "The answer is offered only while this holds. Variables, and/or/not, and visited(\"node name\")",
   "logicProblemUnknownNode": "No node is called “{name}” (or more than one is)",
   "@logicProblemUnknownNode": {

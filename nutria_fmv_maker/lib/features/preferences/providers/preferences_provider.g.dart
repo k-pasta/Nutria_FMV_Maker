@@ -29,7 +29,6 @@ _Preferences _$PreferencesFromJson(Map<String, dynamic> json) => _Preferences(
       $enumDecodeNullable(_$LibraryGroupingEnumMap, json['libraryGrouping']) ??
       LibraryGrouping.none,
   autoLinkSubtitles: json['autoLinkSubtitles'] as bool? ?? true,
-  simpleMath: json['simpleMath'] as bool? ?? true,
   allowNoBrainers: json['allowNoBrainers'] as bool? ?? false,
 );
 
@@ -45,7 +44,6 @@ Map<String, dynamic> _$PreferencesToJson(_Preferences instance) =>
       'librarySort': _$LibrarySortEnumMap[instance.librarySort]!,
       'libraryGrouping': _$LibraryGroupingEnumMap[instance.libraryGrouping]!,
       'autoLinkSubtitles': instance.autoLinkSubtitles,
-      'simpleMath': instance.simpleMath,
       'allowNoBrainers': instance.allowNoBrainers,
     };
 
@@ -183,7 +181,7 @@ final class PreferencesNotifierProvider
 }
 
 String _$preferencesNotifierHash() =>
-    r'f3be06694a2619f627ccd8b2f0f867ac5371c807';
+    r'f80ed98893538612792ea34e5c7be91a817715b6';
 
 /// Reads and persists [Preferences].
 

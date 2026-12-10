@@ -18,33 +18,6 @@ Map<String, dynamic> _$ChoiceToJson(_Choice instance) => <String, dynamic>{
   'condition': instance.condition,
 };
 
-_LogicCondition _$LogicConditionFromJson(Map<String, dynamic> json) =>
-    _LogicCondition(
-      id: json['id'] as String,
-      variableId: json['variableId'] as String?,
-      comparison:
-          $enumDecodeNullable(_$FmvComparisonEnumMap, json['comparison']) ??
-          FmvComparison.equal,
-      value: json['value'] as String? ?? '',
-    );
-
-Map<String, dynamic> _$LogicConditionToJson(_LogicCondition instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'variableId': instance.variableId,
-      'comparison': _$FmvComparisonEnumMap[instance.comparison]!,
-      'value': instance.value,
-    };
-
-const _$FmvComparisonEnumMap = {
-  FmvComparison.less: 'less',
-  FmvComparison.lessOrEqual: 'lessOrEqual',
-  FmvComparison.greater: 'greater',
-  FmvComparison.greaterOrEqual: 'greaterOrEqual',
-  FmvComparison.equal: 'equal',
-  FmvComparison.notEqual: 'notEqual',
-};
-
 OriginNode _$OriginNodeFromJson(Map<String, dynamic> json) => OriginNode(
   id: json['id'] as String,
   position: Position.fromJson(json['position'] as Map<String, dynamic>),
@@ -201,6 +174,9 @@ const _$FmvChangeOperationEnumMap = {
   FmvChangeOperation.and: 'and',
   FmvChangeOperation.or: 'or',
   FmvChangeOperation.xor: 'xor',
+  FmvChangeOperation.addItem: 'addItem',
+  FmvChangeOperation.removeItem: 'removeItem',
+  FmvChangeOperation.clear: 'clear',
 };
 
 CompareNode _$CompareNodeFromJson(Map<String, dynamic> json) => CompareNode(
@@ -210,13 +186,8 @@ CompareNode _$CompareNodeFromJson(Map<String, dynamic> json) => CompareNode(
   name: json['name'] as String?,
   swatch: (json['swatch'] as num?)?.toInt() ?? kLogicNodeSwatch,
   isExpanded: json['isExpanded'] as bool? ?? false,
-  conditions:
-      (json['conditions'] as List<dynamic>?)
-          ?.map((e) => LogicCondition.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const <LogicCondition>[],
-  matchAny: json['matchAny'] as bool? ?? false,
-  expression: json['expression'] as String?,
+  expression: json['expression'] as String? ?? '',
+  asText: json['asText'] as bool? ?? false,
   $type: json['type'] as String?,
 );
 
@@ -228,8 +199,7 @@ Map<String, dynamic> _$CompareNodeToJson(CompareNode instance) =>
       'name': instance.name,
       'swatch': instance.swatch,
       'isExpanded': instance.isExpanded,
-      'conditions': instance.conditions.map((e) => e.toJson()).toList(),
-      'matchAny': instance.matchAny,
       'expression': instance.expression,
+      'asText': instance.asText,
       'type': instance.$type,
     };

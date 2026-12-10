@@ -82,11 +82,6 @@ class PreferencesPanel extends ConsumerWidget {
       ),
       _Header(text: t.prefGroupStory),
       SwitchRow(
-        label: t.prefSimpleMath,
-        value: prefs.simpleMath,
-        onChanged: notifier.setSimpleMath,
-      ),
-      SwitchRow(
         label: t.prefAllowNoBrainers,
         value: prefs.allowNoBrainers,
         onChanged: notifier.setAllowNoBrainers,

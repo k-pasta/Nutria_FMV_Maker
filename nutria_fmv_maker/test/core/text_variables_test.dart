@@ -14,7 +14,7 @@ import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 void main() {
   final doc = ProjectDocument.empty()
       .addVariable(const Variable.string(id: 'n', name: 'hero', initial: 'Ann'))
-      .addVariable(const Variable.integer(id: 'c', name: 'coins', initial: 2));
+      .addVariable(const Variable.number(id: 'c', name: 'coins', initial: 2));
 
   test('a number becoming text starts as "Value"; text that is a number '
       'becomes that number', () {
@@ -22,14 +22,14 @@ void main() {
     expect(
       (asText.variables.last as TextVariable).initial,
       kDefaultVariableText,
-      reason: 'not the number, which read as "2.0" for decimals',
+      reason: 'not the number',
     );
     final typed = asText.updateVariable(
       'c',
       (v) => v.withInitialText('2') ?? v,
     );
-    final back = typed.setVariableType('c', VariableType.integer);
-    expect((back.variables.last as IntVariable).initial, 2);
+    final back = typed.setVariableType('c', VariableType.number);
+    expect((back.variables.last as NumberVariable).initial, 2);
   });
 
   test('text is only set, and only compared with = and ≠', () {
@@ -45,17 +45,13 @@ void main() {
       logicProblem(doc, change(FmvChangeOperation.add))?.type,
       LogicProblemType.wrongOperation,
     );
-    CompareNode compare(FmvComparison cmp) => CompareNode(
-      id: 'y',
-      position: Position.zero,
-      conditions: [
-        LogicCondition(id: 'k', variableId: 'n', comparison: cmp, value: 'Ann'),
-      ],
-    );
-    expect(logicProblem(doc, compare(FmvComparison.equal)), isNull);
+    CompareNode compare(String expression) =>
+        CompareNode(id: 'y', position: Position.zero, expression: expression);
+    expect(logicProblem(doc, compare('hero = "Ann"')), isNull);
+    expect(logicProblem(doc, compare(r'$hero is not "Ann"')), isNull);
     expect(
-      logicProblem(doc, compare(FmvComparison.less))?.type,
-      LogicProblemType.wrongOperation,
+      logicProblem(doc, compare('hero < "Ann"'))?.type,
+      LogicProblemType.invalidExpression,
     );
   });
 

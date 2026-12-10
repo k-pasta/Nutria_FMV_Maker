@@ -10,14 +10,14 @@ part 'variable_editor.g.dart';
 class VariableEditor extends DocumentEditor {
   VariableEditor(super.ref);
 
-  /// Adds a whole-number variable named [baseName] plus a free number, and
+  /// Adds a number variable named [baseName] plus a free number, and
   /// returns its id.
   String add(String baseName) {
     final id = newId();
     document.apply(
       'Add variable',
       (d) => d.addVariable(
-        Variable.integer(id: id, name: d.freeVariableName(baseName)),
+        Variable.number(id: id, name: d.freeVariableName(baseName)),
       ),
     );
     return id;

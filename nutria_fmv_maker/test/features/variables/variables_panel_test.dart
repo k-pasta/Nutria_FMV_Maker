@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText, TextField;
+import 'package:material_ui/material_ui.dart' show EditableText, Rect, TextField;
 import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
@@ -26,8 +26,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       variables().single,
-      isA<IntVariable>().having((v) => v.name, 'name', 'variable_1'),
-      reason: 'new variables are whole numbers',
+      isA<NumberVariable>().having((v) => v.name, 'name', 'variable_1'),
+      reason: 'new variables are numbers',
     );
 
     final name = find.ancestor(
@@ -35,30 +35,37 @@ void main() {
       matching: find.byType(TextField),
     );
     await tester.enterText(name.first, 'score');
-    // The type stepper's right half: Int → Float.
-    final stepper = tester.getRect(
+    // The type stepper's right half: Number → Text, and back.
+    Rect stepper(String type) => tester.getRect(
       find
-          .ancestor(of: find.text('Int'), matching: find.byType(NutriaButton))
+          .ancestor(of: find.text(type), matching: find.byType(NutriaButton))
           .first,
     );
-    await tester.tapAt(stepper.centerRight - const Offset(6, 0));
+    await tester.tapAt(stepper('Number').centerRight - const Offset(6, 0));
     await tester.pumpAndSettle();
     expect(
       variables().single,
-      const Variable.decimal(
-        id: 'x',
+      Variable.string(
+        id: variables().single.id,
         name: 'score',
-      ).copyWith(id: variables().single.id),
+        initial: 'Value',
+      ),
+    );
+    await tester.tapAt(stepper('Text').centerLeft + const Offset(6, 0));
+    await tester.pumpAndSettle();
+    expect(
+      variables().single,
+      Variable.number(id: variables().single.id, name: 'score'),
     );
 
     final value = find.ancestor(
-      of: find.text('0.0'),
+      of: find.text('0'),
       matching: find.byType(TextField),
     );
     await tester.enterText(value.first, '2,5');
     await tester.pumpAndSettle();
     expect(
-      (variables().single as DecimalVariable).initial,
+      (variables().single as NumberVariable).initial,
       2.5,
       reason: 'a comma works as the decimal point',
     );
@@ -68,8 +75,8 @@ void main() {
     await tester.pumpAndSettle();
     c.read(documentProvider.notifier).undo();
     await tester.pumpAndSettle();
-    expect((variables().single as DecimalVariable).initial, 0);
-    expect(find.text('0.0'), findsOneWidget, reason: 'the field follows undo');
+    expect((variables().single as NumberVariable).initial, 0);
+    expect(find.text('0'), findsOneWidget, reason: 'the field follows undo');
   });
 
   testWidgets('a repeated name is flagged', (tester) async {

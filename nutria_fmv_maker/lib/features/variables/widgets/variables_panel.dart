@@ -117,9 +117,9 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
     final menuOpen = ref.read(overlayProvider.notifier).setContextMenuOpen;
     String typeName(VariableType type) => switch (type) {
       VariableType.boolean => t.variableTypeBool,
-      VariableType.integer => t.variableTypeInt,
-      VariableType.decimal => t.variableTypeFloat,
+      VariableType.number => t.variableTypeNumber,
       VariableType.string => t.variableTypeText,
+      VariableType.list => t.variableTypeList,
     };
 
     final typeStepper = NutriaContextMenuArea(
@@ -173,7 +173,20 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
           mergeKey: _valueSession,
         ),
       ),
-      _ => Row(
+      ListVariable() => NutriaTextField(
+        key: const ValueKey(VariableType.list),
+        text: variable.initialText,
+        hint: t.variableListItems,
+        onFocusChanged: (focused) {
+          if (focused) _valueSession = Object();
+        },
+        onChanged: (text) => variableEditor.setInitialText(
+          variable.id,
+          text,
+          mergeKey: _valueSession,
+        ),
+      ),
+      NumberVariable() => Row(
         children: [
           _limitField(variable, isMin: true),
           gap,
@@ -183,7 +196,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
               key: ValueKey(variable.type),
               text: variable.initialText,
               hint: t.variableInitialValue,
-              decimals: variable.type == VariableType.decimal,
+              decimals: true,
               onStep: (direction) =>
                   variableEditor.step(variable.id, direction),
               onDragStart: editor.beginValueDrag,
@@ -285,9 +298,7 @@ class _VariableCardState extends ConsumerState<_VariableCard> {
           horizontalPadding: 2,
           isError: !variable.hasValidRange,
           inputFormatters: [
-            NutriaNumberField.filter(
-              decimals: variable.type == VariableType.decimal,
-            ),
+            NutriaNumberField.filter(decimals: true),
           ],
           onFocusChanged: (focused) {
             if (focused) _limitSession = Object();

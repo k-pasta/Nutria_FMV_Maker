@@ -79,10 +79,6 @@ abstract class Preferences with _$Preferences {
     /// Link a video and a subtitle file of the same name when importing.
     @Default(true) bool autoLinkSubtitles,
 
-    /// Logic nodes take one number, true/false or variable as a value, and
-    /// offer no power, absolute, and/or/xor or expressions.
-    @Default(true) bool simpleMath,
-
     /// Branched nodes may offer a single answer ("no-brainer"); otherwise
     /// they keep two answer slots and exporting one with a single answer
     /// warns.
@@ -155,8 +151,6 @@ class PreferencesNotifier extends _$PreferencesNotifier {
 
   void setLibraryGrouping(LibraryGrouping grouping) =>
       _update(state.copyWith(libraryGrouping: grouping));
-
-  void setSimpleMath(bool on) => _update(state.copyWith(simpleMath: on));
 
   void setAllowNoBrainers(bool on) =>
       _update(state.copyWith(allowNoBrainers: on));

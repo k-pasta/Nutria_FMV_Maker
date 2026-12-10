@@ -228,26 +228,35 @@ void main() {
 
     var node = nodeOf(c, id) as BranchedVideoNode;
     expect(node.choices[0].condition, '');
-    final card = find.ancestor(
-      of: find.text('Offered when… (e.g. coins > 2)'),
-      matching: find.byType(TextField),
-    );
+    final card = find.text('Offered when… (e.g. coins > 2)');
     expect(card, findsOneWidget);
     expect(
       tester.getCenter(card).dx,
       lessThan(tester.getTopLeft(option.first).dx),
     );
 
-    await tester.enterText(card, 'visited("Cave")');
+    // Its editor is open, with one empty row; as text, anything goes.
+    await tester.tap(find.text('Edit as Text'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.ancestor(
+        of: find.text('e.g. coins > 3 and has_key'),
+        matching: find.byType(TextField),
+      ),
+      'visited("Cave")',
+    );
     await tester.pumpAndSettle();
     node = nodeOf(c, id) as BranchedVideoNode;
     expect(node.choices[0].condition, 'visited("Cave")');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('visited("Cave")'), findsOneWidget, reason: 'the card');
 
     await rightClickAt(tester, tester.getCenter(option.first));
     await tester.tap(find.text('Remove Condition'));
     await tester.pumpAndSettle();
     node = nodeOf(c, id) as BranchedVideoNode;
     expect(node.choices[0].condition, isNull);
-    expect(find.text('Offered when… (e.g. coins > 2)'), findsNothing);
+    expect(find.text('visited("Cave")'), findsNothing);
   });
 }

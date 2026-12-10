@@ -97,12 +97,15 @@ lib/
   - `media` (`MediaAsset`, `core/document/media.dart`): imported videos, audio, images, subtitles and fonts, by absolute path. The kind comes from the extension. A video can link a subtitle file (`subtitleId`); linked subtitles aren't listed on their own.
   - `musicTracks` (`MusicTrack`, the Music section): background music nodes pick. The same track goes on across nodes, another crossfades, none fades out. Menus and answer screens have their own `ScreenMusic`.
   - `info` (title and description), `settings` (`VideoSettings`, the defaults of the first color), `colorDefaults` (other colors' defaults), `variables`
+  - `Variable` (`core/document/variable.dart`): true/false, number (one type, with optional min and max; rounding is `round(x)` in an expression), text or list (of words). It is exported as `boolean`, `decimal` (every Player reads it), `string` or `list`.
 - `Node` is a sealed freezed union:
   - `OriginNode` (exactly one, can't be deleted or copied), `SimpleVideoNode` and `BranchedVideoNode` (a branched node's `question` text shows only while its Show Question setting is on).
   - `ChangeVariableNode` and `CompareNode` (logic nodes; outputs `next`, or `true`/`false`). Their problems come from `core/graph/logic_check.dart`, which uses the protocol's expression parser.
+  - Every condition is one expression: a `CompareNode`'s `expression` and an answer's `condition`. Both are edited with the same rows (variable · sign · value, all or any; `condition_editor.dart`) while `conditionRowsOf` (`core/graph/condition_rows.dart`) can read the text as rows, otherwise as text. The reading only looks at the shape, so `NodeLayout` counts a compare node's rows without the project. `asText` keeps a compare node as text by choice.
+  - The expression language takes Twine's ways of writing too (`$name`, `is`, `gte`, `≥`, `%`) and the functions in the protocol's `fmvFunctions`.
   - `CommentNode` (never exported). With `attachedTo` it is drawn above that node by `CommentFrame` and takes its width; its own position is then unused.
   - A branched node has `choices`; each choice's `id` is also its output port key.
-  - A choice can have a `condition` (an expression, offered only while true; `null` means always). It is edited on a card left of the node (`ChoiceConditionView`, `choice_condition.dart`), opened from the answer's right-click menu. Expressions can say `visited("node name")` for video and logic nodes with unique names (`visitableNodes`); the exporter rewrites the names to exported ids (`fmvRenameVisited`).
+  - A choice can have a `condition` (an expression, offered only while true; `null` means always). A card left of the node shows it in one line (`ChoiceConditionView`, `choice_condition.dart`); a click opens its editor in a floating panel (`openConditionProvider`), as does making the answer conditional from its right-click menu. Expressions can say `visited("node name")` for video and logic nodes with unique names (`visitableNodes`); the exporter rewrites the names to exported ids (`fmvRenameVisited`).
   - Each video setting is defined once, as a `VideoSetting` (`core/document/video_settings.dart`): to add one, add its fields, its enum value, its `VideoSetting` and its row (`VideoSettingRows`); overriding, comparing and exporting per node follow.
   - Per-node `VideoSettingsOverride` overrides the project settings (or the node's color's defaults). Everything a video node can set is a setting: playback, Show Question, its music track (`musicTrackId`: a track, `kKeepMusic` or `kNoMusicTrack`), the answer screen. `kFmvSettingTypes` are the ones written as `.fmv` overrides; the exporter resolves the rest per node.
 - All edits are pure functions in `core/graph/`:
@@ -181,7 +184,7 @@ lib/
   - Any change to the package is a protocol change for both apps; `test/core/golden/` pins the Maker's output.
   - Keep the package Dart 3.5-compatible.
   - Newer optional keys (`question`, `subtitles`, `musicTrack`, "MusicTracks", screen `music`, "Screens", "Variables"; older files' `music`, `pauseMusic`, `menuMusic` are still read by the Player) are written only when set; older Players ignore them. Color defaults are folded into each node's `overrides`.
-  - Logic nodes (`"type": "change"`/`"compare"`) need a Player that knows them; `FmvVariableState` is the shared runtime (with `visited`, the nodes gone through, and `allows(condition)` for answers), and `parseInlineMarkdown` the shared bold/italic reader.
+  - Logic nodes (`"type": "change"`/`"compare"`) need a Player that knows them; `FmvVariableState` is the shared runtime (with `visited` and `visits`, the nodes gone through, and `allows(condition)` for answers), and `parseInlineMarkdown` the shared bold/italic reader. Compare nodes are exported as an `expression` only.
   - The package also has the SubRip parser (`parseSrt`), so both apps read subtitles alike.
   - Variables are exported by name.
 
@@ -198,6 +201,7 @@ lib/
 - **Theme:** `AppTheme` (`ui/theme/app_theme.dart`) is a `ThemeExtension` holding every color (`c…`) and size (`d…`); widgets read it with `context.appTheme`. Presets are in `app_theme_presets.dart` (dark is the default, light, and "custom", the seed of a future accessible theme).
   - Never hard-code colors or sizes.
   - Node colors are per theme: `theme.swatch(node.swatch)`.
+  - Expressions are colored by kind (`cCode…`: variables yellow, signs light green) by `expressionSpans` (`ui/text/expression_text.dart`), in fields and on answer cards.
   - `dElevation > 0` turns on shadows on nodes and raised controls.
   - `test/ui/theme_contrast_test.dart` enforces WCAG contrast minimums for each preset.
   - Adding a token means touching the constructor default, the field and `copyWith` in `AppTheme`.

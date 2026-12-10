@@ -174,20 +174,6 @@ extension GraphOps on ProjectDocument {
     CompareNode Function(CompareNode n) edit,
   ) => updateNode(id, (n) => n is CompareNode ? edit(n) : n);
 
-  /// Edits condition [conditionId] of compare node [id].
-  ProjectDocument updateCondition(
-    String id,
-    String conditionId,
-    LogicCondition Function(LogicCondition c) edit,
-  ) => updateCompare(
-    id,
-    (n) => n.copyWith(
-      conditions: [
-        for (final c in n.conditions) c.id == conditionId ? edit(c) : c,
-      ],
-    ),
-  );
-
   // --------------------------------------------------------------- comments
 
   /// The comment attached to node [hostId], if any.

@@ -21,27 +21,8 @@ Map<String, dynamic> _$BoolVariableToJson(BoolVariable instance) =>
       'type': instance.$type,
     };
 
-IntVariable _$IntVariableFromJson(Map<String, dynamic> json) => IntVariable(
-  id: json['id'] as String,
-  name: json['name'] as String,
-  initial: (json['initial'] as num?)?.toInt() ?? 0,
-  min: (json['min'] as num?)?.toInt(),
-  max: (json['max'] as num?)?.toInt(),
-  $type: json['type'] as String?,
-);
-
-Map<String, dynamic> _$IntVariableToJson(IntVariable instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'name': instance.name,
-      'initial': instance.initial,
-      'min': instance.min,
-      'max': instance.max,
-      'type': instance.$type,
-    };
-
-DecimalVariable _$DecimalVariableFromJson(Map<String, dynamic> json) =>
-    DecimalVariable(
+NumberVariable _$NumberVariableFromJson(Map<String, dynamic> json) =>
+    NumberVariable(
       id: json['id'] as String,
       name: json['name'] as String,
       initial: (json['initial'] as num?)?.toDouble() ?? 0.0,
@@ -50,7 +31,7 @@ DecimalVariable _$DecimalVariableFromJson(Map<String, dynamic> json) =>
       $type: json['type'] as String?,
     );
 
-Map<String, dynamic> _$DecimalVariableToJson(DecimalVariable instance) =>
+Map<String, dynamic> _$NumberVariableToJson(NumberVariable instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
@@ -68,6 +49,23 @@ TextVariable _$TextVariableFromJson(Map<String, dynamic> json) => TextVariable(
 );
 
 Map<String, dynamic> _$TextVariableToJson(TextVariable instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'initial': instance.initial,
+      'type': instance.$type,
+    };
+
+ListVariable _$ListVariableFromJson(Map<String, dynamic> json) => ListVariable(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  initial:
+      (json['initial'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$ListVariableToJson(ListVariable instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,

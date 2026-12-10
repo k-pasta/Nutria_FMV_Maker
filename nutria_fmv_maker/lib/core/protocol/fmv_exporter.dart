@@ -146,21 +146,7 @@ FmvExport exportFmv(
         }
         nodes[ids[nodeId]!] = FmvNode(
           type: FmvNodeType.compare,
-          expression: switch (node.expression) {
-            final e? => withIds(e),
-            null => null,
-          },
-          conditions: [
-            if (node.expression == null)
-              for (final c in node.conditions)
-                if (names[c.variableId] case final name?)
-                  FmvCondition(
-                    variable: name,
-                    comparison: c.comparison,
-                    value: withIds(c.value),
-                  ),
-          ],
-          matchAny: node.matchAny,
+          expression: withIds(node.expression),
           whenTrue: targetOf(PortRef(nodeId: nodeId, port: kTruePortKey)),
           whenFalse: targetOf(PortRef(nodeId: nodeId, port: kFalsePortKey)),
         );
@@ -408,17 +394,16 @@ FmvVariable _variable(Variable v) => switch (v) {
     type: FmvVariableType.boolean,
     initial: initial,
   ),
-  IntVariable(:final initial, :final min, :final max) => FmvVariable(
-    type: FmvVariableType.integer,
-    initial: initial,
-    min: min,
-    max: max,
-  ),
-  DecimalVariable(:final initial, :final min, :final max) => FmvVariable(
+  // Written as decimal, which every Player reads (a whole one shows as 3).
+  NumberVariable(:final initial, :final min, :final max) => FmvVariable(
     type: FmvVariableType.decimal,
     initial: initial,
     min: min,
     max: max,
+  ),
+  ListVariable(:final initial) => FmvVariable(
+    type: FmvVariableType.list,
+    initial: initial,
   ),
 };
 

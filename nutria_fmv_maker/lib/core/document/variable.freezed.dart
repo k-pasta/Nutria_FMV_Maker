@@ -20,16 +20,16 @@ Variable _$VariableFromJson(
           return BoolVariable.fromJson(
             json
           );
-                case 'integer':
-          return IntVariable.fromJson(
-            json
-          );
-                case 'decimal':
-          return DecimalVariable.fromJson(
+                case 'number':
+          return NumberVariable.fromJson(
             json
           );
                 case 'string':
           return TextVariable.fromJson(
+            json
+          );
+                case 'list':
+          return ListVariable.fromJson(
             json
           );
         
@@ -127,14 +127,14 @@ extension VariablePatterns on Variable {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BoolVariable value)?  boolean,TResult Function( IntVariable value)?  integer,TResult Function( DecimalVariable value)?  decimal,TResult Function( TextVariable value)?  string,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BoolVariable value)?  boolean,TResult Function( NumberVariable value)?  number,TResult Function( TextVariable value)?  string,TResult Function( ListVariable value)?  list,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
-return boolean(_that);case IntVariable() when integer != null:
-return integer(_that);case DecimalVariable() when decimal != null:
-return decimal(_that);case TextVariable() when string != null:
-return string(_that);case _:
+return boolean(_that);case NumberVariable() when number != null:
+return number(_that);case TextVariable() when string != null:
+return string(_that);case ListVariable() when list != null:
+return list(_that);case _:
   return orElse();
 
 }
@@ -152,14 +152,14 @@ return string(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BoolVariable value)  boolean,required TResult Function( IntVariable value)  integer,required TResult Function( DecimalVariable value)  decimal,required TResult Function( TextVariable value)  string,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BoolVariable value)  boolean,required TResult Function( NumberVariable value)  number,required TResult Function( TextVariable value)  string,required TResult Function( ListVariable value)  list,}){
 final _that = this;
 switch (_that) {
 case BoolVariable():
-return boolean(_that);case IntVariable():
-return integer(_that);case DecimalVariable():
-return decimal(_that);case TextVariable():
-return string(_that);}
+return boolean(_that);case NumberVariable():
+return number(_that);case TextVariable():
+return string(_that);case ListVariable():
+return list(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -173,14 +173,14 @@ return string(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BoolVariable value)?  boolean,TResult? Function( IntVariable value)?  integer,TResult? Function( DecimalVariable value)?  decimal,TResult? Function( TextVariable value)?  string,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BoolVariable value)?  boolean,TResult? Function( NumberVariable value)?  number,TResult? Function( TextVariable value)?  string,TResult? Function( ListVariable value)?  list,}){
 final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
-return boolean(_that);case IntVariable() when integer != null:
-return integer(_that);case DecimalVariable() when decimal != null:
-return decimal(_that);case TextVariable() when string != null:
-return string(_that);case _:
+return boolean(_that);case NumberVariable() when number != null:
+return number(_that);case TextVariable() when string != null:
+return string(_that);case ListVariable() when list != null:
+return list(_that);case _:
   return null;
 
 }
@@ -197,13 +197,13 @@ return string(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  String name,  bool initial)?  boolean,TResult Function( String id,  String name,  int initial,  int? min,  int? max)?  integer,TResult Function( String id,  String name,  double initial,  double? min,  double? max)?  decimal,TResult Function( String id,  String name,  String initial)?  string,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  String name,  bool initial)?  boolean,TResult Function( String id,  String name,  double initial,  double? min,  double? max)?  number,TResult Function( String id,  String name,  String initial)?  string,TResult Function( String id,  String name,  List<String> initial)?  list,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
-return boolean(_that.id,_that.name,_that.initial);case IntVariable() when integer != null:
-return integer(_that.id,_that.name,_that.initial,_that.min,_that.max);case DecimalVariable() when decimal != null:
-return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable() when string != null:
-return string(_that.id,_that.name,_that.initial);case _:
+return boolean(_that.id,_that.name,_that.initial);case NumberVariable() when number != null:
+return number(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable() when string != null:
+return string(_that.id,_that.name,_that.initial);case ListVariable() when list != null:
+return list(_that.id,_that.name,_that.initial);case _:
   return orElse();
 
 }
@@ -221,13 +221,13 @@ return string(_that.id,_that.name,_that.initial);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  String name,  bool initial)  boolean,required TResult Function( String id,  String name,  int initial,  int? min,  int? max)  integer,required TResult Function( String id,  String name,  double initial,  double? min,  double? max)  decimal,required TResult Function( String id,  String name,  String initial)  string,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  String name,  bool initial)  boolean,required TResult Function( String id,  String name,  double initial,  double? min,  double? max)  number,required TResult Function( String id,  String name,  String initial)  string,required TResult Function( String id,  String name,  List<String> initial)  list,}) {final _that = this;
 switch (_that) {
 case BoolVariable():
-return boolean(_that.id,_that.name,_that.initial);case IntVariable():
-return integer(_that.id,_that.name,_that.initial,_that.min,_that.max);case DecimalVariable():
-return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable():
-return string(_that.id,_that.name,_that.initial);}
+return boolean(_that.id,_that.name,_that.initial);case NumberVariable():
+return number(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable():
+return string(_that.id,_that.name,_that.initial);case ListVariable():
+return list(_that.id,_that.name,_that.initial);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -241,13 +241,13 @@ return string(_that.id,_that.name,_that.initial);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  String name,  bool initial)?  boolean,TResult? Function( String id,  String name,  int initial,  int? min,  int? max)?  integer,TResult? Function( String id,  String name,  double initial,  double? min,  double? max)?  decimal,TResult? Function( String id,  String name,  String initial)?  string,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  String name,  bool initial)?  boolean,TResult? Function( String id,  String name,  double initial,  double? min,  double? max)?  number,TResult? Function( String id,  String name,  String initial)?  string,TResult? Function( String id,  String name,  List<String> initial)?  list,}) {final _that = this;
 switch (_that) {
 case BoolVariable() when boolean != null:
-return boolean(_that.id,_that.name,_that.initial);case IntVariable() when integer != null:
-return integer(_that.id,_that.name,_that.initial,_that.min,_that.max);case DecimalVariable() when decimal != null:
-return decimal(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable() when string != null:
-return string(_that.id,_that.name,_that.initial);case _:
+return boolean(_that.id,_that.name,_that.initial);case NumberVariable() when number != null:
+return number(_that.id,_that.name,_that.initial,_that.min,_that.max);case TextVariable() when string != null:
+return string(_that.id,_that.name,_that.initial);case ListVariable() when list != null:
+return list(_that.id,_that.name,_that.initial);case _:
   return null;
 
 }
@@ -337,93 +337,9 @@ as bool,
 /// @nodoc
 @JsonSerializable()
 
-class IntVariable extends Variable {
-  const IntVariable({required this.id, required this.name, this.initial = 0, this.min, this.max,  String? $type}): $type = $type ?? 'integer',super._();
-  factory IntVariable.fromJson(Map<String, dynamic> json) => _$IntVariableFromJson(json);
-
-@override final  String id;
-@override final  String name;
-@override@JsonKey() final  int initial;
-/// Lowest and highest allowed value; `null` means no limit.
- final  int? min;
- final  int? max;
-
-@JsonKey(name: 'type')
-final String $type;
-
-
-/// Create a copy of Variable
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$IntVariableCopyWith<IntVariable> get copyWith => _$IntVariableCopyWithImpl<IntVariable>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$IntVariableToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is IntVariable&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-    return Object.hash(runtimeType,id,name,initial,min,max);
-}
-
-@override
-String toString() {
-    return 'Variable.integer(id: $id, name: $name, initial: $initial, min: $min, max: $max)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $IntVariableCopyWith<$Res> implements $VariableCopyWith<$Res> {
-  factory $IntVariableCopyWith(IntVariable value, $Res Function(IntVariable) _then) = _$IntVariableCopyWithImpl;
-@override @useResult
-$Res call({
- String id, String name, int initial, int? min, int? max
-});
-
-
-
-
-}
-/// @nodoc
-class _$IntVariableCopyWithImpl<$Res>
-    implements $IntVariableCopyWith<$Res> {
-  _$IntVariableCopyWithImpl(this._self, this._then);
-
-  final IntVariable _self;
-  final $Res Function(IntVariable) _then;
-
-/// Create a copy of Variable
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? initial = null,Object? min = freezed,Object? max = freezed,}) {
-  return _then(IntVariable(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,initial: null == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
-as int,min: freezed == min ? _self.min : min // ignore: cast_nullable_to_non_nullable
-as int?,max: freezed == max ? _self.max : max // ignore: cast_nullable_to_non_nullable
-as int?,
-  ));
-}
-
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class DecimalVariable extends Variable {
-  const DecimalVariable({required this.id, required this.name, this.initial = 0.0, this.min, this.max,  String? $type}): $type = $type ?? 'decimal',super._();
-  factory DecimalVariable.fromJson(Map<String, dynamic> json) => _$DecimalVariableFromJson(json);
+class NumberVariable extends Variable {
+  const NumberVariable({required this.id, required this.name, this.initial = 0.0, this.min, this.max,  String? $type}): $type = $type ?? 'number',super._();
+  factory NumberVariable.fromJson(Map<String, dynamic> json) => _$NumberVariableFromJson(json);
 
 @override final  String id;
 @override final  String name;
@@ -440,16 +356,16 @@ final String $type;
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$DecimalVariableCopyWith<DecimalVariable> get copyWith => _$DecimalVariableCopyWithImpl<DecimalVariable>(this, _$identity);
+$NumberVariableCopyWith<NumberVariable> get copyWith => _$NumberVariableCopyWithImpl<NumberVariable>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$DecimalVariableToJson(this, );
+  return _$NumberVariableToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DecimalVariable&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NumberVariable&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -460,15 +376,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'Variable.decimal(id: $id, name: $name, initial: $initial, min: $min, max: $max)';
+    return 'Variable.number(id: $id, name: $name, initial: $initial, min: $min, max: $max)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $DecimalVariableCopyWith<$Res> implements $VariableCopyWith<$Res> {
-  factory $DecimalVariableCopyWith(DecimalVariable value, $Res Function(DecimalVariable) _then) = _$DecimalVariableCopyWithImpl;
+abstract mixin class $NumberVariableCopyWith<$Res> implements $VariableCopyWith<$Res> {
+  factory $NumberVariableCopyWith(NumberVariable value, $Res Function(NumberVariable) _then) = _$NumberVariableCopyWithImpl;
 @override @useResult
 $Res call({
  String id, String name, double initial, double? min, double? max
@@ -479,17 +395,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$DecimalVariableCopyWithImpl<$Res>
-    implements $DecimalVariableCopyWith<$Res> {
-  _$DecimalVariableCopyWithImpl(this._self, this._then);
+class _$NumberVariableCopyWithImpl<$Res>
+    implements $NumberVariableCopyWith<$Res> {
+  _$NumberVariableCopyWithImpl(this._self, this._then);
 
-  final DecimalVariable _self;
-  final $Res Function(DecimalVariable) _then;
+  final NumberVariable _self;
+  final $Res Function(NumberVariable) _then;
 
 /// Create a copy of Variable
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? initial = null,Object? min = freezed,Object? max = freezed,}) {
-  return _then(DecimalVariable(
+  return _then(NumberVariable(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,initial: null == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
@@ -575,6 +491,91 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,initial: null == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class ListVariable extends Variable {
+  const ListVariable({required this.id, required this.name,  List<String> initial = const <String>[],  String? $type}): _initial = initial,$type = $type ?? 'list',super._();
+  factory ListVariable.fromJson(Map<String, dynamic> json) => _$ListVariableFromJson(json);
+
+@override final  String id;
+@override final  String name;
+ final  List<String> _initial;
+@override@JsonKey() List<String> get initial {
+  if (_initial is EqualUnmodifiableListView) return _initial;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_initial);
+}
+
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of Variable
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ListVariableCopyWith<ListVariable> get copyWith => _$ListVariableCopyWithImpl<ListVariable>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ListVariableToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ListVariable&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.initial, _initial));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_initial));
+}
+
+@override
+String toString() {
+    return 'Variable.list(id: $id, name: $name, initial: $initial)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ListVariableCopyWith<$Res> implements $VariableCopyWith<$Res> {
+  factory $ListVariableCopyWith(ListVariable value, $Res Function(ListVariable) _then) = _$ListVariableCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, List<String> initial
+});
+
+
+
+
+}
+/// @nodoc
+class _$ListVariableCopyWithImpl<$Res>
+    implements $ListVariableCopyWith<$Res> {
+  _$ListVariableCopyWithImpl(this._self, this._then);
+
+  final ListVariable _self;
+  final $Res Function(ListVariable) _then;
+
+/// Create a copy of Variable
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? initial = null,}) {
+  return _then(ListVariable(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,initial: null == initial ? _self._initial : initial // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

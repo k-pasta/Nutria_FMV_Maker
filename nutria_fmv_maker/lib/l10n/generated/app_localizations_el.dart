@@ -465,13 +465,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get variableTypeBool => 'Λογική';
 
   @override
-  String get variableTypeInt => 'Ακέραια';
-
-  @override
-  String get variableTypeFloat => 'Δεκαδική';
-
-  @override
   String get variableTypeText => 'Κείμενο';
+
+  @override
+  String get variableTypeNumber => 'Αριθμός';
+
+  @override
+  String get variableTypeList => 'Λίστα';
+
+  @override
+  String get variableListItems => 'Στοιχεία, χωρισμένα με κόμμα';
 
   @override
   String get variableInitialText => 'Αρχικό κείμενο';
@@ -617,7 +620,20 @@ class AppLocalizationsEl extends AppLocalizations {
   String get logicFalse => 'Ψευδές';
 
   @override
-  String get logicUseExpression => 'Χρήση Έκφρασης';
+  String get logicEditAsText => 'Επεξεργασία ως Κείμενο';
+
+  @override
+  String get logicEditAsRows => 'Επεξεργασία σε Γραμμές';
+
+  @override
+  String logicProblemUnknownFunction(String name) {
+    return 'Δεν υπάρχει συνάρτηση με όνομα $name.';
+  }
+
+  @override
+  String logicProblemArguments(String name) {
+    return 'Η $name δεν δέχεται τόσες τιμές.';
+  }
 
   @override
   String get musicTrack => 'Μουσική';
@@ -1291,13 +1307,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get logicWarningRounded =>
-      'Το αποτέλεσμα μπορεί να έχει δεκαδικά· στρογγυλοποιείται.';
-
-  @override
-  String get prefSimpleMath => 'Απλά Μαθηματικά';
-
-  @override
   String get prefAllowNoBrainers => 'Ερωτήσεις μίας Απάντησης';
 
   @override
@@ -1486,6 +1495,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get choiceConditionHint => 'Εμφανίζεται όταν… (π.χ. coins > 2)';
+
+  @override
+  String get choiceConditionEdit => 'Επεξεργασία Συνθήκης';
 
   @override
   String get choiceConditionTooltip =>
