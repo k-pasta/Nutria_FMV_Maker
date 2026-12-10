@@ -8,22 +8,32 @@ import 'package:nutria_fmv_protocol/src/expression.dart';
 /// The kind of a story variable.
 enum FmvVariableType {
   boolean,
+
+  /// A whole number: results are rounded. The Maker no longer writes it
+  /// (its numbers are [decimal]); files that have it still play as before.
   integer,
+
+  /// A number. The Maker's one kind of number is written as this, which
+  /// Players from before it read without rounding.
   decimal,
 
-  /// Text. It can only be set (to a text, which may show other variables,
-  /// see [fmvInterpolate]) and compared with == and !=; expressions can't
-  /// use it. (Added after the first variables.)
-  string;
+  /// Text. It's set to a text, which may show other variables (see
+  /// [fmvInterpolate]), or to a text expression (`either("a", "b")`).
+  /// (Added after the first variables.)
+  string,
+
+  /// A list of texts (an inventory): items are added and removed, and
+  /// `contains` tests for one. (Added with Twine import.)
+  list;
 
   static FmvVariableType? parse(Object? value) =>
       value is String ? fmvParseEnum(values, value) : null;
 
-  /// Its type in expressions; `null` for [string], which expressions don't
-  /// know.
-  FmvValueType? get valueType => switch (this) {
+  /// Its type in expressions.
+  FmvValueType get valueType => switch (this) {
         boolean => FmvValueType.boolean,
-        string => null,
+        string => FmvValueType.text,
+        list => FmvValueType.list,
         _ => FmvValueType.number,
       };
 }
@@ -40,7 +50,7 @@ class FmvVariable {
 
   final FmvVariableType type;
 
-  /// A bool, int, double or String, by [type].
+  /// A bool, int, double, String or List<String>, by [type].
   final Object initial;
   final num? min;
   final num? max;
@@ -50,6 +60,9 @@ class FmvVariable {
   Object store(Object value) {
     if (type == FmvVariableType.boolean) return value as bool;
     if (type == FmvVariableType.string) return value as String;
+    if (type == FmvVariableType.list) {
+      return List<String>.unmodifiable((value as List).map((e) => '$e'));
+    }
     var number = value as num;
     if (type == FmvVariableType.integer) number = fmvRound(number);
     if (min != null && number < min!) number = min!;
@@ -77,6 +90,9 @@ class FmvVariable {
         FmvVariableType.integer => initial is num ? fmvRound(initial) : 0,
         FmvVariableType.decimal => initial is num ? initial.toDouble() : 0.0,
         FmvVariableType.string => initial is String ? initial : '',
+        FmvVariableType.list => List<String>.unmodifiable(
+            initial is List ? initial.map((e) => '$e') : const <String>[],
+          ),
       },
       min: number(json['min']),
       max: number(json['max']),
@@ -101,21 +117,40 @@ enum FmvChangeOperation {
   toggle,
   and,
   or,
-  xor;
+  xor,
+
+  /// Lists: add the value (a text) at the end, unless it's there already.
+  /// (Added with lists.)
+  addItem,
+
+  /// Lists: take the value (a text) out.
+  removeItem,
+
+  /// Lists: empty it (no value).
+  clear;
 
   static FmvChangeOperation? parse(Object? value) =>
       value is String ? fmvParseEnum(values, value) : null;
 
-  /// Whether it needs a value (all but [absolute] and [toggle]).
-  bool get takesValue => this != absolute && this != toggle;
+  /// Whether it needs a value (all but [absolute], [toggle] and [clear]).
+  bool get takesValue => this != absolute && this != toggle && this != clear;
 
-  /// Whether it works on true/false variables (otherwise on numbers).
+  /// Whether it works on true/false variables.
   bool get isForBooleans =>
       this == set || this == toggle || this == and || this == or || this == xor;
 
   /// Whether it works on number variables.
   bool get isForNumbers =>
-      this != toggle && this != and && this != or && this != xor;
+      this == set ||
+      this == add ||
+      this == subtract ||
+      this == multiply ||
+      this == divide ||
+      this == power ||
+      this == absolute;
+
+  /// Whether it works on lists.
+  bool get isForLists => this == addItem || this == removeItem || this == clear;
 }
 
 /// How a condition compares its variable with its value.
@@ -179,11 +214,17 @@ class FmvCondition {
 /// nodes do to them.
 class FmvVariableState {
   /// Starts every variable of [definitions] at its initial value.
-  FmvVariableState(this.definitions)
-      : values = {
+  /// [random] gives `random` and `either` their numbers (a new one if
+  /// `null`; tests pass a seeded one).
+  FmvVariableState(this.definitions, {math.Random? random})
+      : random = random ?? math.Random(),
+        values = {
           for (final MapEntry(:key, :value) in definitions.entries)
             key: value.initial,
         };
+
+  /// For `random` and `either`.
+  final math.Random random;
 
   final Map<String, FmvVariable> definitions;
 
@@ -194,11 +235,23 @@ class FmvVariableState {
   /// for `visited("…")`.
   final Set<String> visited = {};
 
+  /// How many times the story went through each node, by id, for
+  /// `visits("…")`. (Saves from before it have only [visited].)
+  final Map<String, int> visits = {};
+
+  /// The story goes through node [id].
+  void visit(String id) {
+    visited.add(id);
+    visits[id] = (visits[id] ?? 0) + 1;
+  }
+
   /// A separate state with the same values (to try what logic nodes would
-  /// do without changing this one).
-  FmvVariableState copy() => FmvVariableState(definitions)
+  /// do without changing this one). Lists are never changed in place, so
+  /// sharing them is safe.
+  FmvVariableState copy() => FmvVariableState(definitions, random: random)
     ..values.addAll(values)
-    ..visited.addAll(visited);
+    ..visited.addAll(visited)
+    ..visits.addAll(visits);
 
   /// Sets the values saved earlier ([values] of another state), keeping
   /// only variables that still exist with a value of the right type.
@@ -209,6 +262,7 @@ class FmvVariableState {
       final fits = switch (definition.type) {
         FmvVariableType.boolean => value is bool,
         FmvVariableType.string => value is String,
+        FmvVariableType.list => value is List,
         _ => value is num,
       };
       if (fits) values[key] = definition.store(value);
@@ -217,7 +271,7 @@ class FmvVariableState {
 
   Map<String, FmvValueType> get _types => {
         for (final MapEntry(:key, :value) in definitions.entries)
-          if (value.type.valueType case final type?) key: type,
+          key: value.type.valueType,
       };
 
   Object _evaluate(String source) {
@@ -226,8 +280,19 @@ class FmvVariableState {
     if (error != null) {
       throw FmvEvaluationError('Invalid expression "$source": $error');
     }
-    return expression.evaluate(values, visited: visited);
+    return expression.evaluate(
+      values,
+      visited: visited,
+      history: FmvHistory(visits: visits, random: random),
+    );
   }
+
+  /// A text value: a text expression (`"Ada"`, `either("a", "b")`) when
+  /// [value] is one, otherwise the text as written, `$name` showing
+  /// variables.
+  String _text(String value) => fmvTextExpression(value, _types)
+      ? _evaluate(value) as String
+      : fmvInterpolate(value, values);
 
   /// Whether answer condition [condition] holds: no condition always does;
   /// one that can't be evaluated doesn't.
@@ -249,15 +314,31 @@ class FmvVariableState {
     if (definition == null) {
       return FmvEvaluationError('Unknown variable $variable');
     }
-    // Text is only ever set, to a text that may show other variables.
-    if (definition.type == FmvVariableType.string) {
-      if (operation != FmvChangeOperation.set) {
-        return FmvEvaluationError('Text variable $variable can only be set');
-      }
-      values[variable] = fmvInterpolate(value ?? '', values);
-      return null;
-    }
     try {
+      // Text is only ever set.
+      if (definition.type == FmvVariableType.string) {
+        if (operation != FmvChangeOperation.set) {
+          return FmvEvaluationError('Text variable $variable can only be set');
+        }
+        values[variable] = _text(value ?? '');
+        return null;
+      }
+      if (definition.type == FmvVariableType.list) {
+        final items = values[variable] as List<String>;
+        final item = operation.takesValue ? _text(value ?? '').trim() : '';
+        values[variable] = definition.store(switch (operation) {
+          FmvChangeOperation.addItem =>
+            items.contains(item) || item.isEmpty ? items : [...items, item],
+          FmvChangeOperation.removeItem => [
+              for (final i in items)
+                if (i != item) i,
+            ],
+          FmvChangeOperation.clear => const <String>[],
+          _ => throw FmvEvaluationError(
+              'List $variable can only have items added or removed'),
+        });
+        return null;
+      }
       final current = values[variable]!;
       final operand = operation.takesValue ? _evaluate(value ?? '') : current;
       Object next;
@@ -335,9 +416,24 @@ class FmvVariableState {
   }
 }
 
+/// Whether [value] is a text expression for a variable of [types] (a
+/// quoted text, or a function giving one, like `either("a", "b")`), rather
+/// than plain text to show as written.
+bool fmvTextExpression(String value, Map<String, FmvValueType> types) {
+  final trimmed = value.trimLeft();
+  if (trimmed.isEmpty) return false;
+  final expression = FmvExpression.parse(value, types);
+  final first = expression.tokens.firstOrNull?.kind;
+  return expression.isValid &&
+      expression.type == FmvValueType.text &&
+      (first == FmvTokenKind.text || first == FmvTokenKind.function);
+}
+
 /// How a variable's value shows in text: whole numbers without decimals,
-/// others without trailing zeros, true/false as such.
+/// others without trailing zeros, true/false as such, lists as their items
+/// with commas.
 String fmvValueText(Object? value) => switch (value) {
+      final List<Object?> items => items.join(', '),
       final double d when d == d.roundToDouble() && d.isFinite =>
         d.toInt().toString(),
       final double d => d.toString(),

@@ -1761,3 +1761,28 @@ Plan agreed on 2026-12-10 (review in the conversation); built in phases.
 - Projects from before get "Answers" as a copy of their own Button
   style, so nothing changes on screen until the author changes it.
 
+
+### Phase 2: the expression language (protocol, Player)
+- Twine's ways of writing are accepted as they are: `$name`, `is`,
+  `is not`, `eq`/`neq`/`gt`/`gte`/`lt`/`lte` (and `ge`, `le`, `ne`),
+  `≠ ≥ ≤`, `<>`, `%`. A condition copied from SugarCube or Harlowe mostly
+  just works.
+- Functions are one table (`fmvFunctions`: name, argument count, types),
+  so the parser checks calls and the editor can list them: `round`,
+  `floor`, `ceil`, `abs`, `min`, `max`, `random(a, b)` (whole numbers,
+  both ends included, as in both Twine formats), `either(…)`,
+  `count(list)`, `visited("node")` and `visits("node")` (how many times).
+- A word followed by `(` is a function only when it isn't a variable's
+  name, so existing projects with a variable called `max` keep working.
+- Texts and lists are value types: `name = "Ada"`, `inv contains "key"`.
+  `=` compares only values of one type; a list can't be compared whole.
+- Lists (of words) are a variable type: Add Item, Remove Item, Clear.
+  They are never changed in place, so a copy of the variables (the look
+  ahead) can't touch the real ones.
+- A text Set value that is a valid text expression (it starts with a
+  quote or a function) is evaluated; anything else is the text itself
+  with `$name` filled in, as before.
+- Visits are counted per node and kept in saves (`visits`); `visited`
+  still reads the old set, so older saves load.
+- `integer` and `decimal` stay readable; the Maker will write `decimal`
+  for its one Number type (Phase 3), which older Players already read.

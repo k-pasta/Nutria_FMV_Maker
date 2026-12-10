@@ -1066,6 +1066,24 @@ abstract class AppLocalizations {
   /// **'Either (Xor)'**
   String get logicOpXor;
 
+  /// No description provided for @logicOpAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Item'**
+  String get logicOpAddItem;
+
+  /// No description provided for @logicOpRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Item'**
+  String get logicOpRemoveItem;
+
+  /// No description provided for @logicOpClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get logicOpClear;
+
   /// No description provided for @logicPickVariable.
   ///
   /// In en, this message translates to:

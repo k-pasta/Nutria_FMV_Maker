@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:test/test.dart';
@@ -203,5 +204,87 @@ void main() {
       const FmvChoice(text: 'A', target: '002', condition: 'gold > 3').toJson(),
     );
     expect(read.condition, 'gold > 3');
+  });
+
+  group('lists, texts and the story so far', () {
+    FmvVariableState state() => FmvVariableState({
+          'inventory': const FmvVariable(
+            type: FmvVariableType.list,
+            initial: ['key'],
+          ),
+          'name': const FmvVariable(type: FmvVariableType.string, initial: ''),
+          'roll': const FmvVariable(type: FmvVariableType.decimal, initial: 0),
+        }, random: Random(1));
+
+    test('items are added once, removed, cleared', () {
+      final s = state();
+      s.change('inventory', FmvChangeOperation.addItem, 'lamp');
+      s.change('inventory', FmvChangeOperation.addItem, '"lamp"');
+      expect(s.values['inventory'], ['key', 'lamp']);
+      expect(s.test(expression: 'inventory contains "lamp"'), isTrue);
+      s.change('inventory', FmvChangeOperation.removeItem, 'key');
+      expect(s.values['inventory'], ['lamp']);
+      final before = s.copy();
+      s.change('inventory', FmvChangeOperation.clear, null);
+      expect(s.values['inventory'], isEmpty);
+      expect(before.values['inventory'], ['lamp'], reason: 'copies apart');
+      expect(
+        s.change('inventory', FmvChangeOperation.add, '1'),
+        isA<FmvEvaluationError>(),
+      );
+    });
+
+    test('a text is set as written, or from a text expression', () {
+      final s = state();
+      s.change('name', FmvChangeOperation.set, r'Sir $roll');
+      expect(s.values['name'], 'Sir 0');
+      s.change('name', FmvChangeOperation.set, '"Ada"');
+      expect(s.values['name'], 'Ada');
+      s.change('name', FmvChangeOperation.set, 'either("red", "blue")');
+      expect(['red', 'blue'], contains(s.values['name']));
+      s.change('name', FmvChangeOperation.set, 'red and blue');
+      expect(s.values['name'], 'red and blue', reason: 'not an expression');
+    });
+
+    test('numbers from random; visits counted', () {
+      final s = state();
+      s.change('roll', FmvChangeOperation.set, 'random(1, 6)');
+      expect(s.values['roll'], inInclusiveRange(1, 6));
+      s
+        ..visit('a')
+        ..visit('a');
+      expect(s.test(expression: 'visits("a") = 2 and visited("a")'), isTrue);
+      expect(s.copy().visits, {'a': 2});
+    });
+
+    test('lists are written and read back; old number kinds still read', () {
+      final json = jsonDecode(jsonEncode({
+        'type': 'list',
+        'initial': ['a', 'b'],
+      })) as Map<String, Object?>;
+      expect(FmvVariable.fromJson(json)!.initial, ['a', 'b']);
+      final whole = FmvVariable.fromJson({'type': 'integer', 'initial': 2.6})!;
+      expect(whole.initial, 3);
+      expect(whole.store(7 / 2), 4, reason: 'old whole numbers still round');
+      final number = FmvVariable.fromJson({'type': 'decimal', 'initial': 2})!;
+      expect(number.store(7 / 2), 3.5);
+      final restored = state()
+        ..restore({
+          'inventory': ['x'],
+          'name': 3
+        });
+      expect(restored.values['inventory'], ['x']);
+      expect(restored.values['name'], '', reason: 'a number is no text');
+    });
+
+    test('list values show as their items', () {
+      expect(fmvValueText(['key', 'lamp']), 'key, lamp');
+      expect(
+        fmvInterpolate(r'You carry $inventory.', {
+          'inventory': const ['key', 'lamp'],
+        }),
+        'You carry key, lamp.',
+      );
+    });
   });
 }

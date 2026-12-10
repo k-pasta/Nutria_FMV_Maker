@@ -565,6 +565,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get logicOpXor => 'Αποκλειστικό Ή';
 
   @override
+  String get logicOpAddItem => 'Προσθήκη Στοιχείου';
+
+  @override
+  String get logicOpRemoveItem => 'Αφαίρεση Στοιχείου';
+
+  @override
+  String get logicOpClear => 'Άδειασμα';
+
+  @override
   String get logicPickVariable => 'Επιλογή Μεταβλητής…';
 
   @override

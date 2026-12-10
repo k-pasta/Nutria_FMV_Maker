@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:test/test.dart';
 
@@ -100,8 +102,8 @@ void main() {
           ?.problem,
       FmvExpressionProblem.unknownNode,
     );
-    expect(problem('visited()'), FmvExpressionProblem.missingValue);
-    expect(problem('"Attic"'), FmvExpressionProblem.missingValue);
+    expect(problem('visited()'), FmvExpressionProblem.wrongArgumentCount);
+    expect(problem('"Attic"'), isNull, reason: 'a text value');
     expect(problem('visited("Attic") + 1'), FmvExpressionProblem.wrongType);
   });
 
@@ -113,5 +115,143 @@ void main() {
       ),
       'coins > 2 or visited("003")',
     );
+  });
+
+  group('Twine-style syntax', () {
+    test(r'$name is the same as name', () {
+      expect(eval(r'$coins + 1'), 11);
+      expect(eval(r'$has_key and $coins > 3'), true);
+      final e = FmvExpression.parse(r'$coins', _types);
+      expect(e.variables, ['coins']);
+      expect((e.tokens.single.start, e.tokens.single.end), (0, 6));
+    });
+
+    test('the signs nodes show can be typed', () {
+      expect(eval('coins ≥ 10'), true);
+      expect(eval('coins ≤ 9'), false);
+      expect(eval('coins ≠ 3'), true);
+      expect(eval('coins <> 10'), false);
+    });
+
+    test("SugarCube's and Harlowe's words", () {
+      expect(eval('coins is 10'), true);
+      expect(eval('coins is not 10'), false);
+      expect(eval('coins isnot 3'), true);
+      expect(eval('coins eq 10 and coins neq 3'), true);
+      expect(eval('coins gt 9 and coins gte 10 and coins lt 11'), true);
+      expect(eval('coins lte 9'), false);
+    });
+
+    test('% is the remainder, with the sign of the left side', () {
+      expect(eval('coins % 3'), 1);
+      expect(eval('-7 % 3'), -1);
+      expect(eval('coins % 2 = 0'), true);
+      expect(eval('2 + 7 % 4 * 2'), 8, reason: '% binds like * and /');
+    });
+  });
+
+  group('functions', () {
+    test('rounding and limits', () {
+      expect(eval('round(2.5)'), 3);
+      expect(eval('round(-2.5)'), -3, reason: 'half away from zero');
+      expect(eval('floor(2.7) + ceil(2.1)'), 5);
+      expect(eval('abs(3 - coins)'), 7);
+      expect(eval('min(coins + 5, 12)'), 12);
+      expect(eval('max(1, 7, 3)'), 7);
+      expect(eval('min(4)'), 4);
+    });
+
+    test('random gives whole numbers from a to b; either picks one', () {
+      final e = FmvExpression.parse('random(1, 6)', _types);
+      final seen = <Object>{};
+      for (var i = 0; i < 200; i++) {
+        seen.add(e.evaluate(const {}, history: FmvHistory(random: Random(i))));
+      }
+      expect(seen, {1, 2, 3, 4, 5, 6});
+      final pick = FmvExpression.parse('either("red", "blue")', _types);
+      expect(pick.type, FmvValueType.text);
+      expect(
+        {
+          for (var i = 0; i < 50; i++)
+            pick.evaluate(const {}, history: FmvHistory(random: Random(i))),
+        },
+        {'red', 'blue'},
+      );
+    });
+
+    test('visits counts; visited is whether at all', () {
+      const history = FmvHistory(visits: {'cave': 2});
+      Object run(String source) => FmvExpression.parse(source, _types).evaluate(
+            const {},
+            visited: {'cave'},
+            history: history,
+          );
+      expect(run('visits("cave")'), 2);
+      expect(run('visits("hall")'), 0);
+      expect(run('visited("cave") and visits("cave") > 1'), true);
+    });
+
+    test('mistakes in calls', () {
+      expect(problem('rnd(1)'), FmvExpressionProblem.unknownFunction);
+      expect(problem('round(1, 2)'), FmvExpressionProblem.wrongArgumentCount);
+      expect(problem('random(1)'), FmvExpressionProblem.wrongArgumentCount);
+      expect(problem('round(has_key)'), FmvExpressionProblem.wrongType);
+      expect(problem('either(1, "a")'), FmvExpressionProblem.wrongType);
+      expect(problem('round(1'), FmvExpressionProblem.unclosedParen);
+      final error = FmvExpression.parse('rnd(1)', _types).error!;
+      expect((error.start, error.end, error.detail), (0, 3, 'rnd'));
+    });
+
+    test('a variable may share a name with a function', () {
+      final e =
+          FmvExpression.parse('round + 1', {'round': FmvValueType.number});
+      expect(e.error, isNull);
+      expect(e.evaluate({'round': 2}), 3);
+    });
+
+    test('not (…) is still not', () {
+      expect(eval('not (coins > 3)'), false);
+    });
+  });
+
+  group('text and lists', () {
+    const types = {
+      'name': FmvValueType.text,
+      'inventory': FmvValueType.list,
+      'coins': FmvValueType.number,
+    };
+    Object run(String source) {
+      final e = FmvExpression.parse(source, types);
+      expect(e.error, isNull, reason: source);
+      return e.evaluate({
+        'name': 'Ada',
+        'inventory': const ['key', 'lamp'],
+        'coins': 3,
+      });
+    }
+
+    test('texts compare, and contain', () {
+      expect(run('name = "Ada"'), true);
+      expect(run(r'$name is not "Bob"'), true);
+      expect(run('name contains "d"'), true);
+      expect(run('“Ada” = name'), true, reason: 'curly quotes too');
+    });
+
+    test('lists contain items and count them', () {
+      expect(run('inventory contains "key"'), true);
+      expect(run('inventory contains "map"'), false);
+      expect(run('count(inventory) = 2'), true);
+      expect(run('not (inventory contains "map") and coins > 2'), true);
+    });
+
+    test('what lists and texts can\'t do', () {
+      FmvExpressionProblem? p(String s) =>
+          FmvExpression.parse(s, types).error?.problem;
+      expect(p('name + 1'), FmvExpressionProblem.wrongType);
+      expect(p('inventory = inventory'), FmvExpressionProblem.wrongType);
+      expect(p('coins contains "a"'), FmvExpressionProblem.wrongType);
+      expect(p('count(name)'), FmvExpressionProblem.wrongType);
+      expect(p('name = 3'), FmvExpressionProblem.wrongType);
+    });
   });
 }

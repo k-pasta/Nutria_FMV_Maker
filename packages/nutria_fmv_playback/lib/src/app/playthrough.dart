@@ -33,6 +33,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
   /// and the nodes gone through by then.
   Map<String, Object> _variablesAtNode = const {};
   List<String> _visitedAtNode = const [];
+  Map<String, int> _visitsAtNode = const {};
 
   /// The answers of the video playing that are offered (indices into its
   /// choices; those whose condition held when it started). Picks, votes
@@ -164,6 +165,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     if (save != null) {
       variables.restore(save.values);
       variables.visited.addAll(save.visited);
+      variables.visits.addAll(save.visits);
     }
     _variables = variables;
     _lastPicked = save?.lastPicked ?? 0;
@@ -198,6 +200,7 @@ class PlaythroughNotifier extends Notifier<Playthrough>
         nodeId: nodeId,
         values: _variablesAtNode,
         visited: _visitedAtNode,
+        visits: _visitsAtNode,
         lastPicked: _lastPicked,
         savedAt: now,
       ).encode(),
@@ -238,7 +241,8 @@ class PlaythroughNotifier extends Notifier<Playthrough>
     final variables = _variables!;
     _variablesAtNode = Map.of(variables.values);
     _visitedAtNode = [...variables.visited];
-    variables.visited.add(nodeId!);
+    _visitsAtNode = Map.of(variables.visits);
+    variables.visit(nodeId!);
     _offered = story.offered(node, variables);
     state = state.copyWith(
       phase: Phase.playing,

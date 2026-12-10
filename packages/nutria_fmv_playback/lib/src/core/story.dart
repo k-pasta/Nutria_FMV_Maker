@@ -29,7 +29,7 @@ class Story {
       final node = project.nodes[current];
       if (node == null) return null;
       // Logic nodes are gone through too (video nodes when they play).
-      if (node.type != FmvNodeType.video) variables.visited.add(current);
+      if (node.type != FmvNodeType.video) variables.visit(current);
       switch (node.type) {
         case FmvNodeType.video:
           return current;

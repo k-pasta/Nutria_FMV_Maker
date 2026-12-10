@@ -81,6 +81,9 @@ String? operationSymbol(FmvChangeOperation op) => switch (op) {
   FmvChangeOperation.divide => '÷',
   FmvChangeOperation.power => '^',
   FmvChangeOperation.absolute => '|x|',
+  FmvChangeOperation.addItem => '+',
+  FmvChangeOperation.removeItem => '−',
+  FmvChangeOperation.clear ||
   FmvChangeOperation.toggle ||
   FmvChangeOperation.and ||
   FmvChangeOperation.or ||
@@ -100,6 +103,9 @@ String operationName(FmvChangeOperation op, AppLocalizations t) => switch (op) {
   FmvChangeOperation.and => t.logicOpAnd,
   FmvChangeOperation.or => t.logicOpOr,
   FmvChangeOperation.xor => t.logicOpXor,
+  FmvChangeOperation.addItem => t.logicOpAddItem,
+  FmvChangeOperation.removeItem => t.logicOpRemoveItem,
+  FmvChangeOperation.clear => t.logicOpClear,
 };
 
 /// An operation as one line of text (symbol and name), for menus.

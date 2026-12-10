@@ -566,6 +566,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logicOpXor => 'Ou exclusif';
 
   @override
+  String get logicOpAddItem => 'Ajouter un élément';
+
+  @override
+  String get logicOpRemoveItem => 'Retirer un élément';
+
+  @override
+  String get logicOpClear => 'Vider';
+
+  @override
   String get logicPickVariable => 'Choisir une variable…';
 
   @override
