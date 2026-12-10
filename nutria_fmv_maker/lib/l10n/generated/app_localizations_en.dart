@@ -529,7 +529,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contextBranchingVideoNode => 'Branching Video';
 
   @override
-  String get contextChangeVariable => 'Math';
+  String get contextChangeVariable => 'Edit Variable';
 
   @override
   String get contextCompare => 'Compare';
@@ -550,7 +550,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logicTitleAbsolute => 'Absolute';
 
   @override
-  String get logicTitleChange => 'Math';
+  String get logicTitleChange => 'Edit Variable';
 
   @override
   String get logicTitleCompare => 'Compare';
@@ -607,10 +607,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logicSearchVariables => 'Search…';
 
   @override
-  String get logicNoVariables =>
-      'No variables yet. Add some in the Variables section.';
-
-  @override
   String get logicNewValueHint => 'New value…';
 
   @override
@@ -641,10 +637,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logicFalse => 'False';
 
   @override
-  String get logicEditAsText => 'Edit as Text';
+  String get logicOnlyVariable => 'Only a variable\'s name here';
 
   @override
-  String get logicEditAsRows => 'Edit as Rows';
+  String get logicPlainTextTip =>
+      'Plain text: \$name shows a variable. Put text in quotes, or start with a function, to make it an expression.';
+
+  @override
+  String get logicOneValue =>
+      'One value here: a number, a word, \"a text\" or a variable. For more, use the Script tab.';
+
+  @override
+  String get logicModeSimple => 'Simple';
+
+  @override
+  String get logicModeScript => 'Script';
+
+  @override
+  String get logicModeSimpleTip => 'Rows of variable, sign and value';
+
+  @override
+  String get logicModeScriptTip => 'One expression, written freely';
 
   @override
   String logicProblemUnknownFunction(String name) {
@@ -1514,9 +1527,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choiceConditionHint => 'Offered when… (e.g. coins > 2)';
-
-  @override
-  String get choiceConditionEdit => 'Edit Condition';
 
   @override
   String get choiceConditionTooltip =>

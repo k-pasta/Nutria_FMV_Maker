@@ -1898,3 +1898,46 @@ Plan agreed on 2026-12-10 (review in the conversation); built in phases.
 - The website's source is pushed; the live site isn't redeployed until
   the 0.2-alpha drafts are published, so it never describes a version
   that can't be downloaded.
+
+## Logic UI, round 2 (2026-12-10)
+From trying 0.2-alpha: answer conditions on a card beside the node, with a
+floating editor, were ugly and impractical; the compare node flipped
+between rows and text, and typing "and" added rows.
+- **Answer conditions are in the node**, an expression field above the
+  answer. The knot stays level with the answer: `NodeLayout.answerTop`
+  adds each condition's measured height. Making an answer conditional
+  focuses the new field; leaving it empty takes the condition away. The
+  card, its dashed line and the floating panel are gone.
+- **Wrapping expressions:** fields never show bold (so a `TextPainter`
+  with the field's resolved style measures them exactly) and are given
+  `NodeMetrics.expressionHeight`. Lines aren't stored: Enter ends the
+  editing, pasted lines join.
+- **The compare node has two tabs, Simple and Script.** Each keeps its
+  own content and nothing is converted between them, so it never
+  changes mode on its own. Simple rows are stored (variable by id), not
+  read from text, and take one value each: a number, true/false, a
+  variable, a quoted text, or a bare word for text and list rows (a
+  text). More than that is an error pointing to Script.
+  - A third "lists/switch" tab was discussed and dropped as too complex.
+  - `.nfmv` format 10: an older node that showed rows becomes Simple
+    rows; anything else Script. The `.fmv` doesn't change (Simple
+    compiles to the same expression).
+- **One variable field** (`VariableField`) everywhere a variable is
+  picked: typed like an expression, completing only variables, each with
+  its type. Anything else is red and never kept.
+- **Math is "Edit Variable"**, and Set always takes an expression (no
+  true/false button that only an empty value showed).
+- **Colors say what the Player does:** quoted text is orange (light blue
+  read like a link and was too close to functions' teal), numbers a
+  clearer purple. A text or list value that isn't a text expression is
+  plain text, and is drawn as plain text with only `$name` colored, with
+  a tooltip saying how to make it an expression.
+- Word signs ("contains") are drawn at text size; only one-character
+  signs are enlarged.
+- The "double yellow underline" was Flutter's debug marker for text
+  without a `Material` above it: the completion list lives in the
+  overlay. It now has one.
+- `$` in answers, questions and screen texts completes variable names.
+- Renaming a variable rewrites its uses in expressions and `$name` texts.
+  A name is typed a letter at a time, so the editor remembers, per typing
+  session, the last name that could stand for the variable alone.

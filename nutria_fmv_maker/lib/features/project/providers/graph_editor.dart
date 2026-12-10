@@ -6,6 +6,7 @@ import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/core/document/voting.dart';
+import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_maker/core/graph/fragment.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
@@ -127,8 +128,7 @@ class GraphEditor extends DocumentEditor {
         mergeKey: mergeKey,
       );
 
-  /// Sets compare node [id]'s expression (its condition, from its rows or
-  /// as typed).
+  /// Sets compare node [id]'s Script expression, as typed.
   void setCompareExpression(String id, String expression, {Object? mergeKey}) =>
       document.apply(
         'Change condition',
@@ -136,10 +136,25 @@ class GraphEditor extends DocumentEditor {
         mergeKey: mergeKey,
       );
 
-  /// Edits compare node [id]'s condition as text ([asText]) or as rows.
-  void setCompareAsText(String id, bool asText) => document.apply(
+  /// Switches compare node [id] to [mode]; each mode keeps its content.
+  void setCompareMode(String id, CompareMode mode) => document.apply(
+    'Change compare mode',
+    (d) => d.updateCompare(id, (n) => n.copyWith(mode: mode)),
+  );
+
+  /// Sets compare node [id]'s Simple rows (one undo step per [mergeKey]).
+  void setCompareRows(String id, List<CompareRow> rows, {Object? mergeKey}) =>
+      document.apply(
+        'Change condition',
+        (d) => d.updateCompare(id, (n) => n.copyWith(rows: rows)),
+        mergeKey: mergeKey,
+      );
+
+  /// Whether one of compare node [id]'s rows is enough ([any]) or all
+  /// must hold.
+  void setCompareMatchAny(String id, bool any) => document.apply(
     'Change condition',
-    (d) => d.updateCompare(id, (n) => n.copyWith(asText: asText)),
+    (d) => d.updateCompare(id, (n) => n.copyWith(matchAny: any)),
   );
 
   /// Adds Twine story [story] to the project as one undo step (see

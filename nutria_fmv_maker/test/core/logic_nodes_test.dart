@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutria_fmv_maker/core/document/compare.dart';
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
@@ -71,10 +72,7 @@ void main() {
       value: 'key',
     );
     expect(problem(node), isNull);
-    expect(
-      problem(node.copyWith(operation: FmvChangeOperation.clear)),
-      isNull,
-    );
+    expect(problem(node.copyWith(operation: FmvChangeOperation.clear)), isNull);
     expect(
       problem(node.copyWith(operation: FmvChangeOperation.add)),
       LogicProblemType.wrongOperation,
@@ -86,7 +84,11 @@ void main() {
   });
 
   test('a compare node needs a condition that is true or false', () {
-    const node = CompareNode(id: 'm', position: Position.zero);
+    const node = CompareNode(
+      id: 'm',
+      position: Position.zero,
+      mode: CompareMode.script,
+    );
     expect(problem(node), LogicProblemType.noConditions);
     expect(problem(node.copyWith(expression: 'coins ≥ 3')), isNull);
     expect(problem(node.copyWith(expression: r'$coins gte 3')), isNull);
@@ -116,6 +118,7 @@ void main() {
           const CompareNode(
             id: 'm',
             position: Position(300, 0),
+            mode: CompareMode.script,
             expression: 'coins ≥ 3',
           ),
         )

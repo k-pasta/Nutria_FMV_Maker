@@ -6,38 +6,23 @@ import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.
 import 'package:nutria_fmv_maker/features/nodes/node_bounds.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_registry.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/node_gesture_provider.dart';
-import 'package:nutria_fmv_maker/features/nodes/widgets/choice_condition.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/comment_frame.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/node_frame.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tab_area.dart';
 
-/// Rebuilds only when nodes are added, removed or reordered (or an answer
-/// gets or loses a condition); each node rebuilds on its own when it
-/// changes.
+/// Rebuilds only when nodes are added, removed or reordered; each node
+/// rebuilds on its own when it changes.
 class NodeLayer extends ConsumerWidget {
   const NodeLayer({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ids = ref.watch(nodePaintOrderProvider);
-    // Answers' conditions, beside their nodes.
-    final conditions = ref.watch(
-      projectDocumentProvider.select((d) => conditionKeysOf(d.nodes.values)),
-    );
     return Positioned.fill(
       child: Stack(
         clipBehavior: Clip.none,
-        children: [
-          for (final id in ids) _NodeView(key: ValueKey(id), id: id),
-          if (conditions.isNotEmpty)
-            for (final key in conditions.split('|'))
-              ChoiceConditionView(
-                key: ValueKey('condition/$key'),
-                nodeId: key.split('/').first,
-                choiceId: key.split('/').last,
-              ),
-        ],
+        children: [for (final id in ids) _NodeView(key: ValueKey(id), id: id)],
       ),
     );
   }

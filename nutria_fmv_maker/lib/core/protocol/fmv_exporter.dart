@@ -10,6 +10,7 @@ import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/document/video_setting_steps.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_maker/core/document/voting.dart';
+import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
@@ -146,7 +147,7 @@ FmvExport exportFmv(
         }
         nodes[ids[nodeId]!] = FmvNode(
           type: FmvNodeType.compare,
-          expression: withIds(node.expression),
+          expression: withIds(compareExpressionOf(document, node)),
           whenTrue: targetOf(PortRef(nodeId: nodeId, port: kTruePortKey)),
           whenFalse: targetOf(PortRef(nodeId: nodeId, port: kFalsePortKey)),
         );

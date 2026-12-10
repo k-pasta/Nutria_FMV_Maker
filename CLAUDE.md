@@ -103,12 +103,17 @@ lib/
   - `Variable` (`core/document/variable.dart`): true/false, number (one type, with optional min and max; rounding is `round(x)` in an expression), text or list (of words). It is exported as `boolean`, `decimal` (every Player reads it), `string` or `list`.
 - `Node` is a sealed freezed union:
   - `OriginNode` (exactly one, can't be deleted or copied), `SimpleVideoNode` and `BranchedVideoNode` (a branched node's `question` text shows only while its Show Question setting is on).
-  - `ChangeVariableNode` and `CompareNode` (logic nodes; outputs `next`, or `true`/`false`). Their problems come from `core/graph/logic_check.dart`, which uses the protocol's expression parser.
-  - Every condition is one expression: a `CompareNode`'s `expression` and an answer's `condition`. Both are edited with the same rows (variable · sign · value, all or any; `condition_editor.dart`) while `conditionRowsOf` (`core/graph/condition_rows.dart`) can read the text as rows, otherwise as text. The reading only looks at the shape, so `NodeLayout` counts a compare node's rows without the project. `asText` keeps a compare node as text by choice.
+  - `ChangeVariableNode` ("Edit Variable"; its value is always an expression) and `CompareNode` (logic nodes; outputs `next`, or `true`/`false`). Their problems come from `core/graph/logic_check.dart`, which uses the protocol's expression parser.
+  - A compare node has two tabs (`CompareMode`), each keeping its own content and never converted into the other:
+    - Simple: `rows` of `CompareRow` (variable id · `ConditionSign` · one value; `isSingleValue`), all or `matchAny`, edited by `compareRowLines` (`condition_editor.dart`);
+    - Script: one `expression`.
+
+    `compareExpressionOf` (`core/graph/condition_rows.dart`) gives what it tests as one expression, for checks, export and play. A bare word in a text or list row is a text (`isBareWordText`). `compareRowsFrom` reads an expression as rows (older projects, Twine) when it can.
+  - Text and list values (Set, Add Item) that aren't a text expression (`fmvTextExpression`: quoted, or a function) are plain text with `$name`, as the Player takes them; the field draws them so (`textValue`).
   - The expression language takes Twine's ways of writing too (`$name`, `is`, `gte`, `≥`, `%`) and the functions in the protocol's `fmvFunctions`.
   - `CommentNode` (never exported). With `attachedTo` it is drawn above that node by `CommentFrame` and takes its width; its own position is then unused.
   - A branched node has `choices`; each choice's `id` is also its output port key.
-  - A choice can have a `condition` (an expression, offered only while true; `null` means always). A card left of the node shows it in one line (`ChoiceConditionView`, `choice_condition.dart`); a click opens its editor in a floating panel (`openConditionProvider`), as does making the answer conditional from its right-click menu. Expressions can say `visited("node name")` for video and logic nodes with unique names (`visitableNodes`); the exporter rewrites the names to exported ids (`fmvRenameVisited`).
+  - A choice can have a `condition` (an expression, offered only while true; `null` means always). It is a field above the answer, in the node (`NodeLayout.answerTop` counts its measured height). Making the answer conditional (its right-click menu) focuses it through `openConditionProvider`; leaving it empty takes the condition away. Expressions can say `visited("node name")` for video and logic nodes with unique names (`visitableNodes`); the exporter rewrites the names to exported ids (`fmvRenameVisited`).
   - Each video setting is defined once, as a `VideoSetting` (`core/document/video_settings.dart`): to add one, add its fields, its enum value, its `VideoSetting` and its row (`VideoSettingRows`); overriding, comparing and exporting per node follow.
   - Per-node `VideoSettingsOverride` overrides the project settings (or the node's color's defaults). Everything a video node can set is a setting: playback, Show Question, its music track (`musicTrackId`: a track, `kKeepMusic` or `kNoMusicTrack`), the answer screen. `kFmvSettingTypes` are the ones written as `.fmv` overrides; the exporter resolves the rest per node.
 - All edits are pure functions in `core/graph/`:
@@ -193,7 +198,7 @@ lib/
 
 ### Twine import (File > Import a Twine Story, beta)
 - `core/import/twine/`: `readTwineStory` reads Twee (3 and older) or the HTML Twine publishes; `readPassageScript` reads a SugarCube or Harlowe passage (sets, links with their conditions and setters, jumps, prose, what it can't read); `importTwineStory` makes the nodes and `withTwineImport` adds them (one undo step, `GraphEditor.importTwine`).
-- A passage is a video node named after it: two or more links (or a conditional one) make a branched node, one a simple node. Its prose and what wasn't understood go into an attached comment. Its changes are Math nodes in front of it, its conditional jumps Compare nodes; setter links put Math nodes between the answer and the target. StoryInit (SugarCube) and `startup` passages (Harlowe) give the variables' starting values.
+- A passage is a video node named after it: two or more links (or a conditional one) make a branched node, one a simple node. Its prose and what wasn't understood go into an attached comment. Its changes are Edit Variable nodes in front of it, its conditional jumps Compare nodes (Simple when they read as rows); setter links put Edit Variable nodes between the answer and the target. StoryInit (SugarCube) and `startup` passages (Harlowe) give the variables' starting values.
 - `convertTwineExpression` turns Twine's expressions into ours (`$x.includes("a")` → `x contains "a"`, `(round: x)` → `round(x)`, SugarCube's `visited("P")` → `visits("P")` when compared, `visited("P")` when tested alone); `null` when there's no equivalent. Fixtures are in `test/core/twine/`.
 
 ### Games (Export > A game for Windows)
@@ -209,7 +214,9 @@ lib/
 - **Theme:** `AppTheme` (`ui/theme/app_theme.dart`) is a `ThemeExtension` holding every color (`c…`) and size (`d…`); widgets read it with `context.appTheme`. Presets are in `app_theme_presets.dart` (dark is the default, light, and "custom", the seed of a future accessible theme).
   - Never hard-code colors or sizes.
   - Node colors are per theme: `theme.swatch(node.swatch)`.
-  - Expressions are colored by kind (`cCode…`: variables yellow, signs light green) by `expressionSpans` (`ui/text/expression_text.dart`), in fields and on answer cards. Expression fields list what completes the word at the cursor (`completionsAt`: variables, functions, words, node names inside `visited("…")`) in a `CompletionList` overlay: arrows pick, Tab or Enter put it in, Escape closes it.
+  - Expressions are colored by kind (`cCode…`: variables yellow, signs light green, numbers and true/false purple, quoted text orange, functions teal) by `expressionSpans` (`ui/text/expression_text.dart`), never bold, so they wrap as `NodeMetrics.expressionHeight` measures. Fields that wrap (Script, answer conditions, Edit Variable values) are given exactly that height, so knots below agree; Enter ends the editing, and lines are never stored.
+  - Expression fields list what completes the word at the cursor (`completionsAt`: variables with their type, functions, words, node names inside `visited("…")`) in a `CompletionList` overlay: arrows pick, Tab or Enter put it in, Escape closes it. A `completer` swaps what is offered: `VariableField` (one variable's name, `variableNameCompletionsAt`; anything else is an error and is never kept) and story texts after `$` (`dollarCompleter`).
+  - Renaming a variable rewrites its uses (`withVariableUsesRenamed`): expressions and `$name` in texts. `VariableEditor.rename` remembers, per typing session, the last usable name, so an empty or taken name on the way loses nothing.
   - `dElevation > 0` turns on shadows on nodes and raised controls.
   - `test/ui/theme_contrast_test.dart` enforces WCAG contrast minimums for each preset.
   - Adding a token means touching the constructor default, the field and `copyWith` in `AppTheme`.
@@ -218,7 +225,7 @@ lib/
   - `NutriaNumberField` (arrows, typing, and dragging its middle sideways; accepts a comma as decimal point; a drag is one undo step via `GraphEditor.beginValueDrag`/`endValueDrag`) and `NutriaSettingRow` (`options` gives a right-click menu of all values)
   - `NutriaContextMenuArea`, `showNutriaChoiceDialog`, and others
   - Dialogs go through `showNutriaModal` (a click outside closes them; a `Dialog` would swallow that click). About, Notifications and Missing files too (`AppCommands._showWindow`): as routes they block the menu bar and close on Escape. There's no in-window modal layer.
-  - `NutriaTabArea` (a `FocusScope`) keeps Tab inside one area: each node, each answer condition card, each side panel.
+  - `NutriaTabArea` (a `FocusScope`) keeps Tab inside one area: each node, each side panel.
 - **Help links:** each area of the window (menu bar, story graph, screen designer, both inspectors, each left-panel section, status bar) is a `DocsArea` with its `DocPage` (`app/app_info.dart`): every right-click menu in it ends with "Help: <area>", and empty space offers just that (`NutriaMenuExtras`). The pages are in the website repository (`../website`, `docs/docs/`); a new page there needs its path in `DocPage`.
   - For a setting in any panel, use the rows in `features/project_settings/widgets/setting_rows.dart` (`ChoiceRow`, `SwitchRow`, `NumberRow`, `SearchRow`, `SpacedRows`), which bring the right-click list, undo sessions and override look; the designer's `FractionRow` and `SecondsRow` build on them.
 - **Shortcuts:** all commands go through `AppCommands`. The key table is in `app_shortcuts.dart`; the menus show the same activators.

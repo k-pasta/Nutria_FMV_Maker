@@ -3,6 +3,7 @@
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
+import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
 /// Why a logic node can't do its job.
@@ -21,6 +22,9 @@ enum LogicProblemType {
 
   /// A compare node with nothing to test.
   noConditions,
+
+  /// A Simple row's value is more than one value.
+  oneValue,
 }
 
 /// A problem, and the expression error behind it, if any.
@@ -116,6 +120,19 @@ LogicProblem? logicProblem(ProjectDocument doc, Node node) {
         types,
         nodes: nodes,
       );
+    case CompareNode(mode: CompareMode.simple, :final rows):
+      if (rows.every(compareRowIsEmpty)) {
+        return (type: LogicProblemType.noConditions, error: null);
+      }
+      for (final row in rows) {
+        if (compareRowProblem(doc, row) case final problem?) return problem;
+      }
+      return _checkExpression(
+        compareExpressionOf(doc, node),
+        FmvValueType.boolean,
+        types,
+        nodes: nodes,
+      );
     case CompareNode(:final expression):
       if (expression.trim().isEmpty) {
         return (type: LogicProblemType.noConditions, error: null);
@@ -129,6 +146,33 @@ LogicProblem? logicProblem(ProjectDocument doc, Node node) {
     default:
       return null;
   }
+}
+
+/// What is wrong with Simple row [row], or `null`: no variable, a deleted
+/// one, no value, more than one value, or a comparison that doesn't work
+/// (`coins = "a"`).
+LogicProblem? compareRowProblem(ProjectDocument doc, CompareRow row) {
+  if (row.variableId == null) {
+    return (type: LogicProblemType.noVariable, error: null);
+  }
+  if (_variable(doc, row.variableId) == null) {
+    return (type: LogicProblemType.unknownVariable, error: null);
+  }
+  final value = row.value.trim();
+  if (value.isEmpty) {
+    return (
+      type: LogicProblemType.invalidExpression,
+      error: const FmvExpressionError(FmvExpressionProblem.empty, 0, 0),
+    );
+  }
+  if (!isSingleValue(value)) {
+    return (type: LogicProblemType.oneValue, error: null);
+  }
+  return _checkExpression(
+    compareRowText(row, doc),
+    FmvValueType.boolean,
+    variableTypes(doc),
+  );
 }
 
 /// What is wrong with condition [expression] (it must be true or false),

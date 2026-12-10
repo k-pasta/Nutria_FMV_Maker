@@ -55,7 +55,12 @@ void main() {
           ('functions', t.cCodeFunction),
         ]) ...[
           ('$kind in an expression field', color, t.cTextField, 4.5),
-          ('$kind in a focused expression field', color, t.cTextFieldActive, 4.5),
+          (
+            '$kind in a focused expression field',
+            color,
+            t.cTextFieldActive,
+            4.5,
+          ),
           ('$kind on a condition card', color, t.cCard, 4.5),
         ],
         for (final (i, swatch) in t.cSwatches.indexed)

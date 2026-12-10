@@ -186,8 +186,16 @@ CompareNode _$CompareNodeFromJson(Map<String, dynamic> json) => CompareNode(
   name: json['name'] as String?,
   swatch: (json['swatch'] as num?)?.toInt() ?? kLogicNodeSwatch,
   isExpanded: json['isExpanded'] as bool? ?? false,
+  mode:
+      $enumDecodeNullable(_$CompareModeEnumMap, json['mode']) ??
+      CompareMode.simple,
+  rows:
+      (json['rows'] as List<dynamic>?)
+          ?.map((e) => CompareRow.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <CompareRow>[CompareRow()],
+  matchAny: json['matchAny'] as bool? ?? false,
   expression: json['expression'] as String? ?? '',
-  asText: json['asText'] as bool? ?? false,
   $type: json['type'] as String?,
 );
 
@@ -199,7 +207,14 @@ Map<String, dynamic> _$CompareNodeToJson(CompareNode instance) =>
       'name': instance.name,
       'swatch': instance.swatch,
       'isExpanded': instance.isExpanded,
+      'mode': _$CompareModeEnumMap[instance.mode]!,
+      'rows': instance.rows.map((e) => e.toJson()).toList(),
+      'matchAny': instance.matchAny,
       'expression': instance.expression,
-      'asText': instance.asText,
       'type': instance.$type,
     };
+
+const _$CompareModeEnumMap = {
+  CompareMode.simple: 'simple',
+  CompareMode.script: 'script',
+};

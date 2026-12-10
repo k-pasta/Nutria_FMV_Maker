@@ -1,23 +1,15 @@
-// Conditions as rows (variable · sign · value, all or any) and back: the
-// row view of an expression that is a flat `and` or `or` of comparisons.
+// Conditions as rows (variable · sign · value, all or any): a Simple compare
+// node's rows as an expression, and reading an expression (from an older
+// project or Twine) as rows when it is a flat `and` or `or` of comparisons.
+import 'package:nutria_fmv_maker/core/document/compare.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
+import 'package:nutria_fmv_maker/core/document/position.dart';
+import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
+import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
-/// The sign of a condition row, written the way people read it.
-enum ConditionSign {
-  equal('='),
-  notEqual('≠'),
-  less('<'),
-  lessOrEqual('≤'),
-  greater('>'),
-  greaterOrEqual('≥'),
-  contains('contains');
-
-  const ConditionSign(this.symbol);
-
-  /// How it's shown and written into the expression.
-  final String symbol;
-}
+export 'package:nutria_fmv_maker/core/document/compare.dart'
+    show CompareMode, CompareRow, ConditionSign;
 
 /// The other ways a sign can be written in an expression (Twine's
 /// included), each with the sign it means. Longer ones first, so `<=` is
@@ -55,16 +47,16 @@ List<ConditionSign> signsFor({
         ConditionSign.greaterOrEqual,
       ];
 
-/// [row] with [variable] picked: a sign that doesn't fit its kind becomes
+/// [row] with [variable] picked: a sign that doesn't fit its type becomes
 /// the first that does, and true/false starts at `true`.
-ConditionRow conditionRowWith(ConditionRow row, Variable variable) {
+CompareRow compareRowWith(CompareRow row, Variable variable) {
   final signs = signsFor(
     isBool: variable is BoolVariable,
     isText: variable is TextVariable,
     isList: variable is ListVariable,
   );
   return row.copyWith(
-    variable: variable.name,
+    variableId: variable.id,
     sign: signs.contains(row.sign) ? row.sign : signs.first,
     value: variable is BoolVariable && row.value.trim().isEmpty
         ? 'true'
@@ -72,8 +64,66 @@ ConditionRow conditionRowWith(ConditionRow row, Variable variable) {
   );
 }
 
-/// One row of a condition: [variable] (a name; empty while none is picked)
-/// [sign] [value] (an expression; empty while none is typed).
+/// Whether [row] is untouched (a new node's first row).
+bool compareRowIsEmpty(CompareRow row) =>
+    row.variableId == null && row.value.trim().isEmpty;
+
+/// Whether [value] is one value: a number (maybe negative), true or false,
+/// a name or a text in quotes, as a Simple row takes.
+bool isSingleValue(String value) {
+  final tokens = FmvExpression.parse(value, const {}).tokens;
+  if (tokens.length == 2) {
+    return value.trim().startsWith('-') &&
+        tokens.last.kind == FmvTokenKind.number;
+  }
+  return tokens.length == 1 &&
+      tokens.single.kind != FmvTokenKind.operator &&
+      tokens.single.kind != FmvTokenKind.paren;
+}
+
+final _bareWord = RegExp(r'^\$?\p{L}[\p{L}\p{N}_-]*$', unicode: true);
+
+/// Whether [value] in a row of a text or list [variable] is a word that is
+/// taken as text: not a variable's name ([names]), true or false.
+bool isBareWordText(String value, Variable? variable, Set<String> names) {
+  final v = value.trim();
+  return (variable is TextVariable || variable is ListVariable) &&
+      _bareWord.hasMatch(v) &&
+      !v.startsWith(r'$') &&
+      !names.contains(v) &&
+      !const {'true', 'false'}.contains(v.toLowerCase());
+}
+
+/// Row [row] as written in an expression: `coins ≥ 3`, `name = "Ada"` (a
+/// bare word of a text or list row in quotes).
+String compareRowText(CompareRow row, ProjectDocument doc) {
+  final variable = doc.variables
+      .where((v) => v.id == row.variableId)
+      .firstOrNull;
+  final names = {for (final v in doc.variables) v.name};
+  final value = row.value.trim();
+  return [
+    variable?.name ?? '',
+    row.sign.symbol,
+    if (isBareWordText(value, variable, names)) '"$value"' else value,
+  ].where((s) => s.isNotEmpty).join(' ');
+}
+
+/// What compare node [node] tests, as one expression: its own in Script
+/// mode, its rows joined by `and` (or `or`) in Simple mode.
+String compareExpressionOf(ProjectDocument doc, CompareNode node) =>
+    switch (node.mode) {
+      CompareMode.script => node.expression,
+      CompareMode.simple =>
+        node.rows.every(compareRowIsEmpty)
+            ? ''
+            : node.rows
+                  .map((r) => compareRowText(r, doc))
+                  .join(node.matchAny ? ' or ' : ' and '),
+    };
+
+/// One row read from an expression: [variable] (a name; empty while none
+/// is picked) [sign] [value] (an expression; empty while none is typed).
 class ConditionRow {
   const ConditionRow({
     this.variable = '',
@@ -123,10 +173,48 @@ class ConditionRow {
 /// enough.
 typedef ConditionRows = ({List<ConditionRow> rows, bool any});
 
-/// The rows compare node [node] shows, or `null` when its condition is
-/// edited as text.
-ConditionRows? compareRows(CompareNode node) =>
-    node.asText ? null : conditionRowsOf(node.expression);
+/// [expression] as a Simple node's rows when it reads as rows of single
+/// values over variables in [idsByName] (by name), else `null`: an
+/// expression from an older project or Twine becomes rows where it can.
+({List<CompareRow> rows, bool any})? compareRowsFrom(
+  String expression,
+  Map<String, String> idsByName,
+) {
+  final read = conditionRowsOf(expression);
+  if (read == null) return null;
+  final rows = <CompareRow>[];
+  for (final row in read.rows) {
+    final id = idsByName[row.variable];
+    if (row.variable.isNotEmpty && id == null) return null;
+    final value = row.value.trim();
+    if (value.isNotEmpty && !isSingleValue(value)) return null;
+    if (id == null && value.isEmpty) continue;
+    rows.add(CompareRow(variableId: id, sign: row.sign, value: value));
+  }
+  return (rows: rows.isEmpty ? const [CompareRow()] : rows, any: read.any);
+}
+
+/// A compare node testing [expression]: Simple rows when it reads as rows
+/// (see [compareRowsFrom]), else Script.
+CompareNode compareNodeFor({
+  required String id,
+  required Position position,
+  required String expression,
+  required Map<String, String> idsByName,
+}) => switch (compareRowsFrom(expression, idsByName)) {
+  (:final rows, :final any) => CompareNode(
+    id: id,
+    position: position,
+    rows: rows,
+    matchAny: any,
+  ),
+  null => CompareNode(
+    id: id,
+    position: position,
+    mode: CompareMode.script,
+    expression: expression,
+  ),
+};
 
 /// Recently read expressions: node layout asks on every frame of a drag.
 final _cache = <String, ConditionRows?>{};
@@ -164,12 +252,6 @@ String conditionExpressionOf(List<ConditionRow> rows, {bool any = false}) =>
 /// it can't hold.
 String quoteConditionText(String text) =>
     '"${text.replaceAll(RegExp('["“”]'), '')}"';
-
-/// The text of [value] if it is just one text in quotes, else `null`.
-String? conditionTextOf(String value) {
-  final match = RegExp(r'^\s*["“”]([^"“”]*)["“”]\s*$').firstMatch(value);
-  return match?.group(1);
-}
 
 final _name = RegExp(r'^\$?(\p{L}[\p{L}\p{N}_-]*)', unicode: true);
 

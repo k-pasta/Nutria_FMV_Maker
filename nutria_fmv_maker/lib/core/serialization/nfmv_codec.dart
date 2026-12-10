@@ -96,6 +96,7 @@ abstract final class NfmvCodec {
     if (version < 7) upgraded = _v6ToV7(upgraded);
     if (version < 8) upgraded = _v7ToV8(upgraded);
     if (version < 9) upgraded = _v8ToV9(upgraded);
+    if (version < 10) upgraded = _v9ToV10(upgraded);
 
     ProjectDocument document;
     try {
@@ -501,6 +502,44 @@ abstract final class NfmvCodec {
       'nodes': nodes,
       'formatVersion': 9,
     };
+  }
+
+  /// Version 9 to 10: a compare node has a mode with its own content. One
+  /// that showed rows (not `asText`) and still reads as rows becomes Simple
+  /// rows (by variable id); any other becomes Script.
+  static Map<String, dynamic> _v9ToV10(Map<String, dynamic> json) {
+    final idsByName = {
+      for (final v in (json['variables'] as List?) ?? const [])
+        if (v is Map<String, dynamic> &&
+            v['name'] is String &&
+            v['id'] is String)
+          v['name'] as String: v['id'] as String,
+    };
+    final nodes = <String, dynamic>{};
+    for (final MapEntry(:key, :value)
+        in ((json['nodes'] as Map<String, dynamic>?) ?? const {}).entries) {
+      if (value is! Map<String, dynamic> || value['type'] != 'compare') {
+        nodes[key] = value;
+        continue;
+      }
+      final expression = value['expression'] as String? ?? '';
+      final rows = value['asText'] == true
+          ? null
+          : compareRowsFrom(expression, idsByName);
+      nodes[key] = {
+        for (final MapEntry(key: k, value: v) in value.entries)
+          if (k != 'asText' && k != 'expression') k: v,
+        if (rows == null) ...{
+          'mode': CompareMode.script.name,
+          'expression': expression,
+        } else ...{
+          'mode': CompareMode.simple.name,
+          'rows': [for (final r in rows.rows) r.toJson()],
+          'matchAny': rows.any,
+        },
+      };
+    }
+    return {...json, 'nodes': nodes, 'formatVersion': 10};
   }
 
   static String _resolvePath({

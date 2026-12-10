@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/video_setting_steps.dart';
+import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_layout.dart';
+import 'package:nutria_fmv_maker/features/nodes/providers/condition_panel_provider.dart';
+import 'package:nutria_fmv_maker/features/nodes/widgets/logic_fields.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/video_node_parts.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
@@ -102,6 +105,17 @@ class BranchedVideoNodeBody extends ConsumerWidget {
                 ],
                 for (var i = 0; i < rows; i++) ...[
                   if (i > 0) SizedBox(height: theme.dPanelPadding),
+                  // A condition sits above its answer; NodeLayout.answerTop
+                  // counts it, so the answer's knot stays level with it.
+                  if (i < node.choices.length &&
+                      node.choices[i].condition != null) ...[
+                    _ConditionField(
+                      key: ValueKey(('condition', node.choices[i].id)),
+                      node: node,
+                      choice: node.choices[i],
+                    ),
+                    SizedBox(height: NodeMetrics.of(context).conditionGap),
+                  ],
                   NodeRow(
                     children: [
                       Expanded(
@@ -161,6 +175,7 @@ class _ChoiceFieldState extends ConsumerState<_ChoiceField> {
     return NutriaTextField(
       markdown: true,
       text: choice?.text ?? '',
+      completer: dollarCompleter(ref.watch(variablesProvider), t),
       menu: [
         if (choice != null && choice.condition == null)
           NutriaContextMenuItem(
@@ -195,6 +210,88 @@ class _ChoiceFieldState extends ConsumerState<_ChoiceField> {
   }
 }
 
+/// An answer's condition, above it: an expression wrapping onto as many
+/// lines as it needs. It takes focus when the answer is made conditional,
+/// and leaving it empty takes the condition away.
+class _ConditionField extends ConsumerStatefulWidget {
+  const _ConditionField({super.key, required this.node, required this.choice});
+
+  final BranchedVideoNode node;
+  final Choice choice;
+
+  @override
+  ConsumerState<_ConditionField> createState() => _ConditionFieldState();
+}
+
+class _ConditionFieldState extends ConsumerState<_ConditionField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Also when asked before this field was built (a new condition).
+    ref.listenManual(openConditionProvider, (_, open) {
+      if (open != (widget.node.id, widget.choice.id)) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focus.requestFocus();
+        ref.read(openConditionProvider.notifier).close();
+      });
+    }, fireImmediately: true);
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final metrics = NodeMetrics.of(context);
+    final editor = ref.read(graphEditorProvider);
+    final doc = ref.watch(projectDocumentProvider);
+    final condition = widget.choice.condition ?? '';
+    final problem = choiceConditionProblem(doc, widget.choice);
+    final nodeId = widget.node.id;
+    final choiceId = widget.choice.id;
+    return SizedBox(
+      height: metrics.expressionHeight(
+        condition,
+        metrics.contentWidth(widget.node.width),
+      ),
+      child: LogicValueField(
+        text: condition,
+        wrap: true,
+        focusNode: _focus,
+        isError: problem != null && condition.trim().isNotEmpty,
+        hint: t.choiceConditionHint,
+        tooltip: problem != null && condition.trim().isNotEmpty
+            ? logicProblemText(problem, t)
+            : t.choiceConditionTooltip,
+        onFocusChanged: (focused) {
+          if (focused) return;
+          final now = switch (ref.read(nodeProvider(nodeId))) {
+            BranchedVideoNode(:final choices) =>
+              choices.where((c) => c.id == choiceId).firstOrNull,
+            _ => null,
+          };
+          if (now?.condition?.trim().isEmpty ?? false) {
+            editor.removeChoiceCondition(nodeId, choiceId);
+          }
+        },
+        onChanged: (text, {mergeKey}) => editor.setChoiceCondition(
+          nodeId,
+          choiceId,
+          text,
+          mergeKey: mergeKey,
+        ),
+      ),
+    );
+  }
+}
+
 /// The question above a branched node's choices. All keystrokes while
 /// focused are one undo step.
 class _QuestionField extends ConsumerStatefulWidget {
@@ -214,6 +311,10 @@ class _QuestionFieldState extends ConsumerState<_QuestionField> {
   Widget build(BuildContext context) => NutriaTextField(
     markdown: true,
     text: widget.text,
+    completer: dollarCompleter(
+      ref.watch(variablesProvider),
+      AppLocalizations.of(context),
+    ),
     hint: AppLocalizations.of(context).nodeQuestionHint,
     onFocusChanged: (focused) {
       if (focused) _editSession = Object();

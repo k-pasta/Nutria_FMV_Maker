@@ -1,5 +1,6 @@
 // The node types of the story graph (saved data only, no editor state).
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:nutria_fmv_maker/core/document/compare.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/video_settings.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
@@ -131,9 +132,10 @@ sealed class Node with _$Node {
     @Default('') String value,
   }) = ChangeVariableNode;
 
-  /// Tests [expression] and continues to its "true" or "false" output. It
-  /// is edited as rows (variable · sign · value) while it can be shown as
-  /// rows, unless [asText].
+  /// Tests something and continues to its "true" or "false" output: in
+  /// [CompareMode.simple], its [rows] (all of them, or any with
+  /// [matchAny]); in [CompareMode.script], its [expression]. Each mode
+  /// keeps its own content.
   @FreezedUnionValue('compare')
   const factory Node.compare({
     required String id,
@@ -142,10 +144,10 @@ sealed class Node with _$Node {
     String? name,
     @Default(kLogicNodeSwatch) int swatch,
     @Default(false) bool isExpanded,
+    @Default(CompareMode.simple) CompareMode mode,
+    @Default(<CompareRow>[CompareRow()]) List<CompareRow> rows,
+    @Default(false) bool matchAny,
     @Default('') String expression,
-
-    /// Edited as text even though it could be shown as rows.
-    @Default(false) bool asText,
   }) = CompareNode;
 
   factory Node.fromJson(Map<String, dynamic> json) => _$NodeFromJson(json);

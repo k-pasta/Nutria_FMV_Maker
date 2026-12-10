@@ -208,9 +208,8 @@ void main() {
     expect(exported.nodes['001']!.question, 'Which door?');
   });
 
-  testWidgets('an answer made conditional gets a card left of the node', (
-    tester,
-  ) async {
+  testWidgets('an answer made conditional gets its condition above it, '
+      'focused; right-click takes it away', (tester) async {
     final c = await pumpApp(tester);
     final editor = c.read(graphEditorProvider);
     final id = editor.addVideoNode(
@@ -228,29 +227,34 @@ void main() {
 
     var node = nodeOf(c, id) as BranchedVideoNode;
     expect(node.choices[0].condition, '');
-    final card = find.text('Offered when… (e.g. coins > 2)');
-    expect(card, findsOneWidget);
+    final condition = find.ancestor(
+      of: find.text('Offered when… (e.g. coins > 2)'),
+      matching: find.byType(TextField),
+    );
+    expect(condition, findsOneWidget);
     expect(
-      tester.getCenter(card).dx,
-      lessThan(tester.getTopLeft(option.first).dx),
+      tester.getCenter(condition).dy,
+      lessThan(tester.getTopLeft(option.first).dy),
+      reason: 'above the answer, in the node',
     );
+    expect(tester.widget<TextField>(condition).focusNode!.hasFocus, isTrue);
 
-    // Its editor is open, with one empty row; as text, anything goes.
-    await tester.tap(find.text('Edit as Text'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.ancestor(
-        of: find.text('e.g. coins > 3 and has_key'),
-        matching: find.byType(TextField),
-      ),
-      'visited("Cave")',
-    );
+    // Typed straight away: anything an expression can say.
+    tester.testTextInput.enterText('visited("Cave")');
     await tester.pumpAndSettle();
     node = nodeOf(c, id) as BranchedVideoNode;
     expect(node.choices[0].condition, 'visited("Cave")');
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.text('visited("Cave")'), findsOneWidget, reason: 'the card');
+    expect(
+      tester.widget<TextField>(condition).focusNode!.hasFocus,
+      isFalse,
+      reason: 'Enter ends the editing',
+    );
+    expect(
+      (nodeOf(c, id) as BranchedVideoNode).choices[0].condition,
+      isNotNull,
+    );
 
     await rightClickAt(tester, tester.getCenter(option.first));
     await tester.tap(find.text('Remove Condition'));

@@ -1,18 +1,19 @@
-// The bodies of logic nodes: Math (changes a variable) and Compare.
+// The bodies of logic nodes: Edit Variable and Compare.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
 import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
+import 'package:nutria_fmv_maker/features/nodes/node_layout.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/condition_editor.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/logic_fields.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/video_node_views.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
-import 'package:nutria_fmv_maker/features/project_settings/widgets/setting_rows.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
@@ -137,7 +138,8 @@ String operationLabel(FmvChangeOperation op, AppLocalizations t) =>
   ),
 };
 
-/// Math: the variable, the operation and (if it takes one) the value.
+/// Edit Variable: the variable, the operation and (if it takes one) the
+/// value, an expression wrapping onto as many lines as it needs.
 class ChangeVariableNodeBody extends ConsumerWidget {
   const ChangeVariableNodeBody({super.key, required this.node});
 
@@ -147,12 +149,12 @@ class ChangeVariableNodeBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
+    final metrics = NodeMetrics.of(context);
     final editor = ref.read(graphEditorProvider);
     final doc = ref.watch(projectDocumentProvider);
     final variable = doc.variables
         .where((v) => v.id == node.variableId)
         .firstOrNull;
-    final isBool = variable is BoolVariable;
     final isText = variable is TextVariable || variable is ListVariable;
     final problem = logicProblem(doc, node);
     final ops = operationsFor(variable);
@@ -163,7 +165,7 @@ class ChangeVariableNodeBody extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           LogicRow(
-            child: VariablePicker(
+            child: VariableField(
               picked: variable,
               missing: node.variableId == null ? null : t.logicMissingVariable,
               onPicked: (v) => editor.setChangeVariable(node.id, v.id),
@@ -183,21 +185,15 @@ class ChangeVariableNodeBody extends ConsumerWidget {
           ),
           if (node.operation.takesValue) ...[
             gap,
-            LogicRow(
+            SizedBox(
+              height: metrics.expressionHeight(
+                node.value,
+                metrics.contentWidth(node.width),
+              ),
               child: LogicValueField(
-                key: ValueKey(isText),
                 text: node.value,
-                kind: isText
-                    ? LogicValueKind.text
-                    : isBool &&
-                          const {
-                            '',
-                            'true',
-                            'false',
-                          }.contains(node.value.trim().toLowerCase()) &&
-                          node.operation == FmvChangeOperation.set
-                    ? LogicValueKind.boolean
-                    : LogicValueKind.expression,
+                textValue: isText,
+                wrap: true,
                 isError: problem?.type == LogicProblemType.invalidExpression,
                 hint: isText
                     ? t.logicTextHint
@@ -216,8 +212,42 @@ class ChangeVariableNodeBody extends ConsumerWidget {
   }
 }
 
-/// Compare: the condition's rows (or its text), then the True and False
-/// outputs.
+/// The Simple and Script tabs on top of a compare node.
+class CompareTabs extends ConsumerWidget {
+  const CompareTabs({super.key, required this.node});
+
+  final CompareNode node;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.appTheme;
+    final t = AppLocalizations.of(context);
+    final editor = ref.read(graphEditorProvider);
+    Widget tab(CompareMode mode, String label, String tip) => Expanded(
+      child: NutriaButton(
+        isAccented: node.mode == mode,
+        tooltip: tip,
+        onTap: () {
+          if (node.mode != mode) editor.setCompareMode(node.id, mode);
+        },
+        child: NutriaText(text: label),
+      ),
+    );
+    return LogicRow(
+      child: Row(
+        children: [
+          tab(CompareMode.simple, t.logicModeSimple, t.logicModeSimpleTip),
+          SizedBox(width: theme.dPanelPadding),
+          tab(CompareMode.script, t.logicModeScript, t.logicModeScriptTip),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compare: its tabs, what it tests (Simple rows, or a Script expression
+/// wrapping onto as many lines as it needs), then the True and False
+/// outputs. `NodeLayout` places their knots the same way.
 class CompareNodeBody extends ConsumerWidget {
   const CompareNodeBody({super.key, required this.node});
 
@@ -227,59 +257,59 @@ class CompareNodeBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     final t = AppLocalizations.of(context);
+    final metrics = NodeMetrics.of(context);
     final editor = ref.read(graphEditorProvider);
     final doc = ref.watch(projectDocumentProvider);
     final problem = logicProblem(doc, node);
-    void onChanged(String text, {Object? mergeKey}) =>
-        editor.setCompareExpression(node.id, text, mergeKey: mergeKey);
-    final rows = compareRows(node);
-    final lines = <(Widget, bool)>[
-      if (rows != null)
-        ...conditionLines(
-          context: context,
-          doc: doc,
-          rows: rows,
-          onChanged: onChanged,
-        )
-      else
-        (
-          LogicRow(
-            child: LogicValueField(
-              text: node.expression,
-              kind: LogicValueKind.expression,
-              isError: problem != null,
-              hint: t.logicExpressionHint,
-              tooltip: problem == null ? null : logicProblemText(problem, t),
-              onChanged: onChanged,
-            ),
-          ),
-          false,
+    final test = switch (node.mode) {
+      CompareMode.simple => conditionColumn(
+        context,
+        compareRowLines(context: context, ref: ref, doc: doc, node: node),
+      ),
+      CompareMode.script => SizedBox(
+        height: metrics.expressionHeight(
+          node.expression,
+          metrics.contentWidth(node.width),
         ),
-      for (final label in [t.logicTrue, t.logicFalse])
-        (
-          LogicRow(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: EdgeInsets.only(right: theme.dTextfieldPadding),
-                child: NutriaText(text: label),
-              ),
-            ),
-          ),
-          false,
+        child: LogicValueField(
+          text: node.expression,
+          wrap: true,
+          isError: problem != null && node.expression.trim().isNotEmpty,
+          hint: t.logicExpressionHint,
+          tooltip: problem == null ? null : logicProblemText(problem, t),
+          onChanged: (text, {mergeKey}) =>
+              editor.setCompareExpression(node.id, text, mergeKey: mergeKey),
         ),
-    ];
-    // NodeLayout.compareExtraGaps counts the wider gaps, so the True and
-    // False knots stay level with their rows.
+      ),
+    };
+    final gap = SizedBox(height: theme.dPanelPadding);
     return Padding(
       padding: EdgeInsets.all(theme.dPanelPadding),
-      child: conditionColumn(context, lines),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CompareTabs(node: node),
+          gap,
+          test,
+          for (final label in [t.logicTrue, t.logicFalse]) ...[
+            gap,
+            LogicRow(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: EdgeInsets.only(right: theme.dTextfieldPadding),
+                  child: NutriaText(text: label),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-/// The settings under an expanded logic node: (for Compare) editing the
-/// condition as text, and the color.
+/// The settings under an expanded logic node: its color.
 class LogicNodeExpansion extends ConsumerWidget {
   const LogicNodeExpansion({super.key, required this.node});
 
@@ -288,16 +318,9 @@ class LogicNodeExpansion extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
-    final t = AppLocalizations.of(context);
     final editor = ref.read(graphEditorProvider);
     final node = this.node;
     final children = <Widget>[
-      if (node is CompareNode)
-        SwitchRow(
-          label: t.logicEditAsText,
-          value: compareRows(node) == null,
-          onChanged: (on) => editor.setCompareAsText(node.id, on),
-        ),
       SwatchPicker(
         selected: node.swatch,
         onSelected: (swatch) => editor.setSwatch(node.id, swatch),

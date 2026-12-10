@@ -534,7 +534,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contextBranchingVideoNode => 'Vidéo Ramifié';
 
   @override
-  String get contextChangeVariable => 'Calcul';
+  String get contextChangeVariable => 'Modifier une variable';
 
   @override
   String get contextCompare => 'Comparer';
@@ -555,7 +555,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logicTitleAbsolute => 'Valeur absolue';
 
   @override
-  String get logicTitleChange => 'Calcul';
+  String get logicTitleChange => 'Modifier une variable';
 
   @override
   String get logicTitleCompare => 'Comparer';
@@ -612,10 +612,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logicSearchVariables => 'Rechercher…';
 
   @override
-  String get logicNoVariables =>
-      'Aucune variable pour l’instant. Ajoutez-en dans la section Variables.';
-
-  @override
   String get logicNewValueHint => 'Nouvelle valeur…';
 
   @override
@@ -646,10 +642,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logicFalse => 'Faux';
 
   @override
-  String get logicEditAsText => 'Modifier en texte';
+  String get logicOnlyVariable => 'Seulement le nom d\'une variable ici';
 
   @override
-  String get logicEditAsRows => 'Modifier en lignes';
+  String get logicPlainTextTip =>
+      'Texte simple : \$nom affiche une variable. Mettez le texte entre guillemets, ou commencez par une fonction, pour en faire une expression.';
+
+  @override
+  String get logicOneValue =>
+      'Une seule valeur ici : un nombre, un mot, \"un texte\" ou une variable. Pour plus, utilisez l\'onglet Script.';
+
+  @override
+  String get logicModeSimple => 'Simple';
+
+  @override
+  String get logicModeScript => 'Script';
+
+  @override
+  String get logicModeSimpleTip => 'Des lignes de variable, signe et valeur';
+
+  @override
+  String get logicModeScriptTip => 'Une expression, écrite librement';
 
   @override
   String logicProblemUnknownFunction(String name) {
@@ -1521,9 +1534,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get choiceConditionHint => 'Proposée quand… (ex. coins > 2)';
-
-  @override
-  String get choiceConditionEdit => 'Modifier la condition';
 
   @override
   String get choiceConditionTooltip =>

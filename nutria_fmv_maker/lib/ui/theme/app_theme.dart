@@ -60,8 +60,8 @@ class AppTheme extends ThemeExtension<AppTheme> {
     this.cScreenStageText = const Color(0x99ffffff),
     this.cCodeVariable = const Color(0xffffd866),
     this.cCodeOperator = const Color(0xffb6f04a),
-    this.cCodeNumber = const Color(0xffe2d4ff),
-    this.cCodeText = const Color(0xffa4e2ff),
+    this.cCodeNumber = const Color(0xffe0c8ff),
+    this.cCodeText = const Color(0xffffc89a),
     this.cCodeFunction = const Color(0xff7fe3ee),
     this.cSwatches = kDefaultSwatches,
     this.dTextHeight = 14,
@@ -177,10 +177,10 @@ class AppTheme extends ThemeExtension<AppTheme> {
   /// Signs and words that join or compare (light green).
   final Color cCodeOperator;
 
-  /// Numbers, true and false in expressions.
+  /// Numbers, true and false in expressions (purple).
   final Color cCodeNumber;
 
-  /// Texts in quotes in expressions.
+  /// Texts in quotes in expressions (orange).
   final Color cCodeText;
 
   /// Functions in expressions (round, visited, …).

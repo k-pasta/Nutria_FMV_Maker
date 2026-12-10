@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show EditableText, TextInputAction;
+    show EditableText, GestureDetector, TextInputAction;
 import 'package:material_ui/material_ui.dart' show TextField;
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.dart';
@@ -11,6 +11,7 @@ import 'package:nutria_fmv_maker/features/preferences/providers/preferences_prov
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/features/variables/providers/variable_editor.dart';
+import 'package:nutria_fmv_maker/ui/widgets/completion_list.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_modal.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
 
@@ -151,7 +152,7 @@ void main() {
       ) async {
         final c = await pumpWithSearchLists(tester);
         final count = find.byType(NutriaSearchMenu).evaluate().length;
-        expect(count, greaterThan(1));
+        expect(count, greaterThan(0));
         for (var i = 0; i < count; i++) {
           final list = find.byType(NutriaSearchMenu).at(i);
           await tester.ensureVisible(list);
@@ -167,19 +168,51 @@ void main() {
 
     testWidgets('closed by clicking an option', (tester) async {
       final c = await pumpWithSearchLists(tester);
-      // The change node's variable list.
-      await tester.tap(
-        find.ancestor(
-          of: find.text('Pick a Variable…'),
-          matching: find.byType(NutriaSearchMenu),
-        ),
-      );
+      final list = find.byType(NutriaSearchMenu).first;
+      final label = tester.widget<NutriaSearchMenu>(list).label;
+      await tester.tap(list);
       await tester.pumpAndSettle();
-      expect(find.textContaining('coins'), findsWidgets);
-      await tester.tap(find.textContaining('coins').last);
+      await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
-      await expectShortcutsWork(tester, c, after: 'picking coins');
+      await expectShortcutsWork(tester, c, after: 'picking an option');
     });
+
+    // The change node's variable field lists the variables as it's typed in.
+    final variableClosers = <String, Future<void> Function(WidgetTester)>{
+      'clicking it': (tester) async {
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(CompletionList),
+                matching: find.byType(GestureDetector),
+              )
+              .first,
+        );
+      },
+      'Enter': (tester) => tester.sendKeyEvent(LogicalKeyboardKey.enter),
+      'Escape, then a click on the canvas': (tester) async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        await tester.tapAt(const Offset(800, 800));
+      },
+    };
+    for (final MapEntry(key: how, value: close) in variableClosers.entries) {
+      testWidgets('the variable list, closed by $how', (tester) async {
+        final c = await pumpWithSearchLists(tester);
+        await tester.tap(
+          find.ancestor(
+            of: find.text('Pick a Variable…'),
+            matching: find.byType(TextField),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(CompletionList), findsOneWidget);
+        await close(tester);
+        await tester.pumpAndSettle();
+        expect(find.byType(CompletionList), findsNothing);
+        await expectShortcutsWork(tester, c, after: 'the variable list');
+      });
+    }
   });
 
   testWidgets('shortcuts work after a context menu or the menu bar closes', (

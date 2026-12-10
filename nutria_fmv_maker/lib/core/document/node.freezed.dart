@@ -506,7 +506,7 @@ return compare(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded)?  origin,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides)?  simpleVideo,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides,  List<Choice> choices,  String question)?  branchedVideo,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String text,  String? attachedTo)?  comment,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? variableId,  FmvChangeOperation operation,  String value)?  changeVariable,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String expression,  bool asText)?  compare,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded)?  origin,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides)?  simpleVideo,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides,  List<Choice> choices,  String question)?  branchedVideo,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String text,  String? attachedTo)?  comment,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? variableId,  FmvChangeOperation operation,  String value)?  changeVariable,TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  CompareMode mode,  List<CompareRow> rows,  bool matchAny,  String expression)?  compare,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OriginNode() when origin != null:
 return origin(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded);case SimpleVideoNode() when simpleVideo != null:
@@ -514,7 +514,7 @@ return simpleVideo(_that.id,_that.position,_that.width,_that.name,_that.swatch,_
 return branchedVideo(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.videoId,_that.overrides,_that.choices,_that.question);case CommentNode() when comment != null:
 return comment(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.text,_that.attachedTo);case ChangeVariableNode() when changeVariable != null:
 return changeVariable(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.variableId,_that.operation,_that.value);case CompareNode() when compare != null:
-return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.expression,_that.asText);case _:
+return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.mode,_that.rows,_that.matchAny,_that.expression);case _:
   return orElse();
 
 }
@@ -532,7 +532,7 @@ return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded)  origin,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides)  simpleVideo,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides,  List<Choice> choices,  String question)  branchedVideo,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String text,  String? attachedTo)  comment,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? variableId,  FmvChangeOperation operation,  String value)  changeVariable,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String expression,  bool asText)  compare,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded)  origin,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides)  simpleVideo,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides,  List<Choice> choices,  String question)  branchedVideo,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String text,  String? attachedTo)  comment,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? variableId,  FmvChangeOperation operation,  String value)  changeVariable,required TResult Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  CompareMode mode,  List<CompareRow> rows,  bool matchAny,  String expression)  compare,}) {final _that = this;
 switch (_that) {
 case OriginNode():
 return origin(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded);case SimpleVideoNode():
@@ -540,7 +540,7 @@ return simpleVideo(_that.id,_that.position,_that.width,_that.name,_that.swatch,_
 return branchedVideo(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.videoId,_that.overrides,_that.choices,_that.question);case CommentNode():
 return comment(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.text,_that.attachedTo);case ChangeVariableNode():
 return changeVariable(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.variableId,_that.operation,_that.value);case CompareNode():
-return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.expression,_that.asText);}
+return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.mode,_that.rows,_that.matchAny,_that.expression);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -554,7 +554,7 @@ return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded)?  origin,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides)?  simpleVideo,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides,  List<Choice> choices,  String question)?  branchedVideo,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String text,  String? attachedTo)?  comment,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? variableId,  FmvChangeOperation operation,  String value)?  changeVariable,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String expression,  bool asText)?  compare,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded)?  origin,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides)?  simpleVideo,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? videoId,  VideoSettingsOverride overrides,  List<Choice> choices,  String question)?  branchedVideo,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String text,  String? attachedTo)?  comment,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  String? variableId,  FmvChangeOperation operation,  String value)?  changeVariable,TResult? Function( String id,  Position position,  double width,  String? name,  int swatch,  bool isExpanded,  CompareMode mode,  List<CompareRow> rows,  bool matchAny,  String expression)?  compare,}) {final _that = this;
 switch (_that) {
 case OriginNode() when origin != null:
 return origin(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded);case SimpleVideoNode() when simpleVideo != null:
@@ -562,7 +562,7 @@ return simpleVideo(_that.id,_that.position,_that.width,_that.name,_that.swatch,_
 return branchedVideo(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.videoId,_that.overrides,_that.choices,_that.question);case CommentNode() when comment != null:
 return comment(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.text,_that.attachedTo);case ChangeVariableNode() when changeVariable != null:
 return changeVariable(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.variableId,_that.operation,_that.value);case CompareNode() when compare != null:
-return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.expression,_that.asText);case _:
+return compare(_that.id,_that.position,_that.width,_that.name,_that.swatch,_that.isExpanded,_that.mode,_that.rows,_that.matchAny,_that.expression);case _:
   return null;
 
 }
@@ -1094,7 +1094,7 @@ $PositionCopyWith<$Res> get position {
 @JsonSerializable()
 
 class CompareNode extends Node {
-  const CompareNode({required this.id, required this.position, this.width = kDefaultNodeWidth, this.name, this.swatch = kLogicNodeSwatch, this.isExpanded = false, this.expression = '', this.asText = false,  String? $type}): $type = $type ?? 'compare',super._();
+  const CompareNode({required this.id, required this.position, this.width = kDefaultNodeWidth, this.name, this.swatch = kLogicNodeSwatch, this.isExpanded = false, this.mode = CompareMode.simple,  List<CompareRow> rows = const <CompareRow>[CompareRow()], this.matchAny = false, this.expression = '',  String? $type}): _rows = rows,$type = $type ?? 'compare',super._();
   factory CompareNode.fromJson(Map<String, dynamic> json) => _$CompareNodeFromJson(json);
 
 @override final  String id;
@@ -1103,9 +1103,16 @@ class CompareNode extends Node {
 @override final  String? name;
 @override@JsonKey() final  int swatch;
 @override@JsonKey() final  bool isExpanded;
+@JsonKey() final  CompareMode mode;
+ final  List<CompareRow> _rows;
+@JsonKey() List<CompareRow> get rows {
+  if (_rows is EqualUnmodifiableListView) return _rows;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_rows);
+}
+
+@JsonKey() final  bool matchAny;
 @JsonKey() final  String expression;
-/// Edited as text even though it could be shown as rows.
-@JsonKey() final  bool asText;
 
 @JsonKey(name: 'type')
 final String $type;
@@ -1124,18 +1131,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is CompareNode&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.width, width) || other.width == width)&&(identical(other.name, name) || other.name == name)&&(identical(other.swatch, swatch) || other.swatch == swatch)&&(identical(other.isExpanded, isExpanded) || other.isExpanded == isExpanded)&&(identical(other.expression, expression) || other.expression == expression)&&(identical(other.asText, asText) || other.asText == asText));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CompareNode&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.width, width) || other.width == width)&&(identical(other.name, name) || other.name == name)&&(identical(other.swatch, swatch) || other.swatch == swatch)&&(identical(other.isExpanded, isExpanded) || other.isExpanded == isExpanded)&&(identical(other.mode, mode) || other.mode == mode)&&const DeepCollectionEquality().equals(other.rows, _rows)&&(identical(other.matchAny, matchAny) || other.matchAny == matchAny)&&(identical(other.expression, expression) || other.expression == expression));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,position,width,name,swatch,isExpanded,expression,asText);
+    return Object.hash(runtimeType,id,position,width,name,swatch,isExpanded,mode,const DeepCollectionEquality().hash(_rows),matchAny,expression);
 }
 
 @override
 String toString() {
-    return 'Node.compare(id: $id, position: $position, width: $width, name: $name, swatch: $swatch, isExpanded: $isExpanded, expression: $expression, asText: $asText)';
+    return 'Node.compare(id: $id, position: $position, width: $width, name: $name, swatch: $swatch, isExpanded: $isExpanded, mode: $mode, rows: $rows, matchAny: $matchAny, expression: $expression)';
 }
 
 
@@ -1146,7 +1153,7 @@ abstract mixin class $CompareNodeCopyWith<$Res> implements $NodeCopyWith<$Res> {
   factory $CompareNodeCopyWith(CompareNode value, $Res Function(CompareNode) _then) = _$CompareNodeCopyWithImpl;
 @override @useResult
 $Res call({
- String id, Position position, double width, String? name, int swatch, bool isExpanded, String expression, bool asText
+ String id, Position position, double width, String? name, int swatch, bool isExpanded, CompareMode mode, List<CompareRow> rows, bool matchAny, String expression
 });
 
 
@@ -1163,7 +1170,7 @@ class _$CompareNodeCopyWithImpl<$Res>
 
 /// Create a copy of Node
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,Object? width = null,Object? name = freezed,Object? swatch = null,Object? isExpanded = null,Object? expression = null,Object? asText = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,Object? width = null,Object? name = freezed,Object? swatch = null,Object? isExpanded = null,Object? mode = null,Object? rows = null,Object? matchAny = null,Object? expression = null,}) {
   return _then(CompareNode(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
@@ -1171,9 +1178,11 @@ as Position,width: null == width ? _self.width : width // ignore: cast_nullable_
 as double,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,swatch: null == swatch ? _self.swatch : swatch // ignore: cast_nullable_to_non_nullable
 as int,isExpanded: null == isExpanded ? _self.isExpanded : isExpanded // ignore: cast_nullable_to_non_nullable
+as bool,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as CompareMode,rows: null == rows ? _self._rows : rows // ignore: cast_nullable_to_non_nullable
+as List<CompareRow>,matchAny: null == matchAny ? _self.matchAny : matchAny // ignore: cast_nullable_to_non_nullable
 as bool,expression: null == expression ? _self.expression : expression // ignore: cast_nullable_to_non_nullable
-as String,asText: null == asText ? _self.asText : asText // ignore: cast_nullable_to_non_nullable
-as bool,
+as String,
   ));
 }
 

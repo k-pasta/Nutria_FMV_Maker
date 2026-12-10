@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
+import 'package:nutria_fmv_maker/features/nodes/widgets/logic_fields.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
@@ -100,11 +101,17 @@ void main() {
     expect(node.value, 'coins');
 
     // With nothing left to complete, Tab moves on to the node's next
-    // field; it has no other, and Tab stays in the node, so it's this one.
+    // field (its variable's, as Tab stays in the node).
     expect(editable.focusNode.hasFocus, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(editable.focusNode.hasFocus, isTrue);
+    expect(editable.focusNode.hasFocus, isFalse);
+    final focused = FocusManager.instance.primaryFocus!.context!;
+    expect(
+      focused.findAncestorWidgetOfExactType<VariableField>(),
+      isNotNull,
+      reason: 'the variable field',
+    );
     expect(
       (c.read(projectDocumentProvider).nodes[id] as ChangeVariableNode).value,
       'coins',

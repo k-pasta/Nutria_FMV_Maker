@@ -1,6 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText, Rect, TextField;
+import 'package:material_ui/material_ui.dart'
+    show EditableText, Rect, TextField;
+import 'package:nutria_fmv_maker/core/document/compare.dart';
+import 'package:nutria_fmv_maker/core/document/node.dart';
+import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
+import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/notifications_provider.dart';
@@ -9,6 +14,7 @@ import 'package:nutria_fmv_maker/features/variables/providers/variable_editor.da
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 
 import '../app_tester.dart';
+import '../harness.dart';
 
 void main() {
   testWidgets('add, rename, retype and set a variable; undo steps back', (
@@ -161,5 +167,83 @@ void main() {
     expect(focused.map((e) => e.controller.text), [
       names[0],
     ], reason: 'the error tooltip must not rebuild the field');
+  });
+
+  test('renaming a variable a letter at a time renames its uses; an '
+      'empty or taken name on the way loses none', () async {
+    final h = await Harness.create();
+    final c = h.container;
+    c
+        .read(documentProvider.notifier)
+        .apply(
+          'setup',
+          (d) => d
+              .copyWith(
+                variables: const [
+                  Variable.number(id: 'c', name: 'coins'),
+                  Variable.number(id: 'g', name: 'gold'),
+                  Variable.string(id: 'n', name: 'hero'),
+                ],
+              )
+              .putNode(
+                const Node.branchedVideo(
+                  id: 'b',
+                  position: Position.zero,
+                  question:
+                      r'You have $coins coins, $hero; $coinsy and $$coins',
+                  choices: [
+                    Choice(
+                      id: 'x',
+                      text: r'Pay $coins',
+                      condition:
+                          r'$coins > 2 and gold < coins and visited("coins")',
+                    ),
+                  ],
+                ),
+              )
+              .putNode(
+                const Node.changeVariable(
+                  id: 'm',
+                  position: Position.zero,
+                  variableId: 'n',
+                  value: r'Rich $coins',
+                ),
+              )
+              .putNode(
+                const CompareNode(
+                  id: 'k',
+                  position: Position.zero,
+                  rows: [CompareRow(variableId: 'g', value: 'coins')],
+                  expression: 'coins = 1',
+                ),
+              ),
+        );
+    final editor = c.read(variableEditorProvider);
+    final session = Object();
+    for (final name in ['coin', '', 'gold', 'gold2', 'cash']) {
+      editor.rename('c', name, mergeKey: session);
+    }
+    final doc = c.read(projectDocumentProvider);
+    final b = doc.nodes['b']! as BranchedVideoNode;
+    expect(
+      b.question,
+      r'You have $cash coins, $hero; $cashy and $$coins',
+      reason: r'$coinsy is $coins and "y"; $$ is a written $',
+    );
+    expect(b.choices.single.text, r'Pay $cash');
+    expect(
+      b.choices.single.condition,
+      r'$cash > 2 and gold < cash and visited("coins")',
+      reason: 'the other variable and the node name stay',
+    );
+    expect((doc.nodes['m']! as ChangeVariableNode).value, r'Rich $cash');
+    final k = doc.nodes['k']! as CompareNode;
+    expect(k.rows.single.value, 'cash');
+    expect(k.expression, 'cash = 1');
+
+    // Undo takes the whole renaming back, uses included.
+    c.read(documentProvider.notifier).undo();
+    final before = c.read(projectDocumentProvider);
+    expect((before.nodes['k']! as CompareNode).expression, 'coins = 1');
   });
 }

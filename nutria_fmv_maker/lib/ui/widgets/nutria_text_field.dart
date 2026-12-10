@@ -39,6 +39,11 @@ class NutriaTextField extends StatefulWidget {
     this.markdown = false,
     this.expressionTypes,
     this.expressionNodes,
+    this.textValue = false,
+    this.bareWordText = false,
+    this.completer,
+    this.doneOnComplete = false,
+    this.typeName,
     this.menu = const [],
     this.focusNode,
     this.selectAllOnFocus = false,
@@ -100,6 +105,24 @@ class NutriaTextField extends StatefulWidget {
   /// `null`).
   final Set<String>? expressionNodes;
 
+  /// The expression is a text's value: unless it is a text expression, it
+  /// is drawn as the plain text the Player will take it for.
+  final bool textValue;
+
+  /// A single word that isn't a variable is a text (a Simple row's value
+  /// for a text or list variable), and is colored as one.
+  final bool bareWordText;
+
+  /// What completes the text at the cursor, in place of the expression's
+  /// own completions (e.g. only variables, or after a `$` in a text).
+  final Completer? completer;
+
+  /// Putting a completion in ends the editing (a field holding one name).
+  final bool doneOnComplete;
+
+  /// A variable's type in words, for the expression's completions.
+  final TypeNamer? typeName;
+
   /// More right-click items, after the text editing ones.
   final List<NutriaContextMenuItem> menu;
 
@@ -113,6 +136,8 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
           text: widget.text,
           types: widget.expressionTypes!,
           nodes: widget.expressionNodes,
+          textValue: widget.textValue,
+          bareWordText: widget.bareWordText,
         )
       : widget.markdown
       ? MarkdownTextEditingController(text: widget.text)
@@ -182,9 +207,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
     super.initState();
     _focus.addListener(_onFocus);
     _lastText = _controller.text;
-    if (_controller is ExpressionTextEditingController) {
-      _controller.addListener(_onEdit);
-    }
+    if (_completes) _controller.addListener(_onEdit);
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -205,7 +228,9 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
     if (controller is ExpressionTextEditingController && types != null) {
       controller
         ..types = types
-        ..nodes = widget.expressionNodes;
+        ..nodes = widget.expressionNodes
+        ..textValue = widget.textValue
+        ..bareWordText = widget.bareWordText;
     }
     if (!_focus.hasFocus && widget.text != _controller.text) {
       _controller.text = widget.text;
@@ -214,7 +239,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
 
   void _onFocus() {
     setState(() {});
-    if (_controller is ExpressionTextEditingController) _onEdit();
+    if (_completes) _onEdit();
     widget.onFocusChanged?.call(_focus.hasFocus);
     if (_focus.hasFocus && widget.selectAllOnFocus) {
       _controller.selection = TextSelection(
@@ -266,8 +291,13 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): ?onEscape,
-        if (_controller is ExpressionTextEditingController) ...{
+        if (_completes) ...{
           const SingleActivator(LogicalKeyboardKey.tab): _complete,
+          // An expression is one line, wrapped: Enter ends the editing.
+          if (_isExpression && !_listShown) ...{
+            const SingleActivator(LogicalKeyboardKey.enter): _submit,
+            const SingleActivator(LogicalKeyboardKey.numpadEnter): _submit,
+          },
           if (_listShown) ...{
             const SingleActivator(LogicalKeyboardKey.enter): _complete,
             const SingleActivator(LogicalKeyboardKey.numpadEnter): _complete,
@@ -292,14 +322,18 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
           focusNode: _focus,
           onChanged: widget.onChanged,
           onSubmitted: widget.onSubmitted,
-          inputFormatters: widget.inputFormatters,
+          inputFormatters: [
+            ...?widget.inputFormatters,
+            // Pasted lines join into one (an expression wraps instead).
+            if (_isExpression) const _OneLineFormatter(),
+          ],
           // Clicking elsewhere ends editing, so the app's keyboard shortcuts
           // work again (desktop fields keep focus by default).
           onTapOutside: (_) => _focus.unfocus(),
-          textInputAction: widget.maxLines == null
+          textInputAction: widget.maxLines == null && !_isExpression
               ? TextInputAction.newline
               : TextInputAction.next,
-          keyboardType: widget.maxLines == null
+          keyboardType: widget.maxLines == null && !_isExpression
               ? TextInputType.multiline
               : TextInputType.text,
           cursorColor: theme.cText,
@@ -415,22 +449,40 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
 
   bool get _listShown => _spot != null && !_dismissed;
 
+  bool get _isExpression => _controller is ExpressionTextEditingController;
+
+  /// Whether the field offers completions as it is typed in.
+  bool get _completes => _isExpression || widget.completer != null;
+
+  /// Enter in an expression: done editing.
+  void _submit() {
+    widget.onSubmitted?.call(_controller.text);
+    _focus.unfocus();
+  }
+
   /// After every edit or cursor move in an expression: what can complete
   /// the word at the cursor, shown in a list under the field.
   void _onEdit() {
-    final controller = _controller as ExpressionTextEditingController;
+    final controller = _controller;
     final text = controller.text;
     if (text != _lastText) {
       _lastText = text;
       _dismissed = false;
     }
     final selection = controller.selection;
-    final spot = _focus.hasFocus && selection.isValid && selection.isCollapsed
+    final completer = widget.completer;
+    final spot =
+        !_focus.hasFocus || !selection.isValid || !selection.isCollapsed
+        ? null
+        : completer != null
+        ? completer(text, selection.baseOffset)
+        : controller is ExpressionTextEditingController
         ? completionsAt(
             text,
             selection.baseOffset,
             types: controller.types,
             nodes: controller.nodes,
+            typeName: widget.typeName ?? _typeName,
           )
         : null;
     final same =
@@ -453,7 +505,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
 
   /// Shows, moves or hides the list (and the faint completion) to match.
   void _showList() {
-    final controller = _controller as ExpressionTextEditingController;
+    final controller = _controller;
     final spot = _spot;
     String? ghost;
     if (_listShown) {
@@ -465,7 +517,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
         ghost = insert.substring(typed.length);
       }
     }
-    controller.ghost = ghost;
+    if (controller is ExpressionTextEditingController) controller.ghost = ghost;
     // Rebuilt for the keys the list takes (and the faint completion); the
     // overlay can't change while the tree is being built.
     if (SchedulerBinding.instance.schedulerPhase ==
@@ -509,15 +561,19 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
       top: below ? rect.bottom + 2 : null,
       bottom: below ? null : screen.height - rect.top + 2,
       width: rect.width < 220 ? 220 : rect.width,
-      // Clicks on it don't count as clicks outside the field.
+      // Clicks on it don't count as clicks outside the field. The overlay
+      // has no Material of its own, whose text style the list needs.
       child: TextFieldTapRegion(
-        child: CompletionList(
-          items: items,
-          picked: _picked,
-          onPicked: (i) {
-            _picked = i;
-            _complete();
-          },
+        child: Material(
+          type: MaterialType.transparency,
+          child: CompletionList(
+            items: items,
+            picked: _picked,
+            onPicked: (i) {
+              _picked = i;
+              _complete();
+            },
+          ),
         ),
       ),
     );
@@ -556,6 +612,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
       ),
     );
     if (text != value.text) widget.onChanged?.call(text);
+    if (widget.doneOnComplete) _focus.unfocus();
   }
 
   /// Makes the selection bold or italic, or plain again (see
@@ -594,4 +651,19 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
     _controller.value = next;
     if (next.text != value.text) widget.onChanged?.call(next.text);
   }
+}
+
+String _typeName(FmvValueType type) => type.name;
+
+/// Turns line breaks into spaces.
+class _OneLineFormatter extends TextInputFormatter {
+  const _OneLineFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => newValue.text.contains('\n')
+      ? newValue.copyWith(text: newValue.text.replaceAll(RegExp(r'\r?\n'), ' '))
+      : newValue;
 }

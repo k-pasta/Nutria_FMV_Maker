@@ -1,5 +1,6 @@
 // Expressions while typing: colored tokens, the mistake underlined, `*`
-// shown as `×`; and what can complete the word being typed.
+// shown as `×`; plain texts with their `$name`s; and what can complete the
+// word being typed.
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
@@ -49,15 +50,94 @@ const _completionWords = [
 bool _isNameChar(String c) =>
     RegExp(r'[\p{L}\p{N}_-]', unicode: true).hasMatch(c);
 
+/// A value type in words, for completions (the default: its Dart name).
+typedef TypeNamer = String Function(FmvValueType type);
+
+String _plainTypeName(FmvValueType type) => type.name;
+
+/// Completes something in a text: the spot and what goes there, or `null`.
+typedef Completer = CompletionSpot? Function(String text, int cursor);
+
+/// The variables ([types]) starting with [typed], shortest first, except
+/// [word] (already whole), each with its type in words.
+List<Completion> _variablesStartingWith(
+  String typed,
+  String word,
+  Map<String, FmvValueType> types,
+  TypeNamer typeName,
+) {
+  final lower = typed.toLowerCase();
+  final names =
+      types.keys
+          .where((n) => n.toLowerCase().startsWith(lower) && n != word)
+          .toList()
+        ..sort((a, b) => a.length.compareTo(b.length));
+  return [
+    for (final name in names)
+      Completion(name, CompletionKind.variable, detail: typeName(types[name]!)),
+  ];
+}
+
+/// Completes a field holding one variable's name: the whole [text] (a `$`
+/// before it is kept) is the word, and only variables are offered.
+CompletionSpot? variableNameCompletionsAt(
+  String text,
+  int cursor, {
+  required Map<String, FmvValueType> types,
+  TypeNamer typeName = _plainTypeName,
+}) {
+  final start = text.startsWith(r'$') ? 1 : 0;
+  if (cursor < start || cursor > text.length) return null;
+  final word = text.substring(start);
+  final items = _variablesStartingWith(
+    text.substring(start, cursor),
+    word,
+    types,
+    typeName,
+  );
+  return items.isEmpty ? null : (start: start, end: text.length, items: items);
+}
+
+/// Completes a variable's name after a `$` in a text (answers, questions,
+/// screen texts): the name being typed right after the `$` before [cursor].
+/// `$$` (a written `$`) offers nothing.
+CompletionSpot? dollarCompletionsAt(
+  String text,
+  int cursor, {
+  required Map<String, FmvValueType> types,
+  TypeNamer typeName = _plainTypeName,
+}) {
+  if (cursor < 0 || cursor > text.length) return null;
+  var start = cursor;
+  while (start > 0 && _isNameChar(text[start - 1])) {
+    start--;
+  }
+  if (start == 0 || text[start - 1] != r'$') return null;
+  if (start >= 2 && text[start - 2] == r'$') return null;
+  var end = cursor;
+  while (end < text.length && _isNameChar(text[end])) {
+    end++;
+  }
+  final items = _variablesStartingWith(
+    text.substring(start, cursor),
+    text.substring(start, end),
+    types,
+    typeName,
+  );
+  return items.isEmpty ? null : (start: start, end: end, items: items);
+}
+
 /// What the word at [cursor] in [text] could become, best first: variables
-/// ([types], with their kind), functions and words starting with it, and
-/// inside `visited("…")` or `visits("…")`, the names of [nodes]. `null`
-/// when there's nothing to offer (or the word is already whole).
+/// ([types], with their type from [typeName]), functions and words
+/// starting with it, and inside `visited("…")` or `visits("…")`, the names
+/// of [nodes]. `null` when there's nothing to offer (or the word is
+/// already whole).
 CompletionSpot? completionsAt(
   String text,
   int cursor, {
   Map<String, FmvValueType> types = const {},
   Set<String>? nodes,
+  TypeNamer typeName = _plainTypeName,
 }) {
   if (cursor < 0 || cursor > text.length) return null;
   final node = _nodeNameAt(text, cursor);
@@ -94,12 +174,9 @@ CompletionSpot? completionsAt(
   final lower = typed.toLowerCase();
   bool fits(String name) =>
       name.toLowerCase().startsWith(lower) && name != word;
-  final names = types.keys.where(fits).toList()
-    ..sort((a, b) => a.length.compareTo(b.length));
   final calls = end < text.length && text[end] == '(';
   final items = [
-    for (final name in names)
-      Completion(name, CompletionKind.variable, detail: types[name]!.name),
+    ..._variablesStartingWith(typed, word, types, typeName),
     for (final f in fmvFunctions)
       if (fits(f.name))
         Completion(
@@ -133,7 +210,8 @@ CompletionSpot? completionsAt(
 }
 
 /// [source] as colored spans: variables, signs, numbers, texts and
-/// functions each in their color, names that aren't known in the accent
+/// functions each in their color (never bold, so they wrap as measured),
+/// names that aren't known in the accent
 /// color, and the mistake (if [underline]) wavy-underlined. `*` shows as
 /// `×` (same length, so positions in the text stay the same).
 List<InlineSpan> expressionSpans(
@@ -146,7 +224,6 @@ List<InlineSpan> expressionSpans(
   final parsed = FmvExpression.parse(source, types, nodes: nodes);
   final error = !underline || source.trim().isEmpty ? null : parsed.error;
   final colors = List<Color?>.filled(source.length, null);
-  final bold = List<bool>.filled(source.length, false);
   for (final token in parsed.tokens) {
     for (var i = token.start; i < token.end && i < source.length; i++) {
       colors[i] = switch (token.kind) {
@@ -158,7 +235,6 @@ List<InlineSpan> expressionSpans(
         FmvTokenKind.unknown => theme.cAccent,
         FmvTokenKind.paren => null,
       };
-      bold[i] = token.kind == FmvTokenKind.variable;
     }
   }
   bool underlined(int i) =>
@@ -173,7 +249,6 @@ List<InlineSpan> expressionSpans(
     final split =
         i == source.length ||
         colors[i] != colors[start] ||
-        bold[i] != bold[start] ||
         underlined(i) != underlined(start);
     if (!split) continue;
     children.add(
@@ -181,7 +256,6 @@ List<InlineSpan> expressionSpans(
         text: source.substring(start, i).replaceAll('*', '×'),
         style: TextStyle(
           color: colors[start],
-          fontWeight: bold[start] ? FontWeight.bold : null,
           decoration: underlined(start) ? TextDecoration.underline : null,
           decorationStyle: TextDecorationStyle.wavy,
           decorationColor: theme.cAccent,
@@ -193,6 +267,53 @@ List<InlineSpan> expressionSpans(
   return children;
 }
 
+/// [text] as a plain text (not an expression): in the field's own color,
+/// with each `$name` of a variable ([types]) in the variables' color, as
+/// the Player shows it (`fmvInterpolate`: the longest name that fits).
+List<InlineSpan> plainTextSpans(
+  AppTheme theme,
+  String text, {
+  Map<String, FmvValueType> types = const {},
+}) {
+  final names = types.keys.toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
+  final children = <InlineSpan>[];
+  var plainFrom = 0;
+  var i = 0;
+  while (i < text.length) {
+    if (text[i] != r'$') {
+      i++;
+      continue;
+    }
+    if (i + 1 < text.length && text[i + 1] == r'$') {
+      i += 2;
+      continue;
+    }
+    final name = names.where((n) => text.startsWith(n, i + 1)).firstOrNull;
+    if (name == null) {
+      i++;
+      continue;
+    }
+    if (i > plainFrom) {
+      children.add(TextSpan(text: text.substring(plainFrom, i)));
+    }
+    final end = i + 1 + name.length;
+    children.add(
+      TextSpan(
+        text: text.substring(i, end),
+        style: TextStyle(color: theme.cCodeVariable),
+      ),
+    );
+    i = plainFrom = end;
+  }
+  if (plainFrom < text.length) {
+    children.add(TextSpan(text: text.substring(plainFrom)));
+  }
+  return children;
+}
+
+final _word = RegExp(r'^\p{L}[\p{L}\p{N}_-]*$', unicode: true);
+
 /// A controller for expression fields. [types] are the variables, by name;
 /// [nodes], the names `visited("…")` may use (any, if `null`).
 class ExpressionTextEditingController extends TextEditingController {
@@ -200,10 +321,25 @@ class ExpressionTextEditingController extends TextEditingController {
     super.text,
     this.types = const {},
     this.nodes,
+    this.textValue = false,
+    this.bareWordText = false,
   });
 
   Map<String, FmvValueType> types;
   Set<String>? nodes;
+
+  /// Whether the value is a text's (a text or list variable's): unless it
+  /// is a text expression (`"…"`, `either(…)`), the Player takes it as
+  /// plain text, so it is drawn as one ([plainTextSpans]).
+  bool textValue;
+
+  /// Whether a single word that isn't a variable's name (or true or false)
+  /// is a text, as in a Simple row of a text or list variable.
+  bool bareWordText;
+
+  /// Whether the text is taken as plain text rather than an expression.
+  bool get isPlainText =>
+      textValue && text.trim().isNotEmpty && !fmvTextExpression(text, types);
 
   /// What the picked completion would add, shown faintly after the cursor
   /// (only at the end, so every cursor position maps to the typed text).
@@ -225,7 +361,20 @@ class ExpressionTextEditingController extends TextEditingController {
     }
     final theme = context.appTheme;
     final source = text;
-    final children = expressionSpans(theme, source, types: types, nodes: nodes);
+    final word = source.trim();
+    final children = isPlainText
+        ? plainTextSpans(theme, source, types: types)
+        : bareWordText &&
+              _word.hasMatch(word) &&
+              !types.containsKey(word) &&
+              !const {'true', 'false'}.contains(word.toLowerCase())
+        ? [
+            TextSpan(
+              text: source,
+              style: TextStyle(color: theme.cCodeText),
+            ),
+          ]
+        : expressionSpans(theme, source, types: types, nodes: nodes);
     final ghost = this.ghost;
     final cursor = selection.isCollapsed ? selection.baseOffset : -1;
     if (ghost != null && ghost.isNotEmpty && cursor == source.length) {

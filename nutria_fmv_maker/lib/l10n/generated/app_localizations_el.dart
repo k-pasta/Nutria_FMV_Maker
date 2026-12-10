@@ -533,7 +533,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contextBranchingVideoNode => 'Βιντεο Πολλαπλών Επιλογών';
 
   @override
-  String get contextChangeVariable => 'Μαθηματικά';
+  String get contextChangeVariable => 'Επεξεργασία Μεταβλητής';
 
   @override
   String get contextCompare => 'Σύγκριση';
@@ -554,7 +554,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get logicTitleAbsolute => 'Απόλυτη Τιμή';
 
   @override
-  String get logicTitleChange => 'Μαθηματικά';
+  String get logicTitleChange => 'Επεξεργασία Μεταβλητής';
 
   @override
   String get logicTitleCompare => 'Σύγκριση';
@@ -611,10 +611,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get logicSearchVariables => 'Αναζήτηση…';
 
   @override
-  String get logicNoVariables =>
-      'Δεν υπάρχουν μεταβλητές ακόμα. Προσθέστε στην ενότητα Μεταβλητές.';
-
-  @override
   String get logicNewValueHint => 'Νέα τιμή…';
 
   @override
@@ -645,10 +641,27 @@ class AppLocalizationsEl extends AppLocalizations {
   String get logicFalse => 'Ψευδές';
 
   @override
-  String get logicEditAsText => 'Επεξεργασία ως Κείμενο';
+  String get logicOnlyVariable => 'Μόνο το όνομα μιας μεταβλητής εδώ';
 
   @override
-  String get logicEditAsRows => 'Επεξεργασία σε Γραμμές';
+  String get logicPlainTextTip =>
+      'Απλό κείμενο: το \$όνομα δείχνει μια μεταβλητή. Βάλτε το κείμενο σε εισαγωγικά, ή ξεκινήστε με μια συνάρτηση, για να γίνει έκφραση.';
+
+  @override
+  String get logicOneValue =>
+      'Μία τιμή εδώ: αριθμός, λέξη, \"κείμενο\" ή μεταβλητή. Για περισσότερα, χρησιμοποιήστε την καρτέλα Σενάριο.';
+
+  @override
+  String get logicModeSimple => 'Απλή';
+
+  @override
+  String get logicModeScript => 'Σενάριο';
+
+  @override
+  String get logicModeSimpleTip => 'Γραμμές με μεταβλητή, σύμβολο και τιμή';
+
+  @override
+  String get logicModeScriptTip => 'Μία έκφραση, γραμμένη ελεύθερα';
 
   @override
   String logicProblemUnknownFunction(String name) {
@@ -1520,9 +1533,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get choiceConditionHint => 'Εμφανίζεται όταν… (π.χ. coins > 2)';
-
-  @override
-  String get choiceConditionEdit => 'Επεξεργασία Συνθήκης';
 
   @override
   String get choiceConditionTooltip =>

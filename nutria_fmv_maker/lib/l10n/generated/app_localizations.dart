@@ -991,7 +991,7 @@ abstract class AppLocalizations {
   /// No description provided for @contextChangeVariable.
   ///
   /// In en, this message translates to:
-  /// **'Math'**
+  /// **'Edit Variable'**
   String get contextChangeVariable;
 
   /// No description provided for @contextCompare.
@@ -1033,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @logicTitleChange.
   ///
   /// In en, this message translates to:
-  /// **'Math'**
+  /// **'Edit Variable'**
   String get logicTitleChange;
 
   /// No description provided for @logicTitleCompare.
@@ -1144,12 +1144,6 @@ abstract class AppLocalizations {
   /// **'Search…'**
   String get logicSearchVariables;
 
-  /// No description provided for @logicNoVariables.
-  ///
-  /// In en, this message translates to:
-  /// **'No variables yet. Add some in the Variables section.'**
-  String get logicNoVariables;
-
   /// No description provided for @logicNewValueHint.
   ///
   /// In en, this message translates to:
@@ -1210,17 +1204,47 @@ abstract class AppLocalizations {
   /// **'False'**
   String get logicFalse;
 
-  /// No description provided for @logicEditAsText.
+  /// No description provided for @logicOnlyVariable.
   ///
   /// In en, this message translates to:
-  /// **'Edit as Text'**
-  String get logicEditAsText;
+  /// **'Only a variable\'s name here'**
+  String get logicOnlyVariable;
 
-  /// No description provided for @logicEditAsRows.
+  /// No description provided for @logicPlainTextTip.
   ///
   /// In en, this message translates to:
-  /// **'Edit as Rows'**
-  String get logicEditAsRows;
+  /// **'Plain text: \$name shows a variable. Put text in quotes, or start with a function, to make it an expression.'**
+  String get logicPlainTextTip;
+
+  /// No description provided for @logicOneValue.
+  ///
+  /// In en, this message translates to:
+  /// **'One value here: a number, a word, \"a text\" or a variable. For more, use the Script tab.'**
+  String get logicOneValue;
+
+  /// No description provided for @logicModeSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get logicModeSimple;
+
+  /// No description provided for @logicModeScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Script'**
+  String get logicModeScript;
+
+  /// No description provided for @logicModeSimpleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows of variable, sign and value'**
+  String get logicModeSimpleTip;
+
+  /// No description provided for @logicModeScriptTip.
+  ///
+  /// In en, this message translates to:
+  /// **'One expression, written freely'**
+  String get logicModeScriptTip;
 
   /// No description provided for @logicProblemUnknownFunction.
   ///
@@ -2847,12 +2871,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offered when… (e.g. coins > 2)'**
   String get choiceConditionHint;
-
-  /// No description provided for @choiceConditionEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Condition'**
-  String get choiceConditionEdit;
 
   /// No description provided for @choiceConditionTooltip.
   ///

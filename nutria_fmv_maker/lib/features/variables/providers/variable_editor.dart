@@ -26,12 +26,37 @@ class VariableEditor extends DocumentEditor {
   void remove(String id) =>
       document.apply('Delete variable', (d) => d.removeVariable(id));
 
-  /// Pass the same [mergeKey] for every keystroke of one editing session.
-  void rename(String id, String name, {Object? mergeKey}) => document.apply(
-    'Rename variable',
-    (d) => d.renameVariable(id, name),
-    mergeKey: mergeKey,
-  );
+  /// While a variable is being renamed (one typing session, [mergeKey]):
+  /// the name its uses are written with. A name is typed a letter at a
+  /// time, and on the way it may be empty or another variable's, which
+  /// its uses must not take.
+  ({String id, Object? session, String usedAs})? _renaming;
+
+  /// Renames variable [id], and its uses in expressions and texts with it
+  /// whenever the new name can stand for it alone. Pass the same
+  /// [mergeKey] for every keystroke of one editing session.
+  void rename(String id, String name, {Object? mergeKey}) =>
+      document.apply('Rename variable', (d) {
+        final old = d.variables.where((v) => v.id == id).firstOrNull?.name;
+        if (old == null) return d;
+        final renaming = _renaming;
+        final from =
+            renaming != null &&
+                mergeKey != null &&
+                renaming.id == id &&
+                renaming.session == mergeKey &&
+                !d.variables.any((v) => v.id != id && v.name == renaming.usedAs)
+            ? renaming.usedAs
+            : old;
+        final renamed = d.renameVariable(id, name);
+        final usable = renamed.isUsableVariableName(name);
+        _renaming = (id: id, session: mergeKey, usedAs: usable ? name : from);
+        // A name two variables shared stood for neither.
+      final ours = from != old || d.isUsableVariableName(old);
+      return usable && ours
+          ? renamed.withVariableUsesRenamed(from, name)
+          : renamed;
+      }, mergeKey: mergeKey);
 
   /// What each variable held as other types this session (see
   /// [VariableMemory]).

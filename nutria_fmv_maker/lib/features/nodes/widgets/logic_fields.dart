@@ -1,5 +1,5 @@
 // The pieces logic nodes and conditions are built of: a row as high as a
-// button, the variable picker, a value field, and a stepper of signs.
+// button, the variable field, a value field, and a stepper of signs.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
@@ -7,16 +7,16 @@ import 'package:nutria_fmv_maker/core/graph/logic_check.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
+import 'package:nutria_fmv_maker/ui/text/expression_text.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
-/// How much larger than text an operation or comparison sign is drawn.
+/// How much larger than text a one-character sign is drawn.
 const kLogicSymbolScale = 1.6;
 
 /// Explains [problem] in a sentence.
@@ -26,6 +26,7 @@ String logicProblemText(LogicProblem problem, AppLocalizations t) =>
       LogicProblemType.unknownVariable => t.logicProblemUnknownVariable,
       LogicProblemType.wrongOperation => t.logicProblemWrongOperation,
       LogicProblemType.noConditions => t.logicProblemNoConditions,
+      LogicProblemType.oneValue => t.logicOneValue,
       LogicProblemType.invalidExpression => switch (problem.error?.problem) {
         FmvExpressionProblem.unknownVariable => t.logicProblemUnknownName(
           problem.error?.detail ?? '',
@@ -55,11 +56,34 @@ class LogicRow extends StatelessWidget {
       SizedBox(height: context.appTheme.dButtonHeight, child: child);
 }
 
-/// A button that opens a searchable list of the project's variables. It
-/// shows [picked]'s name; without one, [missing] (a name no variable has,
-/// in red) or "Pick a Variable…".
-class VariablePicker extends ConsumerWidget {
-  const VariablePicker({
+/// A value type in words ("Number", "Text", …), as the Variables section
+/// names it.
+String valueTypeName(FmvValueType type, AppLocalizations t) => switch (type) {
+  FmvValueType.boolean => t.variableTypeBool,
+  FmvValueType.number => t.variableTypeNumber,
+  FmvValueType.text => t.variableTypeText,
+  FmvValueType.list => t.variableTypeList,
+};
+
+/// Completes variables' names after a `$` in story texts (answers,
+/// questions, screen texts), each with its type.
+Completer dollarCompleter(List<Variable> variables, AppLocalizations t) {
+  final types = {for (final v in variables) v.name: valueTypeOf(v)};
+  return (text, cursor) => dollarCompletionsAt(
+    text,
+    cursor,
+    types: types,
+    typeName: (type) => valueTypeName(type, t),
+  );
+}
+
+/// A field holding one variable's name, typed like an expression: it
+/// completes only variables (with their types), and [onPicked] gets the one
+/// whose name is typed in full. Anything else is shown as a mistake and
+/// never kept: leaving the field puts [picked]'s name back. Without
+/// [picked], it shows [missing] (a deleted variable, in red) or a hint.
+class VariableField extends ConsumerStatefulWidget {
+  const VariableField({
     super.key,
     required this.picked,
     required this.onPicked,
@@ -74,53 +98,91 @@ class VariablePicker extends ConsumerWidget {
   final ValueChanged<Variable> onPicked;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<VariableField> createState() => _VariableFieldState();
+}
+
+class _VariableFieldState extends ConsumerState<VariableField> {
+  /// What is typed while it isn't a variable's name (`null`: it is, or the
+  /// field isn't being edited).
+  String? _typed;
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final variables = ref.watch(variablesProvider);
-    final picked = this.picked;
-    return NutriaSearchMenu(
-      label: picked?.name ?? missing ?? t.logicPickVariable,
-      isPlaceholder: picked == null && missing == null,
-      isError: picked == null && missing != null,
-      options: [for (final v in variables) v.name],
-      searchHint: t.logicSearchVariables,
-      emptyText: t.logicNoVariables,
-      onSelected: (i) => onPicked(variables[i]),
-      onOpenChanged: ref.read(overlayProvider.notifier).setContextMenuOpen,
+    final types = {for (final v in variables) v.name: valueTypeOf(v)};
+    final typed = _typed;
+    final missing = widget.picked == null && widget.missing != null;
+    return NutriaTooltip(
+      stable: true,
+      message: typed != null
+          ? t.logicOnlyVariable
+          : missing
+          ? t.logicProblemUnknownVariable
+          : null,
+      child: NutriaTextField(
+        text: widget.picked?.name ?? widget.missing ?? '',
+        hint: t.logicPickVariable,
+        isError: typed != null || missing,
+        expressionTypes: types,
+        selectAllOnFocus: true,
+        doneOnComplete: true,
+        completer: (text, cursor) => variableNameCompletionsAt(
+          text,
+          cursor,
+          types: types,
+          typeName: (type) => valueTypeName(type, t),
+        ),
+        onFocusChanged: (focused) {
+          if (!focused && _typed != null) setState(() => _typed = null);
+        },
+        onChanged: (text) {
+          final name = text.trim().replaceFirst(r'$', '');
+          final variable = variables.where((v) => v.name == name).firstOrNull;
+          setState(() => _typed = variable == null ? text : null);
+          if (variable != null && variable.id != widget.picked?.id) {
+            widget.onPicked(variable);
+          }
+        },
+      ),
     );
   }
 }
 
-/// What a [LogicValueField] edits.
-enum LogicValueKind {
-  /// An expression, colored, with completion.
-  expression,
-
-  /// Plain text (`$name` shows a variable).
-  text,
-
-  /// True or false, as a button.
-  boolean,
-}
-
-/// A value: an expression field, a text field or a true/false button.
+/// A value: an expression, colored, with completion, growing to as many
+/// lines as it needs with [wrap]. A [textValue] (a text or list variable's)
+/// that isn't a text expression is shown as the plain text the Player
+/// takes it for.
 class LogicValueField extends ConsumerStatefulWidget {
   const LogicValueField({
     super.key,
     required this.text,
-    required this.kind,
     required this.isError,
     required this.hint,
     required this.onChanged,
+    this.textValue = false,
+    this.bareWordText = false,
+    this.wrap = false,
     this.tooltip,
+    this.focusNode,
+    this.onFocusChanged,
   });
 
   final String text;
-  final LogicValueKind kind;
   final bool isError;
   final String hint;
   final void Function(String text, {Object? mergeKey}) onChanged;
+  final bool textValue;
+
+  /// One word that isn't a variable is a text (see `isBareWordText`).
+  final bool bareWordText;
+  final bool wrap;
   final String? tooltip;
+
+  /// The field's focus, to give it focus from outside (its owner disposes
+  /// it).
+  final FocusNode? focusNode;
+  final ValueChanged<bool>? onFocusChanged;
 
   @override
   ConsumerState<LogicValueField> createState() => _LogicValueFieldState();
@@ -132,26 +194,29 @@ class _LogicValueFieldState extends ConsumerState<LogicValueField> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    if (widget.kind == LogicValueKind.boolean) {
-      final on = widget.text.trim().toLowerCase() != 'false';
-      return NutriaButton(
-        onTap: () => widget.onChanged(on ? 'false' : 'true'),
-        child: NutriaText(text: on ? t.variableTrue : t.variableFalse),
-      );
-    }
-    final isExpression = widget.kind == LogicValueKind.expression;
-    final doc = isExpression ? ref.watch(projectDocumentProvider) : null;
+    final doc = ref.watch(projectDocumentProvider);
+    final types = variableTypes(doc);
+    final plain =
+        widget.textValue &&
+        widget.text.trim().isNotEmpty &&
+        !fmvTextExpression(widget.text, types);
     return NutriaTooltip(
       stable: true,
-      message: widget.tooltip,
+      message: widget.tooltip ?? (plain ? t.logicPlainTextTip : null),
       child: NutriaTextField(
         text: widget.text,
         hint: widget.hint,
         isError: widget.isError,
-        expressionTypes: doc == null ? null : variableTypes(doc),
-        expressionNodes: doc == null ? null : visitableNodes(doc).keys.toSet(),
+        maxLines: widget.wrap ? null : 1,
+        expressionTypes: types,
+        expressionNodes: visitableNodes(doc).keys.toSet(),
+        textValue: widget.textValue,
+        bareWordText: widget.bareWordText,
+        typeName: (type) => valueTypeName(type, t),
+        focusNode: widget.focusNode,
         onFocusChanged: (focused) {
           if (focused) _session = Object();
+          widget.onFocusChanged?.call(focused);
         },
         onChanged: (text) => widget.onChanged(text, mergeKey: _session),
       ),
@@ -219,7 +284,8 @@ class LogicStepper<T> extends ConsumerWidget {
   }
 }
 
-/// A large operation or comparison sign, with an optional name after it.
+/// An operation or comparison sign, with an optional name after it: a
+/// one-character sign (`=`, `+`, `≥`) large, a word (`contains`) as text.
 class SignLabel extends StatelessWidget {
   const SignLabel({super.key, required this.sign, this.name});
 
@@ -237,7 +303,7 @@ class SignLabel extends StatelessWidget {
           text: sign,
           state: NutriaTextState.accented,
           textStyle: NutriaTextStyle.bold,
-          sizeMultiplier: kLogicSymbolScale,
+          sizeMultiplier: sign.characters.length == 1 ? kLogicSymbolScale : 1,
         ),
         if (name != null) ...[
           SizedBox(width: theme.dPanelPadding),

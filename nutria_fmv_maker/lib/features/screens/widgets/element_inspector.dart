@@ -7,6 +7,7 @@ import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
+import 'package:nutria_fmv_maker/features/nodes/widgets/logic_fields.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/project_settings/widgets/setting_rows.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
@@ -84,6 +85,7 @@ class _ElementInspectorState extends ConsumerState<ElementInspector> {
             key: ValueKey('text-${element.id}'),
             text: element.text ?? '',
             markdown: true,
+            completer: dollarCompleter(doc.variables, t),
             hint: element.kind == ScreenElementKind.question
                 ? t.screenPreviewTextHint
                 : t.screenTextHint,

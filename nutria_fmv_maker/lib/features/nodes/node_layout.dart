@@ -2,10 +2,10 @@
 // (which size their rows with it) and the noodles (which attach to the knots).
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutria_fmv_maker/core/document/compare.dart';
 import 'package:nutria_fmv_maker/core/document/edge.dart';
 import 'package:nutria_fmv_maker/core/document/node.dart';
-import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/node_gesture_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
@@ -30,6 +30,8 @@ class NodeMetrics {
     required this.rowHeight,
     this.fileNameStyle = const TextStyle(fontSize: 14, height: 1),
     this.noVideoText = 'No Video',
+    this.expressionStyle = const TextStyle(fontSize: 14),
+    this.fieldPadding = 8,
   });
 
   /// From the theme, the ambient text style and the current language.
@@ -45,6 +47,12 @@ class NodeMetrics {
           .merge(theme.filenameTextStyle)
           .copyWith(fontStyle: FontStyle.italic),
       noVideoText: AppLocalizations.of(context).nodeNoVideo,
+      // As text fields resolve it (`NutriaTextField`'s on the theme's).
+      expressionStyle:
+          (Theme.of(context).textTheme.bodyLarge ?? const TextStyle()).merge(
+            TextStyle(fontSize: theme.dTextHeight),
+          ),
+      fieldPadding: theme.dTextfieldPadding,
     );
   }
 
@@ -60,6 +68,49 @@ class NodeMetrics {
 
   /// Shown instead of a file name on nodes without a video.
   final String noVideoText;
+
+  /// Expressions in fields; fields draw them with exactly this style.
+  final TextStyle expressionStyle;
+
+  /// Space left and right of the text in a field.
+  final double fieldPadding;
+
+  /// Width of what a node holds inside its padding (rows, fields).
+  double contentWidth(double nodeWidth) =>
+      math.max(0.0, nodeWidth - panelPadding * 2);
+
+  static final _expressionHeights =
+      <(String, double, TextStyle, double), double>{};
+
+  /// Height of an expression field [fieldWidth] wide showing [text]
+  /// wrapped: a row, and a line more for each line it wraps onto. Cached
+  /// like [fileNameHeight]. Fields of wrapping expressions are given
+  /// exactly this height, so knots below them agree.
+  double expressionHeight(String text, double fieldWidth) {
+    final key = (text, fieldWidth, expressionStyle, rowHeight);
+    final cached = _expressionHeights[key];
+    if (cached != null) return cached;
+    if (_expressionHeights.length > 2000) _expressionHeights.clear();
+    // The field leaves room for the caret after the text (its width and a
+    // pixel), and shows `*` as `×`.
+    final width = math.max(1.0, fieldWidth - fieldPadding * 2 - 3);
+    final painter = TextPainter(
+      text: TextSpan(text: text.replaceAll('*', '×'), style: expressionStyle),
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+    )..layout(maxWidth: width);
+    final lines = math.max(1, painter.computeLineMetrics().length);
+    final height = rowHeight + (lines - 1) * painter.preferredLineHeight;
+    painter.dispose();
+    return _expressionHeights[key] = height;
+  }
+
+  /// Gap between an answer's condition and the answer.
+  double get conditionGap => panelPadding / 2;
+
+  /// Height of the condition line above an answer, and its gap.
+  double conditionHeight(String condition, double nodeWidth) =>
+      expressionHeight(condition, contentWidth(nodeWidth)) + conditionGap;
 
   /// [name] with invisible break opportunities between all characters, so
   /// it wraps anywhere (file names rarely have spaces where needed).
@@ -143,6 +194,23 @@ class NodeLayout {
   double get _rowsTop =>
       _thumbnailBottom + metrics.fileNameRowHeight(fileName, node.width);
 
+  /// Top of answer [i]'s row (below its condition, if it has one), from
+  /// the top of the first row (the question's, if shown).
+  double answerTop(int i) {
+    final node = this.node as BranchedVideoNode;
+    var top = showsQuestion ? metrics.choiceStride : 0.0;
+    for (var j = 0; j < i && j < node.choices.length; j++) {
+      top += _conditionPart(node.choices[j]) + metrics.choiceStride;
+    }
+    if (i < node.choices.length) top += _conditionPart(node.choices[i]);
+    return top;
+  }
+
+  double _conditionPart(Choice choice) => switch (choice.condition) {
+    final condition? => metrics.conditionHeight(condition, node.width),
+    null => 0,
+  };
+
   /// How many choice rows a branched node shows: every choice, plus an empty
   /// one to type a new choice into (until the maximum is reached).
   static int choiceRowCount(BranchedVideoNode node) =>
@@ -156,22 +224,32 @@ class NodeLayout {
   double _logicRow(int i) =>
       _logicTop + i * metrics.choiceStride + metrics.rowHeight / 2;
 
-  /// How many rows a compare node has above its True and False rows: one
-  /// expression, or three per condition row and the add/match row.
-  static int compareTestRows(CompareNode node) => switch (compareRows(node)) {
-    final rows? => rows.rows.length * 3 + 1,
-    null => 1,
-  };
+  /// Height of what a compare node tests, between its tabs and its True
+  /// row: the Simple rows (three lines each, a wider gap before each row
+  /// after the first and before the add/match line), or the Script field.
+  double compareTestHeight(CompareNode node) {
+    switch (node.mode) {
+      case CompareMode.script:
+        return metrics.expressionHeight(
+          node.expression,
+          metrics.contentWidth(node.width),
+        );
+      case CompareMode.simple:
+        final lines = node.rows.length * 3 + 1;
+        final gaps = lines - 1 + node.rows.length;
+        return lines * metrics.rowHeight + gaps * metrics.panelPadding;
+    }
+  }
 
-  /// How many doubled gaps a compare node has above its True and False
-  /// rows: one before each condition row after the first, and one before
-  /// the add/match row.
-  static int compareExtraGaps(CompareNode node) =>
-      compareRows(node)?.rows.length ?? 0;
-
-  /// The middle of row [i] of compare node [node], past its doubled gaps.
-  double _compareRow(CompareNode node, int i) =>
-      _logicRow(i) + compareExtraGaps(node) * metrics.panelPadding;
+  /// The middle of compare node [node]'s True row ([index] 0) or False row
+  /// (1): below its tabs and what it tests.
+  double _compareOutput(CompareNode node, int index) =>
+      _logicTop +
+      metrics.choiceStride +
+      compareTestHeight(node) +
+      metrics.panelPadding +
+      index * metrics.choiceStride +
+      metrics.rowHeight / 2;
 
   /// The input knot on the left edge, or `null` if the node has no input.
   /// Logic nodes have it level with their first row.
@@ -186,7 +264,6 @@ class NodeLayout {
   /// one of the node's outputs.
   Offset? output(String port) {
     final right = kNodePadding + node.width;
-    final rowCenter = metrics.panelPadding + metrics.rowHeight / 2;
     return switch (node) {
       OriginNode() =>
         port == kNextPortKey ? Offset(right, _thumbnailBottom) : null,
@@ -199,20 +276,8 @@ class NodeLayout {
       ChangeVariableNode() =>
         port == kNextPortKey ? Offset(right, _logicRow(0)) : null,
       CompareNode() => switch (port) {
-        kTruePortKey => Offset(
-          right,
-          _compareRow(
-            node as CompareNode,
-            compareTestRows(node as CompareNode),
-          ),
-        ),
-        kFalsePortKey => Offset(
-          right,
-          _compareRow(
-            node as CompareNode,
-            compareTestRows(node as CompareNode) + 1,
-          ),
-        ),
+        kTruePortKey => Offset(right, _compareOutput(node as CompareNode, 0)),
+        kFalsePortKey => Offset(right, _compareOutput(node as CompareNode, 1)),
         _ => null,
       },
       BranchedVideoNode(:final choices) => switch (choices.indexWhere(
@@ -222,8 +287,9 @@ class NodeLayout {
         final i => Offset(
           right,
           _rowsTop +
-              rowCenter +
-              (i + (showsQuestion ? 1 : 0)) * metrics.choiceStride,
+              metrics.panelPadding +
+              answerTop(i) +
+              metrics.rowHeight / 2,
         ),
       },
     };

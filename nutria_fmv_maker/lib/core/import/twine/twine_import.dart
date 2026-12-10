@@ -9,6 +9,7 @@ import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/variable.dart';
+import 'package:nutria_fmv_maker/core/graph/condition_rows.dart';
 import 'package:nutria_fmv_maker/core/graph/ports.dart';
 import 'package:nutria_fmv_maker/core/import/twine/twine_script.dart';
 import 'package:nutria_fmv_maker/core/import/twine/twine_story.dart';
@@ -272,10 +273,11 @@ TwineImport importTwineStory(
     String? entry = chain?.$1;
     for (final jump in tested) {
       final compare = newId();
-      nodes[compare] = CompareNode(
+      nodes[compare] = compareNodeFor(
         id: compare,
         position: Position.zero,
         expression: jump.condition!,
+        idsByName: variableIds,
       );
       if (entry == null) {
         entry = compare;
@@ -479,6 +481,14 @@ ProjectDocument withTwineImport(ProjectDocument doc, TwineImport import) {
           switch (node) {
             final ChangeVariableNode n when renamed.containsKey(n.variableId) =>
               n.copyWith(variableId: renamed[n.variableId]),
+            final CompareNode n => n.copyWith(
+              rows: [
+                for (final row in n.rows)
+                  row.copyWith(
+                    variableId: renamed[row.variableId] ?? row.variableId,
+                  ),
+              ],
+            ),
             _ => node,
           }.copyWith(
             position: Position(node.position.x + at.x, node.position.y + at.y),
