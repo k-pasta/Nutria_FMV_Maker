@@ -232,6 +232,16 @@ const kDefaultScreenStyles = [
     radius: 0.015,
     padding: 0.015,
   ),
+  // The answers: like Button at first, styled apart from menu buttons.
+  ScreenStyle(
+    id: 'answer',
+    name: 'Answers',
+    fontSize: 0.045,
+    builtInFont: 'inter',
+    backgroundOpacity: 0.55,
+    radius: 0.015,
+    padding: 0.015,
+  ),
   // Subtitles: readable over any video.
   ScreenStyle(
     id: 'subtitle',
@@ -271,6 +281,7 @@ String defaultStyleIdFor(ScreenElementKind kind) => switch (kind) {
   ScreenElementKind.description || ScreenElementKind.question => 'text',
   ScreenElementKind.caption => 'subtitle',
   ScreenElementKind.timer => 'timer',
+  ScreenElementKind.choices => 'answer',
   _ => 'button',
 };
 

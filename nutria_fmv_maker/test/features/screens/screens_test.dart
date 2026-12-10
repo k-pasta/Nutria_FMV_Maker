@@ -468,6 +468,34 @@ void main() {
     expect(c.read(shownBackdropProvider), DesignerBackdrop.none);
   });
 
+  test('answers have their own style; an older project\'s starts as its '
+      'Button', () {
+    final fresh = ProjectDocument.empty().withRequiredScreens();
+    final choices = fresh
+        .screenOf(ScreenKind.choice)
+        .elements
+        .firstWhere((e) => e.kind == ScreenElementKind.choices);
+    expect(fresh.styleOf(choices).id, 'answer');
+    final menuButton = fresh
+        .screenOf(ScreenKind.menu)
+        .elements
+        .firstWhere((e) => e.kind == ScreenElementKind.start);
+    expect(fresh.styleOf(menuButton).id, 'button');
+
+    // A project from before: no Answers style, a red Button.
+    final old = fresh.copyWith(
+      styles: [
+        for (final s in fresh.styles)
+          if (s.id != 'answer')
+            s.id == 'button' ? s.copyWith(textColor: 0xFFFF0000) : s,
+      ],
+    );
+    final upgraded = old.withRequiredScreens();
+    final answer = upgraded.styles.firstWhere((s) => s.id == 'answer');
+    expect(answer.textColor, 0xFFFF0000);
+    expect(answer.name, 'Answers');
+  });
+
   test('a style counts the elements using it on one screen', () {
     final doc = ProjectDocument.empty().withRequiredScreens();
     final menu = doc.screensOf(ScreenKind.menu).single;

@@ -339,10 +339,16 @@ extension ScreenOps on ProjectDocument {
         list.add(newScreen(ScreenKind.saves, ScreenKind.saves.defaultId));
       }
     }
-    // Built-in styles added since the project was made (the timer's).
+    // Built-in styles added since the project was made (the timer's, the
+    // answers'). Answers used Button before they had their own, so theirs
+    // starts as a copy of the project's Button: they keep their look.
+    final button = styles.where((s) => s.id == 'button').firstOrNull;
     final newStyles = [
       for (final style in kDefaultScreenStyles)
-        if (!styles.any((s) => s.id == style.id)) style,
+        if (!styles.any((s) => s.id == style.id))
+          style.id == 'answer' && button != null
+              ? button.copyWith(id: style.id, name: style.name)
+              : style,
     ];
     doc = copyWith(
       screens: [for (final s in list) _withRequired(s)],

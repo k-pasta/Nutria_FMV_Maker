@@ -1751,3 +1751,13 @@ credits screen; the timer's own style; images on screens.
   (this session only), or start at false and "Value". No more "1.0" after
   cycling the type.
 
+## Twenty-second round: variables and logic made one system, Twine import
+
+Plan agreed on 2026-12-10 (review in the conversation); built in phases.
+
+### Phase 1: answers get their own style
+- A built-in "Answers" style (`answer`), the default of the answers
+  element; menu buttons keep "Button".
+- Projects from before get "Answers" as a copy of their own Button
+  style, so nothing changes on screen until the author changes it.
+
