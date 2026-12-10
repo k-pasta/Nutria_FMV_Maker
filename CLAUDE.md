@@ -201,7 +201,7 @@ lib/
 - **Theme:** `AppTheme` (`ui/theme/app_theme.dart`) is a `ThemeExtension` holding every color (`c…`) and size (`d…`); widgets read it with `context.appTheme`. Presets are in `app_theme_presets.dart` (dark is the default, light, and "custom", the seed of a future accessible theme).
   - Never hard-code colors or sizes.
   - Node colors are per theme: `theme.swatch(node.swatch)`.
-  - Expressions are colored by kind (`cCode…`: variables yellow, signs light green) by `expressionSpans` (`ui/text/expression_text.dart`), in fields and on answer cards.
+  - Expressions are colored by kind (`cCode…`: variables yellow, signs light green) by `expressionSpans` (`ui/text/expression_text.dart`), in fields and on answer cards. Expression fields list what completes the word at the cursor (`completionsAt`: variables, functions, words, node names inside `visited("…")`) in a `CompletionList` overlay: arrows pick, Tab or Enter put it in, Escape closes it.
   - `dElevation > 0` turns on shadows on nodes and raised controls.
   - `test/ui/theme_contrast_test.dart` enforces WCAG contrast minimums for each preset.
   - Adding a token means touching the constructor default, the field and `copyWith` in `AppTheme`.

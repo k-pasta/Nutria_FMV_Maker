@@ -1821,3 +1821,13 @@ Plan agreed on 2026-12-10 (review in the conversation); built in phases.
   it would cover the next answer's.
 - Expression colors are theme tokens (`cCode…`), checked for contrast on
   fields and cards.
+
+### Phase 5: the expression field
+- Completion is a list under the field (at window scale), for the word
+  at the cursor wherever it is; the whole word is replaced. It offers
+  variables (shortest first, with their kind), functions (with their
+  form; picking one adds the bracket, and for `visited` the quote) and
+  the common words; inside `visited("…")`, node names, closing what is
+  open. Arrows pick, Tab or Enter put it in, Escape closes it until the
+  next edit. With nothing to offer, Tab moves on as before.
+- The faint completion after the cursor stays, for the picked item.

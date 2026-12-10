@@ -1,32 +1,135 @@
-// Logic node expressions while typing: coloured tokens, the mistake
-// underlined, `*` shown as `×`, and the variable name Tab would complete
-// shown faintly after the cursor.
+// Expressions while typing: colored tokens, the mistake underlined, `*`
+// shown as `×`; and what can complete the word being typed.
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
-/// The name of [names] that the word ending at [cursor] in [text] starts,
-/// as `(start of the word, the name)`, or `null` if there's none (or the
-/// word already is a whole name).
-(int, String)? completionAt(String text, int cursor, Iterable<String> names) {
+/// What a completion is.
+enum CompletionKind { variable, function, word, node }
+
+/// One thing the completion list offers: [label] as listed, [insert] put in
+/// place of the word being typed (with the cursor at its end), and a
+/// [detail] (a variable's type, a function's form).
+class Completion {
+  const Completion(this.label, this.kind, {String? insert, this.detail})
+    : insert = insert ?? label;
+
+  final String label;
+  final String insert;
+  final CompletionKind kind;
+  final String? detail;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Completion && other.label == label && other.kind == kind;
+
+  @override
+  int get hashCode => Object.hash(label, kind);
+
+  @override
+  String toString() => 'Completion($label)';
+}
+
+/// Where completions go in a text, and what they are: the word from
+/// [start] to [end] (the cursor may be inside it) is replaced by the one
+/// picked.
+typedef CompletionSpot = ({int start, int end, List<Completion> items});
+
+/// Words the completion list offers (the ones people write most).
+const _completionWords = [
+  'and',
+  'or',
+  'not',
+  'true',
+  'false',
+  'is',
+  'contains',
+];
+
+bool _isNameChar(String c) =>
+    RegExp(r'[\p{L}\p{N}_-]', unicode: true).hasMatch(c);
+
+/// What the word at [cursor] in [text] could become, best first: variables
+/// ([types], with their kind), functions and words starting with it, and
+/// inside `visited("…")` or `visits("…")`, the names of [nodes]. `null`
+/// when there's nothing to offer (or the word is already whole).
+CompletionSpot? completionsAt(
+  String text,
+  int cursor, {
+  Map<String, FmvValueType> types = const {},
+  Set<String>? nodes,
+}) {
   if (cursor < 0 || cursor > text.length) return null;
+  final node = _nodeNameAt(text, cursor);
+  if (node != null) {
+    if (nodes == null) return null;
+    final (start, end) = node;
+    final typed = text.substring(start, cursor).toLowerCase();
+    final closed = end < text.length;
+    final items = [
+      for (final name in nodes.toList()..sort())
+        if (name.toLowerCase().startsWith(typed) &&
+            name != text.substring(start, end))
+          Completion(
+            name,
+            CompletionKind.node,
+            insert: closed ? name : '$name")',
+          ),
+    ];
+    return items.isEmpty ? null : (start: start, end: end, items: items);
+  }
   var start = cursor;
-  bool isNameChar(String c) =>
-      RegExp(r'[\p{L}\p{N}_-]', unicode: true).hasMatch(c);
-  while (start > 0 && isNameChar(text[start - 1])) {
+  while (start > 0 && _isNameChar(text[start - 1])) {
     start--;
   }
-  final word = text.substring(start, cursor);
-  if (word.isEmpty || !RegExp(r'^\p{L}', unicode: true).hasMatch(word)) {
+  var end = cursor;
+  while (end < text.length && _isNameChar(text[end])) {
+    end++;
+  }
+  final typed = text.substring(start, cursor);
+  if (typed.isEmpty || !RegExp(r'^\p{L}', unicode: true).hasMatch(typed)) {
     return null;
   }
-  final lower = word.toLowerCase();
-  final candidates = [
+  final word = text.substring(start, end);
+  final lower = typed.toLowerCase();
+  bool fits(String name) =>
+      name.toLowerCase().startsWith(lower) && name != word;
+  final names = types.keys.where(fits).toList()
+    ..sort((a, b) => a.length.compareTo(b.length));
+  final calls = end < text.length && text[end] == '(';
+  final items = [
     for (final name in names)
-      if (name.toLowerCase().startsWith(lower) && name.length > word.length)
-        name,
-  ]..sort((a, b) => a.length.compareTo(b.length));
-  return candidates.isEmpty ? null : (start, candidates.first);
+      Completion(name, CompletionKind.variable, detail: types[name]!.name),
+    for (final f in fmvFunctions)
+      if (fits(f.name))
+        Completion(
+          f.name,
+          CompletionKind.function,
+          // Brackets (and quotes for a node) unless they're already there.
+          insert: calls ? f.name : (f.takesNode ? '${f.name}("' : '${f.name}('),
+          detail: f.sample,
+        ),
+    for (final w in _completionWords)
+      if (fits(w)) Completion(w, CompletionKind.word),
+  ];
+  return items.isEmpty ? null : (start: start, end: end, items: items);
+}
+
+/// The span of the node name being typed at [cursor] inside
+/// `visited("…")` or `visits("…")`, from after the opening quote to before
+/// the closing one (or the text's end); `null` if the cursor isn't in one.
+(int, int)? _nodeNameAt(String text, int cursor) {
+  final before = text.substring(0, cursor);
+  final match = RegExp(
+    r'visit(?:ed|s)\s*\(\s*["“]([^"“”]*)$',
+  ).firstMatch(before);
+  if (match == null) return null;
+  final start = match.start + match.group(0)!.length - match.group(1)!.length;
+  var end = cursor;
+  while (end < text.length && !'"“”'.contains(text[end])) {
+    end++;
+  }
+  return (start, end);
 }
 
 /// [source] as colored spans: variables, signs, numbers, texts and
@@ -102,6 +205,10 @@ class ExpressionTextEditingController extends TextEditingController {
   Map<String, FmvValueType> types;
   Set<String>? nodes;
 
+  /// What the picked completion would add, shown faintly after the cursor
+  /// (only at the end, so every cursor position maps to the typed text).
+  String? ghost;
+
   @override
   TextSpan buildTextSpan({
     required BuildContext context,
@@ -118,41 +225,17 @@ class ExpressionTextEditingController extends TextEditingController {
     }
     final theme = context.appTheme;
     final source = text;
-    final children = expressionSpans(
-      theme,
-      source,
-      types: types,
-      nodes: nodes,
-    );
-    // What Tab would add, faintly after the cursor (only at the end, so
-    // every cursor position still maps to the typed text).
+    final children = expressionSpans(theme, source, types: types, nodes: nodes);
+    final ghost = this.ghost;
     final cursor = selection.isCollapsed ? selection.baseOffset : -1;
-    if (cursor == source.length) {
-      final completion = completionAt(source, cursor, types.keys);
-      if (completion != null) {
-        final (wordStart, name) = completion;
-        children.add(
-          TextSpan(
-            text: name.substring(cursor - wordStart),
-            style: TextStyle(color: theme.cTextInactive.withValues(alpha: 0.5)),
-          ),
-        );
-      }
+    if (ghost != null && ghost.isNotEmpty && cursor == source.length) {
+      children.add(
+        TextSpan(
+          text: ghost,
+          style: TextStyle(color: theme.cTextInactive.withValues(alpha: 0.5)),
+        ),
+      );
     }
     return TextSpan(style: style, children: children);
-  }
-
-  /// Completes the variable name being typed at the cursor; returns whether
-  /// it did.
-  bool complete() {
-    final cursor = selection.isCollapsed ? selection.baseOffset : -1;
-    final completion = completionAt(text, cursor, types.keys);
-    if (completion == null) return false;
-    final (start, name) = completion;
-    value = TextEditingValue(
-      text: text.replaceRange(start, cursor, name),
-      selection: TextSelection.collapsed(offset: start + name.length),
-    );
-    return true;
   }
 }

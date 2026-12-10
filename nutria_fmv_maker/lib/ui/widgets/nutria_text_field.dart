@@ -1,4 +1,7 @@
 // Theme text field that stays in sync with external changes (e.g. undo).
+import 'dart:math' as math;
+
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutria_fmv_maker/ui/text/expression_text.dart';
@@ -6,6 +9,7 @@ import 'package:nutria_fmv_maker/ui/text/markdown_edit.dart';
 import 'package:nutria_fmv_maker/ui/text/markdown_text.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/theme/ui_constants.dart';
+import 'package:nutria_fmv_maker/ui/widgets/completion_list.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/raised_edge.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
@@ -87,8 +91,9 @@ class NutriaTextField extends StatefulWidget {
   /// Ctrl+I make the selection bold or italic.
   final bool markdown;
 
-  /// A logic expression over these variables (by name): coloured as it's
-  /// typed, and Tab completes variable names.
+  /// A logic expression over these variables (by name): colored as it's
+  /// typed, with a list of what completes the word at the cursor (arrows
+  /// pick, Tab or Enter put it in, Escape closes it).
   final Map<String, FmvValueType>? expressionTypes;
 
   /// The node names `visited("…")` may use in the expression (any, if
@@ -113,6 +118,15 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
       ? MarkdownTextEditingController(text: widget.text)
       : TextEditingController(text: widget.text);
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
+
+  /// What can complete the word at the cursor (expressions only), and
+  /// which is picked; the list shows while there is something and it
+  /// wasn't closed with Escape since the last edit.
+  CompletionSpot? _spot;
+  int _picked = 0;
+  bool _dismissed = false;
+  String _lastText = '';
+  OverlayEntry? _list;
 
   /// Single-key app shortcuts (panels, zoom, framing, play) must not fire
   /// while typing, so the field swallows every key that types a character
@@ -167,6 +181,10 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
   void initState() {
     super.initState();
     _focus.addListener(_onFocus);
+    _lastText = _controller.text;
+    if (_controller is ExpressionTextEditingController) {
+      _controller.addListener(_onEdit);
+    }
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -196,6 +214,7 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
 
   void _onFocus() {
     setState(() {});
+    if (_controller is ExpressionTextEditingController) _onEdit();
     widget.onFocusChanged?.call(_focus.hasFocus);
     if (_focus.hasFocus && widget.selectAllOnFocus) {
       _controller.selection = TextSelection(
@@ -211,6 +230,8 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
 
   @override
   void dispose() {
+    _list?.remove();
+    _list = null;
     _focus.removeListener(_onFocus);
     // A focus node given by the owner is the owner's to dispose.
     if (widget.focusNode == null) _focus.dispose();
@@ -245,8 +266,18 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): ?onEscape,
-        if (_controller is ExpressionTextEditingController)
+        if (_controller is ExpressionTextEditingController) ...{
           const SingleActivator(LogicalKeyboardKey.tab): _complete,
+          if (_listShown) ...{
+            const SingleActivator(LogicalKeyboardKey.enter): _complete,
+            const SingleActivator(LogicalKeyboardKey.numpadEnter): _complete,
+            const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                _pick(_picked + 1),
+            const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                _pick(_picked - 1),
+            const SingleActivator(LogicalKeyboardKey.escape): _dismiss,
+          },
+        },
         if (widget.markdown) ...{
           const SingleActivator(LogicalKeyboardKey.keyB, control: true): () =>
               _toggleStyle(bold: true),
@@ -382,16 +413,149 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
     ];
   }
 
-  /// Tab in an expression: completes the variable name being typed, or,
-  /// with nothing to complete, moves to the next field like Tab elsewhere.
-  void _complete() {
+  bool get _listShown => _spot != null && !_dismissed;
+
+  /// After every edit or cursor move in an expression: what can complete
+  /// the word at the cursor, shown in a list under the field.
+  void _onEdit() {
     final controller = _controller as ExpressionTextEditingController;
-    final before = controller.text;
-    if (!controller.complete()) {
+    final text = controller.text;
+    if (text != _lastText) {
+      _lastText = text;
+      _dismissed = false;
+    }
+    final selection = controller.selection;
+    final spot = _focus.hasFocus && selection.isValid && selection.isCollapsed
+        ? completionsAt(
+            text,
+            selection.baseOffset,
+            types: controller.types,
+            nodes: controller.nodes,
+          )
+        : null;
+    final same =
+        spot != null &&
+        _spot != null &&
+        spot.start == _spot!.start &&
+        _sameItems(spot.items, _spot!.items);
+    _spot = spot;
+    if (!same) _picked = 0;
+    _showList();
+  }
+
+  static bool _sameItems(List<Completion> a, List<Completion> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  /// Shows, moves or hides the list (and the faint completion) to match.
+  void _showList() {
+    final controller = _controller as ExpressionTextEditingController;
+    final spot = _spot;
+    String? ghost;
+    if (_listShown) {
+      final cursor = controller.selection.baseOffset;
+      final typed = controller.text.substring(spot!.start, cursor);
+      final insert = spot.items[_picked].insert;
+      if (cursor == spot.end &&
+          insert.toLowerCase().startsWith(typed.toLowerCase())) {
+        ghost = insert.substring(typed.length);
+      }
+    }
+    controller.ghost = ghost;
+    // Rebuilt for the keys the list takes (and the faint completion); the
+    // overlay can't change while the tree is being built.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _updateList();
+      });
+    } else {
+      _updateList();
+    }
+  }
+
+  void _updateList() {
+    setState(() {});
+    if (!_listShown) {
+      _list?.remove();
+      _list = null;
+    } else if (_list == null) {
+      _list = OverlayEntry(builder: _buildList);
+      Overlay.of(context).insert(_list!);
+    } else {
+      _list!.markNeedsBuild();
+    }
+  }
+
+  /// The list under the field, at the window's scale (whatever the zoom).
+  Widget _buildList(BuildContext overlayContext) {
+    final spot = _spot;
+    final box = context.findRenderObject() as RenderBox?;
+    if (spot == null || box == null || !box.attached) {
+      return const SizedBox.shrink();
+    }
+    final theme = context.appTheme;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final screen = MediaQuery.sizeOf(overlayContext);
+    final items = spot.items.take(kCompletionListLength).toList();
+    final height = items.length * theme.dButtonHeight + 2 * 4.0;
+    final below = rect.bottom + 2 + height <= screen.height;
+    return Positioned(
+      left: rect.left.clamp(0.0, math.max(0.0, screen.width - 220)),
+      top: below ? rect.bottom + 2 : null,
+      bottom: below ? null : screen.height - rect.top + 2,
+      width: rect.width < 220 ? 220 : rect.width,
+      // Clicks on it don't count as clicks outside the field.
+      child: TextFieldTapRegion(
+        child: CompletionList(
+          items: items,
+          picked: _picked,
+          onPicked: (i) {
+            _picked = i;
+            _complete();
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Picks completion [index] (wrapping around).
+  void _pick(int index) {
+    final count = (_spot?.items.length ?? 0).clamp(0, kCompletionListLength);
+    if (count == 0) return;
+    _picked = index % count;
+    _showList();
+  }
+
+  void _dismiss() {
+    _dismissed = true;
+    _showList();
+  }
+
+  /// Tab (or Enter while the list shows) in an expression: puts the picked
+  /// completion in place of the word at the cursor, or, with nothing to
+  /// complete, moves to the next field like Tab elsewhere.
+  void _complete() {
+    final spot = _spot;
+    if (!_listShown || spot == null) {
       _focus.nextFocus();
       return;
     }
-    if (controller.text != before) widget.onChanged?.call(controller.text);
+    final item = spot.items[_picked.clamp(0, spot.items.length - 1)];
+    final value = _controller.value;
+    final text = value.text.replaceRange(spot.start, spot.end, item.insert);
+    if (text.length > kTextFieldMaxLength) return;
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(
+        offset: spot.start + item.insert.length,
+      ),
+    );
+    if (text != value.text) widget.onChanged?.call(text);
   }
 
   /// Makes the selection bold or italic, or plain again (see
