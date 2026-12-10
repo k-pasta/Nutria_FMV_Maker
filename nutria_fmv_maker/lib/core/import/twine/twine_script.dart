@@ -122,7 +122,35 @@ String? convertTwineExpression(String source, TwineFormat format) {
     if (converted == null) return null;
     out.write(_variables(converted));
   }
-  return out.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+  var result = out.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (format != TwineFormat.harlowe) result = _visitedAsTest(result);
+  return _unbracketed(result);
+}
+
+/// SugarCube's `visited("P")` counts, and a count of 0 is false: used as a
+/// test (compared with nothing), it's our `visited("P")`.
+String _visitedAsTest(String text) => text.replaceAllMapped(
+  RegExp(
+    r'(?<![=≠<>≤≥+\-*/%]\s*)visits\(("[^"]*")\)'
+    r'(?!\s*([=≠<>≤≥+\-*/%]|(is|gt|gte|lt|lte|eq|neq)\b))',
+  ),
+  (m) => 'visited(${m.group(1)})',
+);
+
+/// [text] without brackets around all of it.
+String _unbracketed(String text) {
+  if (!text.startsWith('(') || !text.endsWith(')')) return text;
+  var depth = 0;
+  var quoted = false;
+  for (var i = 0; i < text.length; i++) {
+    if (text[i] == '"') quoted = !quoted;
+    if (quoted) continue;
+    if (text[i] == '(') depth++;
+    if (text[i] == ')') depth--;
+    // Closed before the end: the brackets don't hold all of it.
+    if (depth == 0 && i < text.length - 1) return text;
+  }
+  return text.substring(1, text.length - 1).trim();
 }
 
 String? _sugarCubeCode(String code) => code
@@ -279,6 +307,10 @@ String? _and(Iterable<String?> parts) {
     for (final p in kept) RegExp(r'\b(and|or)\b').hasMatch(p) ? '($p)' : p,
   ].join(' and ');
 }
+
+/// The condition an `<<else>>` (or `(else:)`) after jumps tested on
+/// [earlier] gets: what the reader writes, so the import can tell it.
+String? twineOtherwise(Iterable<String> earlier) => _and(earlier.map(_not));
 
 String _not(String condition) => RegExp(r'\s').hasMatch(condition.trim())
     ? 'not ($condition)'

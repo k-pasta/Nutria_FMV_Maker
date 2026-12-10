@@ -48,6 +48,9 @@ python tool/add_l10n.py strings.json
 # The sample projects in ../samples and their media (needs FFmpeg; see samples/README.md)
 dart run tool/make_samples.dart
 
+# The README's and website's screenshots (real fonts), into ../docs/screenshots:
+flutter test integration_test/screenshots_test.dart -d windows
+
 # Frame timings on a generated 300-node project, profile mode, both themes:
 flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --target=integration_test/drag_performance_test.dart
 # results: build/integration_response_data.json
@@ -191,7 +194,7 @@ lib/
 ### Twine import (File > Import a Twine Story, beta)
 - `core/import/twine/`: `readTwineStory` reads Twee (3 and older) or the HTML Twine publishes; `readPassageScript` reads a SugarCube or Harlowe passage (sets, links with their conditions and setters, jumps, prose, what it can't read); `importTwineStory` makes the nodes and `withTwineImport` adds them (one undo step, `GraphEditor.importTwine`).
 - A passage is a video node named after it: two or more links (or a conditional one) make a branched node, one a simple node. Its prose and what wasn't understood go into an attached comment. Its changes are Math nodes in front of it, its conditional jumps Compare nodes; setter links put Math nodes between the answer and the target. StoryInit (SugarCube) and `startup` passages (Harlowe) give the variables' starting values.
-- `convertTwineExpression` turns Twine's expressions into ours (`$x.includes("a")` → `x contains "a"`, `(round: x)` → `round(x)`, SugarCube's `visited` → `visits`); `null` when there's no equivalent. Fixtures are in `test/core/twine/`.
+- `convertTwineExpression` turns Twine's expressions into ours (`$x.includes("a")` → `x contains "a"`, `(round: x)` → `round(x)`, SugarCube's `visited("P")` → `visits("P")` when compared, `visited("P")` when tested alone); `null` when there's no equivalent. Fixtures are in `test/core/twine/`.
 
 ### Games (Export > A game for Windows)
 - The Player's runtime folder is copied next to the story's bundle (`story.fmvpack`), its program renamed after the story (`gameFileName`). The Player plays a bundle found next to it, and has no "Open a story" button then.

@@ -195,6 +195,8 @@ TwineImport importTwineStory(
   // the video node whose comment notes a missing one).
   final pending = <(PortRef, String, String)>[];
   final comments = <String, List<String>>{};
+  // Passage nodes nothing leads out of but tested jumps (see `otherwise`).
+  final routers = <String>{};
   var notes = 0;
 
   /// Math nodes for [sets], one after the other: (first, last), or `null`.
@@ -248,6 +250,17 @@ TwineImport importTwineStory(
       for (final j in jumps)
         if (j.condition != null && j != direct) j,
     ];
+    // An <<else>> jump after the others: the last test's False leads
+    // there, so the passage itself is only a way through.
+    TwineExit? otherwise;
+    if (direct == null &&
+        tested.length > 1 &&
+        tested.last.condition ==
+            twineOtherwise([
+              for (final j in tested.take(tested.length - 1)) j.condition!,
+            ])) {
+      otherwise = tested.removeLast();
+    }
     final links = direct == null
         ? script.exits.where((e) => !e.isJump).toList()
         : const <TwineExit>[];
@@ -277,7 +290,10 @@ TwineImport importTwineStory(
       lastPort = PortRef(nodeId: compare, port: kFalsePortKey);
       previous = compare;
     }
-    if (previous != null) {
+    if (otherwise != null) {
+      pending.add((lastPort, otherwise.target, id));
+      if (links.isEmpty) routers.add(id);
+    } else if (previous != null) {
       edges.add(Edge(from: lastPort, to: PortRef.input(id)));
     }
     entries[place.name] = entry ?? id;
@@ -335,9 +351,22 @@ TwineImport importTwineStory(
     edges.add(Edge(from: from, to: PortRef.input(to)));
   }
 
+  // ---- passages that only send elsewhere, with nothing to show: no node
+  for (final place in places) {
+    final id = videoIds[place.name]!;
+    if (routers.contains(id) &&
+        scripts[place.name]!.prose.toString().trim().isEmpty &&
+        (comments[id]?.isEmpty ?? true) &&
+        !edges.any((e) => e.to.nodeId == id)) {
+      nodes.remove(id);
+      comments.remove(id);
+    }
+  }
+
   // ---- comments: the prose, then what wasn't imported
   for (final place in places) {
     final id = videoIds[place.name]!;
+    if (!nodes.containsKey(id)) continue;
     final prose = scripts[place.name]!.prose
         .toString()
         .replaceAll(RegExp(r'[ \t]+\n'), '\n')

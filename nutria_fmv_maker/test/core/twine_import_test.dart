@@ -163,12 +163,57 @@ void main() {
     );
     expect(sc(r'$inv.length > 2'), 'count(inv) > 2');
     expect(sc(r'visited("Cave") > 0'), 'visits("Cave") > 0');
+    expect(
+      sc(r'visited("Cave") && !visited("Pit")'),
+      'visited("Cave") and not visited("Pit")',
+      reason: 'a count tested alone is true when it isn\'t 0',
+    );
+    expect(sc(r'$inv.includes("key")'), 'inv contains "key"');
     expect(sc(r'_tmp is 2'), 'temp_tmp is 2');
     expect(h(r"$inv's length is 3"), 'count(inv) is 3');
     expect(h(r'(history:) contains "Cave"'), 'visited("Cave")');
     expect(h(r'(random: 1, 6) > 3'), 'random(1, 6) > 3');
     expect(h(r'(datamap: "a", 1)'), isNull, reason: 'no equivalent');
     expect(twineVariableName('is'), 'is_');
+  });
+
+  test('<<if>><<goto>><<else>><<goto>>: one Compare node, and no empty '
+      'video node for the passage', () {
+    final story = readTwineStory(r'''
+:: StoryData
+{"format": "SugarCube", "start": "Door"}
+
+:: Door
+[[Knock|Gate]]
+
+:: Gate
+<<if $key>><<goto "Inside">><<else>><<goto "Outside">><</if>>
+
+:: Inside
+In.
+
+:: Outside
+Out.
+''')!;
+    final import = importTwineStory(story, newId: sequentialIds(), text: text);
+    final compares = import.nodes.whereType<CompareNode>().toList();
+    expect(compares, hasLength(1));
+    expect(compares.single.expression, 'key');
+    String targetOf(String port) => import.edges
+        .singleWhere(
+          (e) => e.from == PortRef(nodeId: compares.single.id, port: port),
+        )
+        .to
+        .nodeId;
+    expect(
+      import.nodes.firstWhere((n) => n.id == targetOf(kTruePortKey)).name,
+      'Inside',
+    );
+    expect(
+      import.nodes.firstWhere((n) => n.id == targetOf(kFalsePortKey)).name,
+      'Outside',
+    );
+    expect(import.nodes.where((n) => n.name == 'Gate'), isEmpty);
   });
 
   test('an import into a project with nodes goes below them, and keeps '

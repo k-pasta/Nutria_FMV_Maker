@@ -4,6 +4,15 @@
 
 Website, downloads and documentation: **[nutria.rigascg.com](https://nutria.rigascg.com)**
 
+![The story graph: videos are nodes, the connections between them are the paths through the story](docs/screenshots/story-graph.png)
+
+| | |
+| --- | --- |
+| ![The answer screen designer, over the video of the selected node](docs/screenshots/answer-designer.png) | ![The main menu, designed with the story's own picture](docs/screenshots/menu-designer.png) |
+| **Design the screens** the viewer sees: answers, menus, settings, saves and credits, with styles of your own. | **Menus that match the story**: backgrounds, fonts, colors and layouts. |
+| ![Variables, a condition on an answer and a Compare node](docs/screenshots/conditions.png) | ![A Twine story imported: passages became video nodes, links answers](docs/screenshots/twine-import.png) |
+| **Variables without code**: conditions are rows (variable · sign · value), or text when you need more. | **Import a Twine story (beta)**: plan it in Twine, then turn it into an interactive movie. |
+
 **This is an alpha.** Things can break and change. Keep backups: a newer alpha may not open projects exactly as you left them, and an older one can't open newer projects.
 
 ## Install

@@ -1856,3 +1856,29 @@ Plan agreed on 2026-12-10 (review in the conversation); built in phases.
   before; it's a first draft for the author to rearrange.
 - A passage linking straight to itself isn't connected (a line can't
   loop on one node); through a Math node it is.
+
+## 0.2-alpha release (2026-12-10)
+- Released as 0.2-alpha, the first published build (pubspecs 0.2.0+2,
+  `kAppVersion` 0.2). The Player's lock points at the Maker's c9cbea5,
+  so it reads Number, lists, functions and Twine syntax.
+- Built here for Windows, not by the Release workflow: that workflow
+  is still only on the local `release-workflows` branches, because
+  k-pasta's token has no "workflow" scope. The zips are packed the way
+  the workflow would (folder, THIRD_PARTY_NOTICES.txt, checksums) and
+  put in **draft** prereleases (`v0.2-alpha`, Player first) for the
+  author to publish. No Linux build this time; the notes say so.
+
+## Screenshots, and two Twine import fixes (2026-12-10)
+- The README's and website's screenshots come from
+  `integration_test/screenshots_test.dart`: the real app (real fonts),
+  a made-up story ("The Lighthouse") whose videos are painted landscapes,
+  each window drawn to a PNG through a RepaintBoundary. Rerun it when the
+  look changes; the pictures are in `docs/screenshots/`.
+- Found while making them: SugarCube's `visited("P")` alone, as a test,
+  became `visits("P")`, a number, so the answer showed a problem. A count
+  compared with nothing is now `visited("P")`; compared, it stays
+  `visits`. Brackets around a whole condition are dropped.
+- `<<if>><<goto "A">><<else>><<goto "B">><</if>>` made two Compare nodes
+  (the second testing `not (…)`) and an empty video node nothing reached.
+  The `<<else>>` jump is now the first Compare's False, and a passage
+  with no prose, no links and nothing left over gets no node.
