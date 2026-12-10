@@ -381,7 +381,7 @@ final class DesignerBackdropNotifierProvider
 }
 
 String _$designerBackdropNotifierHash() =>
-    r'ded743824a12688f3f95c51af991537b905118f9';
+    r'6a817d2a1325f803b366d7ed04c749de11a3d050';
 
 abstract class _$DesignerBackdropNotifier
     extends $Notifier<DesignerBackdropState> {
@@ -402,28 +402,33 @@ abstract class _$DesignerBackdropNotifier
   }
 }
 
-/// The branched video node the designer previews with: the last one
-/// selected on the story graph (alone), while it exists. Its video plays
-/// behind the answers, and its settings, question and answers are used.
+/// The branched video node the designer previews with: the one selected on
+/// the story graph (alone). Its settings, question and answers are used.
+/// Read from the selection as it is, so it's right however the designer
+/// was reached.
 
-@ProviderFor(PreviewNode)
+@ProviderFor(previewNode)
 final previewNodeProvider = PreviewNodeProvider._();
 
-/// The branched video node the designer previews with: the last one
-/// selected on the story graph (alone), while it exists. Its video plays
-/// behind the answers, and its settings, question and answers are used.
+/// The branched video node the designer previews with: the one selected on
+/// the story graph (alone). Its settings, question and answers are used.
+/// Read from the selection as it is, so it's right however the designer
+/// was reached.
+
 final class PreviewNodeProvider
-    extends $NotifierProvider<PreviewNode, String?> {
-  /// The branched video node the designer previews with: the last one
-  /// selected on the story graph (alone), while it exists. Its video plays
-  /// behind the answers, and its settings, question and answers are used.
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  /// The branched video node the designer previews with: the one selected on
+  /// the story graph (alone). Its settings, question and answers are used.
+  /// Read from the selection as it is, so it's right however the designer
+  /// was reached.
   PreviewNodeProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'previewNodeProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -433,7 +438,13 @@ final class PreviewNodeProvider
 
   @$internal
   @override
-  PreviewNode create() => PreviewNode();
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    return previewNode(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(String? value) {
@@ -444,29 +455,113 @@ final class PreviewNodeProvider
   }
 }
 
-String _$previewNodeHash() => r'608960fa694125b421cf7979237c915a52ed88c7';
+String _$previewNodeHash() => r'ce01f76308167b656872641ad9649dfc2b86975d';
 
-/// The branched video node the designer previews with: the last one
-/// selected on the story graph (alone), while it exists. Its video plays
-/// behind the answers, and its settings, question and answers are used.
+/// The video shown behind answer screens with the "node" backdrop: that of
+/// the video node (simple or branched) selected on the story graph, alone.
+/// `null` with none: the backdrop is then a solid color.
 
-abstract class _$PreviewNode extends $Notifier<String?> {
-  String? build();
-  @$mustCallSuper
+@ProviderFor(backdropVideo)
+final backdropVideoProvider = BackdropVideoProvider._();
+
+/// The video shown behind answer screens with the "node" backdrop: that of
+/// the video node (simple or branched) selected on the story graph, alone.
+/// `null` with none: the backdrop is then a solid color.
+
+final class BackdropVideoProvider
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  /// The video shown behind answer screens with the "node" backdrop: that of
+  /// the video node (simple or branched) selected on the story graph, alone.
+  /// `null` with none: the backdrop is then a solid color.
+  BackdropVideoProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backdropVideoProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
   @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<String?, String?>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<String?, String?>,
-              String?,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
+  String debugGetCreateSourceHash() => _$backdropVideoHash();
+
+  @$internal
+  @override
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    return backdropVideo(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
   }
 }
+
+String _$backdropVideoHash() => r'2167145f4eca834844354ab2df49198bf3d0b42c';
+
+/// The backdrop shown: the one picked, or a solid color while it isn't
+/// there (no frame taken, no video node selected).
+
+@ProviderFor(shownBackdrop)
+final shownBackdropProvider = ShownBackdropProvider._();
+
+/// The backdrop shown: the one picked, or a solid color while it isn't
+/// there (no frame taken, no video node selected).
+
+final class ShownBackdropProvider
+    extends
+        $FunctionalProvider<
+          DesignerBackdrop,
+          DesignerBackdrop,
+          DesignerBackdrop
+        >
+    with $Provider<DesignerBackdrop> {
+  /// The backdrop shown: the one picked, or a solid color while it isn't
+  /// there (no frame taken, no video node selected).
+  ShownBackdropProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shownBackdropProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shownBackdropHash();
+
+  @$internal
+  @override
+  $ProviderElement<DesignerBackdrop> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DesignerBackdrop create(Ref ref) {
+    return shownBackdrop(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DesignerBackdrop value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DesignerBackdrop>(value),
+    );
+  }
+}
+
+String _$shownBackdropHash() => r'352cc8c8903c73f120dd8dd46eabc99a87520299';
 
 @ProviderFor(PreviewSettingsSourceNotifier)
 final previewSettingsSourceProvider = PreviewSettingsSourceNotifierProvider._();

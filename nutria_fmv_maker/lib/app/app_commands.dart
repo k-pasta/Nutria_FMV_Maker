@@ -10,10 +10,12 @@ import 'package:nutria_fmv_maker/core/document/node.dart';
 import 'package:nutria_fmv_maker/core/protocol/export_plan.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
+import 'package:nutria_fmv_maker/features/about/widgets/about_window.dart';
 import 'package:nutria_fmv_maker/features/canvas/canvas_framing.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
+import 'package:nutria_fmv_maker/features/media_library/widgets/missing_files_window.dart';
 import 'package:nutria_fmv_maker/features/nodes/node_bounds.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/comment_provider.dart';
 import 'package:nutria_fmv_maker/features/nodes/providers/rename_provider.dart';
@@ -31,12 +33,14 @@ import 'package:nutria_fmv_maker/features/selection/providers/selection_provider
 import 'package:nutria_fmv_maker/features/shell/providers/notifications_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
+import 'package:nutria_fmv_maker/features/shell/widgets/notifications_window.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/services/game_runtime.dart';
 import 'package:nutria_fmv_maker/services/project_file_service.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_confirm_dialog.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_modal.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
@@ -68,7 +72,7 @@ class AppCommands {
     if (!await _confirmDiscard()) return;
     if (await _document.open() == FileOutcome.done &&
         _ref.read(missingMediaProvider).isNotEmpty) {
-      _ref.read(overlayProvider.notifier).showModal(AppModal.missingFiles);
+      _showWindow(const MissingFilesWindow());
     }
   });
 
@@ -84,7 +88,7 @@ class AppCommands {
       return;
     }
     if (_ref.read(missingMediaProvider).isNotEmpty) {
-      _ref.read(overlayProvider.notifier).showModal(AppModal.missingFiles);
+      _showWindow(const MissingFilesWindow());
     }
   });
 
@@ -488,8 +492,23 @@ class AppCommands {
 
   // ------------------------------------------------------------------- help
 
-  void showAbout() =>
-      _ref.read(overlayProvider.notifier).showModal(AppModal.about);
+  void showAbout() => _showWindow(const AboutWindow());
+
+  /// The notifications so far (the status bar's right-click menu).
+  void showNotifications() => _showWindow(const NotificationsWindow());
+
+  /// [window] as a dialog, like the others: over a dimmed window that takes
+  /// no clicks (the menus included), closed by Escape, a click outside or
+  /// its close button.
+  void _showWindow(Widget window) => unawaited(
+    showNutriaModal<void>(
+      _context,
+      builder: (context) => NutriaModal(
+        onClose: () => Navigator.of(context).pop(),
+        child: window,
+      ),
+    ),
+  );
 
   Future<void> openDocumentation() => launchUrl(kDocumentationUrl);
 

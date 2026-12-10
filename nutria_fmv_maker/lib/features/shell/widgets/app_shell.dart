@@ -7,12 +7,10 @@ import 'package:nutria_fmv_maker/app/app_commands.dart';
 import 'package:nutria_fmv_maker/app/app_info.dart';
 import 'package:nutria_fmv_maker/app/app_menus.dart';
 import 'package:nutria_fmv_maker/app/app_shortcuts.dart';
-import 'package:nutria_fmv_maker/features/about/widgets/about_window.dart';
 import 'package:nutria_fmv_maker/features/canvas/widgets/canvas_view.dart';
 import 'package:nutria_fmv_maker/features/canvas/widgets/marquee_layer.dart';
 import 'package:nutria_fmv_maker/features/canvas/widgets/noodle_layer.dart';
 import 'package:nutria_fmv_maker/features/media_library/providers/media_library_providers.dart';
-import 'package:nutria_fmv_maker/features/media_library/widgets/missing_files_window.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/node_layer.dart';
 import 'package:nutria_fmv_maker/features/play/providers/play_provider.dart';
 import 'package:nutria_fmv_maker/features/play/widgets/play_layer.dart';
@@ -25,7 +23,6 @@ import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/widgets/docs_area.dart';
-import 'package:nutria_fmv_maker/features/shell/widgets/notifications_window.dart';
 import 'package:nutria_fmv_maker/features/shell/widgets/side_panels.dart';
 import 'package:nutria_fmv_maker/features/shell/widgets/status_bar.dart';
 import 'package:nutria_fmv_maker/features/video_preview/providers/video_preview_provider.dart';
@@ -35,7 +32,6 @@ import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_button.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_menu_bar.dart';
-import 'package:nutria_fmv_maker/ui/widgets/nutria_modal.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_window_buttons.dart';
 
 /// The window layout (menu bar, canvas between the side panels, status bar),
@@ -80,14 +76,15 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.dispose();
   }
 
-  /// When a focused widget goes away (a search list closing, a text field
-  /// removed), Flutter hands focus to one of the scopes around it. Which
-  /// one depends on where the widget was: this page's scope, the
-  /// Navigator's (for lists drawn in the overlay), or the root. All of them
-  /// sit above the shortcuts, so keys would stop reaching them. So: whenever
-  /// focus is nowhere, or on anything enclosing this shell, and this page
-  /// is the one on top, the shell takes it back. Dialogs are routes of their
-  /// own, so they keep their focus.
+  /// When a focused widget is left or goes away (a field clicked out of, a
+  /// search list closing), Flutter hands focus to one of the scopes around
+  /// it. Which one depends on where the widget was: its Tab area (a node, a
+  /// panel), this page's scope, the Navigator's (for lists drawn in the
+  /// overlay), or the root. Those above the shell would keep keys from the
+  /// shortcuts; a Tab area would send the next Tab back into its fields.
+  /// So: whenever focus is nowhere, on a scope, or on anything enclosing
+  /// this shell, and this page is the one on top, the shell takes it back.
+  /// Dialogs are routes of their own, so they keep their focus.
   void _reclaimFocus() {
     if (!_focusFellBack()) return;
     // After the frame: focus can pass through a scope on its way to a
@@ -101,7 +98,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     final primary = FocusManager.instance.primaryFocus;
     if (primary == _shellFocus) return false;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
-    return primary == null || _shellFocus.ancestors.contains(primary);
+    // A scope holding focus itself has nothing in it focused: a field of a
+    // Tab area (`NutriaTabArea`) was left, so Tab would go back into it.
+    return primary == null ||
+        primary is FocusScopeNode ||
+        _shellFocus.ancestors.contains(primary);
   }
 
   @override
@@ -178,7 +179,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                             _ViewSwitch(),
                             _LogoTail(),
                             _Dimmer(),
-                            _ModalLayer(),
                           ],
                         ),
                       ),
@@ -298,8 +298,8 @@ class _LogoTail extends StatelessWidget {
   }
 }
 
-/// Darkens the editor while a menu or dialog is open. Clicking it closes the
-/// dialog.
+/// Darkens the editor, and keeps clicks from it, while a menu of the menu
+/// bar is open. (Dialogs are routes with their own barrier.)
 class _Dimmer extends ConsumerWidget {
   const _Dimmer();
 
@@ -309,32 +309,10 @@ class _Dimmer extends ConsumerWidget {
     if (!blocks) return const SizedBox.shrink();
     return Positioned.fill(
       child: GestureDetector(
-        onTap: ref.read(overlayProvider.notifier).closeModal,
+        behavior: HitTestBehavior.opaque,
         child: ColoredBox(color: context.appTheme.cDimmer),
       ),
     );
-  }
-}
-
-class _ModalLayer extends ConsumerWidget {
-  const _ModalLayer();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final modal = ref.watch(overlayProvider.select((o) => o.modal));
-    final close = ref.read(overlayProvider.notifier).closeModal;
-    return switch (modal) {
-      null => const SizedBox.shrink(),
-      AppModal.about => NutriaModal(onClose: close, child: const AboutWindow()),
-      AppModal.notifications => NutriaModal(
-        onClose: close,
-        child: const NotificationsWindow(),
-      ),
-      AppModal.missingFiles => NutriaModal(
-        onClose: close,
-        child: const MissingFilesWindow(),
-      ),
-    };
   }
 }
 

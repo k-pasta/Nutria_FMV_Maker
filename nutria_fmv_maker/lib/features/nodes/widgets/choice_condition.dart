@@ -16,6 +16,7 @@ import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/theme/app_theme.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_context_menu.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_tab_area.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_text_field.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_tooltip.dart';
 
@@ -73,10 +74,12 @@ class ChoiceConditionView extends ConsumerWidget {
         children: [
           SizedBox(
             width: kConditionWidth,
-            child: _ConditionCard(
-              nodeId: nodeId,
-              choice: choice!,
-              swatch: theme.swatch(kLogicNodeSwatch),
+            child: NutriaTabArea(
+              child: _ConditionCard(
+                nodeId: nodeId,
+                choice: choice!,
+                swatch: theme.swatch(kLogicNodeSwatch),
+              ),
             ),
           ),
           Expanded(

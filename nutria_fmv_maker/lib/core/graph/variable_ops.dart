@@ -35,8 +35,11 @@ extension VariableOps on ProjectDocument {
   ProjectDocument renameVariable(String id, String name) =>
       updateVariable(id, (v) => v.copyWith(name: name));
 
-  ProjectDocument setVariableType(String id, VariableType type) =>
-      updateVariable(id, (v) => v.withType(type));
+  ProjectDocument setVariableType(
+    String id,
+    VariableType type, {
+    VariableMemory memory = kNoVariableMemory,
+  }) => updateVariable(id, (v) => v.withType(type, memory: memory));
 
   /// Names shown as errors: used by more than one variable, or not a valid
   /// name (see [Variable.namePattern]; e.g. empty, or from an older project).

@@ -146,6 +146,7 @@ lib/
   - The stage draws with the shared `ScreenView` (`fmvScreenOf` converts a design, `designerContent` gives sample content); `decorate` adds selection and dragging. Element ids are unique across screens, so element ops (`screen_ops.dart`) find the screen themselves.
   - Element positions and sizes are fractions of the screen; style sizes are fractions of its height.
   - `selectedScreenProvider`, `selectedScreenStyleProvider`, `choiceScenarioProvider` (the preview's answer count, long answers, question) and `designerBackdropProvider` (what's shown behind answer screens) are editor-only.
+  - The backdrop defaults to the video of the node selected on the story graph (`backdropVideoProvider`); `shownBackdropProvider` falls back to a solid color while there's none. `previewNodeProvider` is read from the selection as it is (the single selected branched node), not tracked by a listener.
 
 ### Playback (`packages/nutria_fmv_playback`)
 - `PlaythroughNotifier` is the `VideoListener` of the video engine.
@@ -204,7 +205,8 @@ lib/
   - `NutriaButton` (give icon-only buttons a `tooltip`; a test checks this) and `NutriaTextField`
   - `NutriaNumberField` (arrows, typing, and dragging its middle sideways; accepts a comma as decimal point; a drag is one undo step via `GraphEditor.beginValueDrag`/`endValueDrag`) and `NutriaSettingRow` (`options` gives a right-click menu of all values)
   - `NutriaContextMenuArea`, `showNutriaChoiceDialog`, and others
-  - Dialogs go through `showNutriaModal` (a click outside closes them; a `Dialog` would swallow that click).
+  - Dialogs go through `showNutriaModal` (a click outside closes them; a `Dialog` would swallow that click). About, Notifications and Missing files too (`AppCommands._showWindow`): as routes they block the menu bar and close on Escape. There's no in-window modal layer.
+  - `NutriaTabArea` (a `FocusScope`) keeps Tab inside one area: each node, each answer condition card, each side panel.
 - **Help links:** each area of the window (menu bar, story graph, screen designer, both inspectors, each left-panel section, status bar) is a `DocsArea` with its `DocPage` (`app/app_info.dart`): every right-click menu in it ends with "Help: <area>", and empty space offers just that (`NutriaMenuExtras`). The pages are in the website repository (`../website`, `docs/docs/`); a new page there needs its path in `DocPage`.
   - For a setting in any panel, use the rows in `features/project_settings/widgets/setting_rows.dart` (`ChoiceRow`, `SwitchRow`, `NumberRow`, `SearchRow`, `SpacedRows`), which bring the right-click list, undo sessions and override look; the designer's `FractionRow` and `SecondsRow` build on them.
 - **Shortcuts:** all commands go through `AppCommands`. The key table is in `app_shortcuts.dart`; the menus show the same activators.

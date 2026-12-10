@@ -1154,7 +1154,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenBackdrop => 'Behind';
 
   @override
-  String get screenBackdropNone => 'Nothing';
+  String get screenBackdropNone => 'Solid color';
 
   @override
   String get screenBackdropFrame => 'Video player\'s frame';
@@ -1164,7 +1164,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'open the designer while the video player shows a video';
 
   @override
-  String get screenBackdropNodeMissing => 'select a branched video node first';
+  String get screenBackdropNodeMissing =>
+      'select a video node on the story graph first';
 
   @override
   String get screenOverlayNote =>

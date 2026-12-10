@@ -61,11 +61,12 @@ void main() {
         c.read(projectDocumentProvider).nodes[id] as ChangeVariableNode;
     expect(node.value, 'coins');
 
-    // With nothing left to complete, Tab moves on.
+    // With nothing left to complete, Tab moves on to the node's next
+    // field; it has no other, and Tab stays in the node, so it's this one.
     expect(editable.focusNode.hasFocus, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(editable.focusNode.hasFocus, isFalse);
+    expect(editable.focusNode.hasFocus, isTrue);
     expect(
       (c.read(projectDocumentProvider).nodes[id] as ChangeVariableNode).value,
       'coins',

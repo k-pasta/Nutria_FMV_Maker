@@ -2179,7 +2179,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenBackdropNone.
   ///
   /// In en, this message translates to:
-  /// **'Nothing'**
+  /// **'Solid color'**
   String get screenBackdropNone;
 
   /// No description provided for @screenBackdropFrame.
@@ -2197,7 +2197,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenBackdropNodeMissing.
   ///
   /// In en, this message translates to:
-  /// **'select a branched video node first'**
+  /// **'select a video node on the story graph first'**
   String get screenBackdropNodeMissing;
 
   /// No description provided for @screenOverlayNote.

@@ -5,10 +5,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'overlay_provider.freezed.dart';
 part 'overlay_provider.g.dart';
 
-/// Modal dialogs the app can show.
-enum AppModal { about, notifications, missingFiles }
-
-/// What is open over the editor: the menu bar, a context menu, a dialog.
+/// What is open over the editor: a menu of the menu bar, a context menu.
+/// (Dialogs are routes: they block the editor themselves.)
 @freezed
 abstract class ShellOverlays with _$ShellOverlays {
   const ShellOverlays._();
@@ -16,11 +14,10 @@ abstract class ShellOverlays with _$ShellOverlays {
   const factory ShellOverlays({
     @Default(false) bool menuOpen,
     @Default(false) bool contextMenuOpen,
-    AppModal? modal,
   }) = _ShellOverlays;
 
   /// Whether the canvas should be dimmed and ignore input.
-  bool get blocksCanvas => menuOpen || modal != null;
+  bool get blocksCanvas => menuOpen;
 }
 
 /// Tracks [ShellOverlays], e.g. so canvas shortcuts pause while a menu is
@@ -47,7 +44,4 @@ class OverlayNotifier extends _$OverlayNotifier {
       state = state.copyWith(contextMenuOpen: open);
     }
   }
-
-  void showModal(AppModal modal) => state = state.copyWith(modal: modal);
-  void closeModal() => state = state.copyWith(modal: null);
 }

@@ -1160,7 +1160,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screenBackdrop => 'Από πίσω';
 
   @override
-  String get screenBackdropNone => 'Τίποτα';
+  String get screenBackdropNone => 'Μονόχρωμο φόντο';
 
   @override
   String get screenBackdropFrame => 'Καρέ του προβολέα';
@@ -1171,7 +1171,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get screenBackdropNodeMissing =>
-      'επιλέξτε πρώτα έναν κόμβο βίντεο με επιλογές';
+      'επιλέξτε πρώτα έναν κόμβο βίντεο στο γράφημα της ιστορίας';
 
   @override
   String get screenOverlayNote =>

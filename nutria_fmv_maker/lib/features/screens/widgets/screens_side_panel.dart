@@ -97,7 +97,7 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
       };
       return _ListEntry(
         label: screenLabel(s, t),
-        detail: used ? '${s.elements.length}' : t.screenNotUsed,
+        detail: used ? null : t.screenNotUsed,
         selected: s.id == screen.id,
         renaming: _renaming == ('screen', s.id),
         renameHint: t.screenNameHint,
@@ -148,7 +148,12 @@ class _ScreenListsState extends ConsumerState<ScreenLists> {
 
     Widget styleEntry(ScreenStyle style) => _ListEntry(
       label: style.name,
-      detail: t.screenStyleUses(doc.usesOfStyle(style.id)),
+      // How many elements of the screen on the stage use it; nothing for
+      // none.
+      detail: switch (doc.usesOfStyle(style.id, onScreen: screen.id)) {
+        0 => null,
+        final n => '$n',
+      },
       selected: style.id == (elementStyle ?? selectedStyle),
       renaming: _renaming == ('style', style.id),
       renameHint: t.screenRenameHint,
@@ -297,7 +302,9 @@ class _ListEntry extends StatefulWidget {
   });
 
   final String label;
-  final String detail;
+
+  /// Faint text at the end (none if `null`).
+  final String? detail;
   final bool selected;
   final VoidCallback onTap;
   final bool renaming;
@@ -378,11 +385,12 @@ class _ListEntryState extends State<_ListEntry> {
                         : NutriaTextState.normal,
                   ),
                 ),
-                NutriaText(
-                  text: widget.detail,
-                  state: NutriaTextState.inactive,
-                  sizeMultiplier: 0.85,
-                ),
+                if (widget.detail case final detail?)
+                  NutriaText(
+                    text: detail,
+                    state: NutriaTextState.inactive,
+                    sizeMultiplier: 0.85,
+                  ),
               ],
             ),
           ),

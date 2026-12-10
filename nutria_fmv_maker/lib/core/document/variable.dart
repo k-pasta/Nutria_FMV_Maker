@@ -7,6 +7,19 @@ part 'variable.g.dart';
 /// The kinds of value a variable holds.
 enum VariableType { boolean, integer, decimal, string }
 
+/// The starting text of a variable that becomes text with none to restore.
+const kDefaultVariableText = 'Value';
+
+/// What a variable held as each kind of value before its type changed, so
+/// changing back restores it. Editor-only, never saved.
+typedef VariableMemory = ({bool? boolean, String? text, double? number});
+
+const VariableMemory kNoVariableMemory = (
+  boolean: null,
+  text: null,
+  number: null,
+);
+
 /// A named value with its starting value. Saved in the project; not yet
 /// exported to the Player.
 @Freezed(unionKey: 'type')
@@ -154,34 +167,69 @@ sealed class Variable with _$Variable {
     DecimalVariable(:final initial) => initial,
   };
 
-  /// This variable as [type], keeping the value as well as it can: numbers
-  /// become true unless 0, true becomes 1, decimals round to integers. The
-  /// limits are dropped.
-  Variable withType(VariableType type) {
+  /// This variable as [type]. Whole numbers and decimals convert into each
+  /// other (decimals round), as does text that is a number. True/false and
+  /// text aren't made from other kinds (true would become 1, then "1.0"):
+  /// they take what [memory] remembers of the variable, or false and
+  /// [kDefaultVariableText]; numbers made from them take the remembered
+  /// number, or 0. The limits are dropped.
+  Variable withType(
+    VariableType type, {
+    VariableMemory memory = kNoVariableMemory,
+  }) {
     if (type == this.type) return this;
+    final number =
+        switch (this) {
+          IntVariable() || DecimalVariable() => _number,
+          TextVariable(:final initial) => double.tryParse(
+            initial.trim().replaceAll(',', '.'),
+          ),
+          BoolVariable() => null,
+        } ??
+        memory.number ??
+        0;
     return switch (type) {
       VariableType.boolean => Variable.boolean(
         id: id,
         name: name,
-        initial: _number != 0,
+        initial: memory.boolean ?? false,
       ),
       VariableType.integer => Variable.integer(
         id: id,
         name: name,
-        initial: _number.round(),
+        initial: number.round(),
       ),
       VariableType.decimal => Variable.decimal(
         id: id,
         name: name,
-        initial: _number,
+        initial: number,
       ),
       VariableType.string => Variable.string(
         id: id,
         name: name,
-        initial: initialText,
+        initial: memory.text ?? kDefaultVariableText,
       ),
     };
   }
+
+  /// [memory] with this variable's starting value remembered as its kind.
+  VariableMemory remembered(VariableMemory memory) => switch (this) {
+    BoolVariable(:final initial) => (
+      boolean: initial,
+      text: memory.text,
+      number: memory.number,
+    ),
+    TextVariable(:final initial) => (
+      boolean: memory.boolean,
+      text: initial,
+      number: memory.number,
+    ),
+    IntVariable() || DecimalVariable() => (
+      boolean: memory.boolean,
+      text: memory.text,
+      number: _number,
+    ),
+  };
 
   /// This variable with the starting value one step up ([direction] 1) or
   /// down (-1), within its limits: whole numbers by 1, decimals by 0.1,

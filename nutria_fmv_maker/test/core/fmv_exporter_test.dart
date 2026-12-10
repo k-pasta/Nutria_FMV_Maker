@@ -182,9 +182,8 @@ void main() {
     // Two nodes called the same can't be told apart.
     doc = doc.renameNode('B', 'Cave');
     export = exportFmv(doc);
-    expect(
-      export.issues.where((i) => i.type == ExportIssueType.invalidLogic),
-      [(type: ExportIssueType.invalidLogic, nodeId: 'A')],
-    );
+    expect(export.issues.where((i) => i.type == ExportIssueType.invalidLogic), [
+      (type: ExportIssueType.invalidLogic, nodeId: 'A'),
+    ]);
   });
 }

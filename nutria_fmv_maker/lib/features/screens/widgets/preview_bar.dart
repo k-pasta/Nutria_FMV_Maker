@@ -169,14 +169,8 @@ class _BackdropPicker extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final backdrop = ref.watch(designerBackdropProvider);
     final notifier = ref.read(designerBackdropProvider.notifier);
-    final hasNode = ref.watch(previewSetupProvider).node != null;
-    // What's shown: the picked one, or nothing while it isn't there.
-    final shown = switch (backdrop.kind) {
-      DesignerBackdrop.frame when backdrop.frame == null =>
-        DesignerBackdrop.none,
-      DesignerBackdrop.node when !hasNode => DesignerBackdrop.none,
-      final kind => kind,
-    };
+    final hasNode = ref.watch(backdropVideoProvider) != null;
+    final shown = ref.watch(shownBackdropProvider);
     Widget option(
       DesignerBackdrop kind,
       IconData icon,

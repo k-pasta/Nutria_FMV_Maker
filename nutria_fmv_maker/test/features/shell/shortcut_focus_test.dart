@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart'
 import 'package:material_ui/material_ui.dart' show TextField;
 import 'package:nutria_fmv_maker/core/document/position.dart';
 import 'package:nutria_fmv_maker/features/canvas/providers/canvas_view_provider.dart';
+import 'package:nutria_fmv_maker/features/nodes/widgets/node_frame.dart';
 import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/features/variables/providers/variable_editor.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_modal.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_search_menu.dart';
 
 import '../app_tester.dart';
@@ -199,5 +201,66 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     await expectShortcutsWork(tester, c, after: 'the File menu');
+  });
+
+  testWidgets('Tab goes round the fields of one node, never out of it', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    final id = c
+        .read(graphEditorProvider)
+        .addVideoNode(
+          const Position(-100, -300),
+          type: DefaultNodeType.branchedVideo,
+        );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.ancestor(
+        of: find.text('Option 1'),
+        matching: find.byType(TextField),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final node = find.byWidgetPredicate(
+      (w) => w is NodeFrame && w.node.id == id,
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: node,
+          matching: find.byWidgetPredicate(
+            (w) => w is EditableText && w.focusNode.hasFocus,
+          ),
+        ),
+        findsOneWidget,
+        reason: 'Tab $i left the node',
+      );
+    }
+    // Clicking away still gives the keys back to the shortcuts.
+    await tester.tapAt(const Offset(800, 800));
+    await tester.pumpAndSettle();
+    await expectShortcutsWork(tester, c, after: 'tabbing in a node');
+  });
+
+  testWidgets('About is a dialog: the menus wait, Escape closes it', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.text('Help'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('About Nutria FMV Maker'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NutriaModal), findsOneWidget);
+
+    await tester.tap(find.text('File'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Open Recent'), findsNothing, reason: 'no menu opened');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(NutriaModal), findsNothing);
+    await expectShortcutsWork(tester, c, after: 'closing About');
   });
 }

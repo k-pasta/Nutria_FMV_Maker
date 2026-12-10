@@ -47,7 +47,7 @@ final class OverlayNotifierProvider
   }
 }
 
-String _$overlayNotifierHash() => r'7a98428a5fe1bb1db85aac20120b4ef2d066b41d';
+String _$overlayNotifierHash() => r'7ce139754366a1fb84b686d2ede584fbaa28c8fd';
 
 /// Tracks [ShellOverlays], e.g. so canvas shortcuts pause while a menu is
 /// open.

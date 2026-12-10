@@ -271,9 +271,8 @@ class _ChoicePlaybackState extends ConsumerState<ChoicePlayback>
     final doc = ref.watch(projectDocumentProvider);
     final screen = ref.watch(designedScreenProvider);
     final setup = ref.watch(previewSetupProvider);
-    final backdrop = ref.watch(designerBackdropProvider).kind;
-    final videoPath = backdrop == DesignerBackdrop.node
-        ? doc.mediaById(setup.node?.videoId)?.path
+    final videoPath = ref.watch(shownBackdropProvider) == DesignerBackdrop.node
+        ? doc.mediaById(ref.watch(backdropVideoProvider))?.path
         : null;
     _useVideo(videoPath);
     final base = designerContent(

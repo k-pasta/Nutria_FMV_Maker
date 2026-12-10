@@ -735,10 +735,12 @@ extension ScreenOps on ProjectDocument {
     );
   }
 
-  /// How many elements, on every screen, use style [id].
-  int usesOfStyle(String id) => [
+  /// How many elements use style [id]: on every screen, or only on
+  /// screen [onScreen].
+  int usesOfStyle(String id, {String? onScreen}) => [
     for (final s in screens)
-      for (final e in s.elements)
-        if (styleOf(e).id == id) e,
+      if (onScreen == null || s.id == onScreen)
+        for (final e in s.elements)
+          if (styleOf(e).id == id) e,
   ].length;
 }

@@ -11,6 +11,7 @@ import 'package:nutria_fmv_maker/features/shell/widgets/left_panel.dart';
 import 'package:nutria_fmv_maker/features/video_preview/widgets/video_preview_panel.dart';
 import 'package:nutria_fmv_maker/l10n/generated/app_localizations.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_split_view.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_tab_area.dart';
 
 PanelSide _side(SplitSide side) =>
     side == SplitSide.left ? PanelSide.left : PanelSide.right;
@@ -35,17 +36,20 @@ class SidePanels extends ConsumerWidget {
       onDividerDragEnd: (side) => panels.dragEnd(_side(side)),
       onOpenRequested: (side, total) => panels.toggle(_side(side), total),
       onWindowResized: panels.windowResized,
-      left: const LeftPanel(),
+      // Tab stays in a panel, or in the node it's in on the canvas.
+      left: const NutriaTabArea(child: LeftPanel()),
       // The screen designer's inspector: the selected element or style.
-      right: ref.watch(editorViewProvider) == EditorView.screens
-          ? const DocsArea(
-              page: DocPage.designerInspector,
-              child: ScreenPanel(inspector: true),
-            )
-          : const DocsArea(
-              page: DocPage.graphInspector,
-              child: VideoPreviewPanel(),
-            ),
+      right: NutriaTabArea(
+        child: ref.watch(editorViewProvider) == EditorView.screens
+            ? const DocsArea(
+                page: DocPage.designerInspector,
+                child: ScreenPanel(inspector: true),
+              )
+            : const DocsArea(
+                page: DocPage.graphInspector,
+                child: VideoPreviewPanel(),
+              ),
+      ),
     );
   }
 }

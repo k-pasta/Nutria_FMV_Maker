@@ -1727,3 +1727,27 @@ credits screen; the timer's own style; images on screens.
   the File menu; after each, T must still toggle the panel. Three of
   these failed before the fix.
 
+## Twenty-first round: designer lists, dialogs, backdrop, Tab, variable types
+
+- **Designer lists:** no count after screens. A style shows how many
+  elements of the screen on the stage use it, and nothing when none do.
+  The style inspector still gives the project-wide count.
+- **About, Notifications, Missing files** are dialogs like the others:
+  Escape and a click outside close them, and the menu bar can't be used
+  while they're open.
+- **Behind answer screens:** "selected node" is the default. It uses the
+  video of the video node selected on the story graph, whatever the
+  preview takes its settings from, and a simple video node counts too.
+  With none selected, it's a solid color ("Nothing" is now called "Solid
+  color").
+  The preview node used to be tracked by a listener that only started once
+  the designer had been opened, so a node selected before then was missed;
+  that was the "works sometimes" bug.
+- **Tab** stays in its area: a node, a condition card, a side panel. When
+  a field is left, the shell takes focus back (so Tab doesn't jump back
+  into the area, and shortcuts work).
+- **Variable types:** whole numbers and decimals convert into each other.
+  True/false and text restore what the variable last held as that type
+  (this session only), or start at false and "Value". No more "1.0" after
+  cycling the type.
+

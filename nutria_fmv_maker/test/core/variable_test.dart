@@ -13,7 +13,8 @@ void main() {
     const flag = Variable.boolean(id: 'a', name: 'seen', initial: true);
     expect(
       flag.withType(VariableType.integer),
-      const Variable.integer(id: 'a', name: 'seen', initial: 1),
+      const Variable.integer(id: 'a', name: 'seen'),
+      reason: 'true/false makes no number',
     );
     const score = Variable.decimal(id: 'b', name: 'score', initial: 2.6);
     expect(
@@ -22,11 +23,54 @@ void main() {
     );
     expect(
       score.withType(VariableType.boolean),
-      const Variable.boolean(id: 'b', name: 'score', initial: true),
+      const Variable.boolean(id: 'b', name: 'score'),
+      reason: 'numbers make no true/false: false by default',
     );
     expect(
-      const Variable.integer(id: 'c', name: 'n').withType(VariableType.boolean),
-      const Variable.boolean(id: 'c', name: 'n'),
+      score.withType(VariableType.string),
+      const Variable.string(id: 'b', name: 'score', initial: 'Value'),
+      reason: 'not "2.6"',
+    );
+    expect(
+      const Variable.string(
+        id: 'c',
+        name: 'n',
+        initial: '7',
+      ).withType(VariableType.integer),
+      const Variable.integer(id: 'c', name: 'n', initial: 7),
+    );
+  });
+
+  test('true/false, text and numbers come back as they were', () {
+    var v = const Variable.boolean(id: 'a', name: 'x', initial: true);
+    var memory = kNoVariableMemory;
+    Variable to(VariableType type) {
+      memory = v.remembered(memory);
+      return v = v.withType(type, memory: memory);
+    }
+
+    expect(to(VariableType.string), isA<TextVariable>());
+    v = v.withInitialText('hello')!;
+    expect(
+      to(VariableType.decimal),
+      const Variable.decimal(id: 'a', name: 'x'),
+    );
+    v = v.withInitialText('2.5')!;
+    expect(
+      to(VariableType.integer),
+      const Variable.integer(id: 'a', name: 'x', initial: 3),
+    );
+    expect(
+      to(VariableType.boolean),
+      const Variable.boolean(id: 'a', name: 'x', initial: true),
+    );
+    expect(
+      to(VariableType.string),
+      const Variable.string(id: 'a', name: 'x', initial: 'hello'),
+    );
+    expect(
+      to(VariableType.decimal),
+      const Variable.decimal(id: 'a', name: 'x', initial: 3),
     );
   });
 

@@ -16,14 +16,19 @@ void main() {
       .addVariable(const Variable.string(id: 'n', name: 'hero', initial: 'Ann'))
       .addVariable(const Variable.integer(id: 'c', name: 'coins', initial: 2));
 
-  test('changing the type keeps the value as well as it can', () {
+  test('a number becoming text starts as "Value"; text that is a number '
+      'becomes that number', () {
     final asText = doc.setVariableType('c', VariableType.string);
     expect(
       (asText.variables.last as TextVariable).initial,
-      '2',
-      reason: 'the number as text',
+      kDefaultVariableText,
+      reason: 'not the number, which read as "2.0" for decimals',
     );
-    final back = asText.setVariableType('c', VariableType.integer);
+    final typed = asText.updateVariable(
+      'c',
+      (v) => v.withInitialText('2') ?? v,
+    );
+    final back = typed.setVariableType('c', VariableType.integer);
     expect((back.variables.last as IntVariable).initial, 2);
   });
 

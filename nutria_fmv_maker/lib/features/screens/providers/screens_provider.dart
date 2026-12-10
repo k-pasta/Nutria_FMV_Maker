@@ -120,51 +120,67 @@ class CollapsedDesignGroups extends _$CollapsedDesignGroups {
 }
 
 /// What the designer shows behind answer screens, where the Player shows
-/// the video: nothing, the video player's frame (taken when the designer
-/// opens), or the video of the preview node ([PreviewNode]).
+/// the video: a solid color, the video player's frame (taken when the
+/// designer opens), or the video of the node selected on the story graph
+/// ([backdropVideoProvider]), the default.
 enum DesignerBackdrop { none, frame, node }
 
-/// The backdrop and the frame taken. Not saved.
+/// The backdrop picked and the frame taken. Not saved.
 typedef DesignerBackdropState = ({DesignerBackdrop kind, Uint8List? frame});
 
 @Riverpod(keepAlive: true)
 class DesignerBackdropNotifier extends _$DesignerBackdropNotifier {
   @override
-  DesignerBackdropState build() => (kind: DesignerBackdrop.none, frame: null);
+  DesignerBackdropState build() => (kind: DesignerBackdrop.node, frame: null);
 
   void show(DesignerBackdrop kind) => state = (kind: kind, frame: state.frame);
 
-  /// The video player's frame, taken as the designer opens; shown at once
-  /// unless another backdrop was picked.
+  /// The video player's frame, taken as the designer opens.
   void takeFrame(Uint8List? frame) {
     if (frame == null) return;
-    state = (
-      kind: state.kind == DesignerBackdrop.none
-          ? DesignerBackdrop.frame
-          : state.kind,
-      frame: frame,
-    );
+    state = (kind: state.kind, frame: frame);
   }
 }
 
-/// The branched video node the designer previews with: the last one
-/// selected on the story graph (alone), while it exists. Its video plays
-/// behind the answers, and its settings, question and answers are used.
-@Riverpod(keepAlive: true)
-class PreviewNode extends _$PreviewNode {
-  @override
-  String? build() {
-    ref.listen(selectionProvider.select((s) => s.selected), (_, selected) {
-      if (selected.length != 1) return;
-      final id = selected.single;
-      if (ref.read(documentProvider).document.nodes[id] is BranchedVideoNode) {
-        state = id;
-      }
-    });
-    return null;
-  }
+/// The single node selected on the story graph, if it's [T].
+T? _selectedNode<T extends Node>(Ref ref) {
+  final selected = ref.watch(selectionProvider.select((s) => s.selected));
+  if (selected.length != 1) return null;
+  final id = selected.single;
+  return switch (ref.watch(projectDocumentProvider).nodes[id]) {
+    final T node => node,
+    _ => null,
+  };
+}
 
-  void clear() => state = null;
+/// The branched video node the designer previews with: the one selected on
+/// the story graph (alone). Its settings, question and answers are used.
+/// Read from the selection as it is, so it's right however the designer
+/// was reached.
+@riverpod
+String? previewNode(Ref ref) => _selectedNode<BranchedVideoNode>(ref)?.id;
+
+/// The video shown behind answer screens with the "node" backdrop: that of
+/// the video node (simple or branched) selected on the story graph, alone.
+/// `null` with none: the backdrop is then a solid color.
+@riverpod
+String? backdropVideo(Ref ref) => switch (_selectedNode<Node>(ref)) {
+  SimpleVideoNode(:final videoId) ||
+  BranchedVideoNode(:final videoId) => videoId,
+  _ => null,
+};
+
+/// The backdrop shown: the one picked, or a solid color while it isn't
+/// there (no frame taken, no video node selected).
+@riverpod
+DesignerBackdrop shownBackdrop(Ref ref) {
+  final backdrop = ref.watch(designerBackdropProvider);
+  return switch (backdrop.kind) {
+    DesignerBackdrop.frame when backdrop.frame == null => DesignerBackdrop.none,
+    DesignerBackdrop.node when ref.watch(backdropVideoProvider) == null =>
+      DesignerBackdrop.none,
+    final kind => kind,
+  };
 }
 
 /// Where the designer's preview takes its settings when there is no

@@ -1,6 +1,7 @@
 // Bottom bar: project file name on the left, notifications on the right.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nutria_fmv_maker/app/app_commands.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/notifications_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/overlay_provider.dart';
@@ -26,7 +27,7 @@ class StatusBar extends ConsumerWidget {
         NutriaContextMenuItem(
           icon: Icons.notifications,
           label: AppLocalizations.of(context).statusShowNotifications,
-          onSelected: () => overlays.showModal(AppModal.notifications),
+          onSelected: AppCommands(context, ref).showNotifications,
         ),
       ],
       child: Container(

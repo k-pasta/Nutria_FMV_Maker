@@ -33,11 +33,20 @@ class VariableEditor extends DocumentEditor {
     mergeKey: mergeKey,
   );
 
-  /// Changes the type, converting the starting value.
-  void setType(String id, VariableType type) => document.apply(
-    'Change variable type',
-    (d) => d.setVariableType(id, type),
-  );
+  /// What each variable held as other types this session (see
+  /// [VariableMemory]).
+  final _memory = <String, VariableMemory>{};
+
+  /// Changes the type, converting the starting value or restoring what it
+  /// was the last time it had that type.
+  void setType(String id, VariableType type) =>
+      document.apply('Change variable type', (d) {
+        final variable = d.variables.where((v) => v.id == id).firstOrNull;
+        if (variable == null) return d;
+        final memory = variable.remembered(_memory[id] ?? kNoVariableMemory);
+        _memory[id] = memory;
+        return d.setVariableType(id, type, memory: memory);
+      });
 
   /// Sets the starting value from typed [text]. Text that isn't a value of
   /// the variable's type (e.g. half-typed "-") changes nothing.

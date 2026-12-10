@@ -15,18 +15,23 @@ import 'package:nutria_fmv_maker/core/graph/graph_ops.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/protocol/fmv_exporter.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
+import 'package:nutria_fmv_maker/features/media_library/providers/media_editor.dart';
+import 'package:nutria_fmv_maker/features/preferences/providers/preferences_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_provider.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
+import 'package:nutria_fmv_maker/features/project/providers/graph_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screen_editor.dart';
 import 'package:nutria_fmv_maker/features/screens/providers/screens_provider.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_side_panel.dart';
 import 'package:nutria_fmv_maker/features/screens/widgets/screens_view.dart';
+import 'package:nutria_fmv_maker/features/selection/providers/selection_provider.dart';
 import 'package:nutria_fmv_maker/features/shell/providers/panel_layout_provider.dart';
 import 'package:nutria_fmv_maker/ui/widgets/nutria_color_picker.dart';
 import 'package:nutria_fmv_protocol/nutria_fmv_protocol.dart';
 
 import '../../core/fixtures.dart';
 import '../app_tester.dart';
+import '../harness.dart';
 
 List<ScreenElementKind> _kinds(ScreenDesign s) => [
   for (final e in s.elements) e.kind,
@@ -425,6 +430,51 @@ void main() {
       c.read(projectDocumentProvider).screenOf(ScreenKind.menu).elements,
       hasLength(count),
     );
+  });
+
+  test('behind answer screens: the selected video node by default, else a '
+      'solid color, whatever the preview takes its settings from', () async {
+    final h = await Harness.create();
+    final c = h.container;
+    final editor = c.read(graphEditorProvider);
+    final simple = editor.addVideoNode(
+      const Position(0, 0),
+      type: DefaultNodeType.simpleVideo,
+    );
+    final branched = editor.addVideoNode(
+      const Position(400, 0),
+      type: DefaultNodeType.branchedVideo,
+    );
+    final video = c.read(mediaEditorProvider).importFiles([
+      'C:/v/a.mp4',
+    ]).single;
+    editor.setVideo(simple, video);
+    editor.setVideo(branched, video);
+    // Settings from a color's defaults, not from the node.
+    c.read(previewSettingsSourceProvider.notifier).useDefaults(0);
+
+    expect(c.read(designerBackdropProvider).kind, DesignerBackdrop.node);
+    expect(c.read(shownBackdropProvider), DesignerBackdrop.none);
+
+    c.read(selectionProvider.notifier).selectOnly(simple);
+    expect(c.read(backdropVideoProvider), video);
+    expect(c.read(shownBackdropProvider), DesignerBackdrop.node);
+    expect(c.read(previewNodeProvider), isNull, reason: 'not branched');
+
+    c.read(selectionProvider.notifier).selectOnly(branched);
+    expect(c.read(previewNodeProvider), branched);
+
+    c.read(selectionProvider.notifier).clear();
+    expect(c.read(shownBackdropProvider), DesignerBackdrop.none);
+  });
+
+  test('a style counts the elements using it on one screen', () {
+    final doc = ProjectDocument.empty().withRequiredScreens();
+    final menu = doc.screensOf(ScreenKind.menu).single;
+    final total = doc.usesOfStyle('button');
+    final onMenu = doc.usesOfStyle('button', onScreen: menu.id);
+    expect(onMenu, greaterThan(0));
+    expect(onMenu, lessThan(total));
   });
 }
 

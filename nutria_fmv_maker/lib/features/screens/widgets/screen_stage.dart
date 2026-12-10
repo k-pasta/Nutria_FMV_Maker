@@ -26,13 +26,13 @@ class StageBackdrop extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final backdrop = ref.watch(designerBackdropProvider);
-    switch (backdrop.kind) {
+    switch (ref.watch(shownBackdropProvider)) {
       case DesignerBackdrop.frame:
         final frame = backdrop.frame;
         if (frame == null) return const SizedBox.shrink();
         return Image.memory(frame, fit: BoxFit.cover, gaplessPlayback: true);
       case DesignerBackdrop.node:
-        final videoId = ref.watch(previewSetupProvider).node?.videoId;
+        final videoId = ref.watch(backdropVideoProvider);
         final path = ref.watch(
           mediaAssetProvider(videoId ?? '').select((a) => a?.path),
         );

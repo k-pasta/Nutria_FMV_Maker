@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ShellOverlays {
 
- bool get menuOpen; bool get contextMenuOpen; AppModal? get modal;
+ bool get menuOpen; bool get contextMenuOpen;
 /// Create a copy of ShellOverlays
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ShellOverlaysCopyWith<ShellOverlays> get copyWith => _$ShellOverlaysCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ShellOverlays;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShellOverlays&&(identical(other.menuOpen, _this.menuOpen) || other.menuOpen == _this.menuOpen)&&(identical(other.contextMenuOpen, _this.contextMenuOpen) || other.contextMenuOpen == _this.contextMenuOpen)&&(identical(other.modal, _this.modal) || other.modal == _this.modal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShellOverlays&&(identical(other.menuOpen, _this.menuOpen) || other.menuOpen == _this.menuOpen)&&(identical(other.contextMenuOpen, _this.contextMenuOpen) || other.contextMenuOpen == _this.contextMenuOpen));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ShellOverlays;
-  return Object.hash(runtimeType,_this.menuOpen,_this.contextMenuOpen,_this.modal);
+  return Object.hash(runtimeType,_this.menuOpen,_this.contextMenuOpen);
 }
 
 @override
 String toString() {
   final _this = this as ShellOverlays;
-  return 'ShellOverlays(menuOpen: ${_this.menuOpen}, contextMenuOpen: ${_this.contextMenuOpen}, modal: ${_this.modal})';
+  return 'ShellOverlays(menuOpen: ${_this.menuOpen}, contextMenuOpen: ${_this.contextMenuOpen})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ShellOverlaysCopyWith<$Res>  {
   factory $ShellOverlaysCopyWith(ShellOverlays value, $Res Function(ShellOverlays) _then) = _$ShellOverlaysCopyWithImpl;
 @useResult
 $Res call({
- bool menuOpen, bool contextMenuOpen, AppModal? modal
+ bool menuOpen, bool contextMenuOpen
 });
 
 
@@ -68,12 +68,11 @@ class _$ShellOverlaysCopyWithImpl<$Res>
 
 /// Create a copy of ShellOverlays
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? menuOpen = null,Object? contextMenuOpen = null,Object? modal = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? menuOpen = null,Object? contextMenuOpen = null,}) {
   return _then(ShellOverlays(
 menuOpen: null == menuOpen ? _self.menuOpen : menuOpen // ignore: cast_nullable_to_non_nullable
 as bool,contextMenuOpen: null == contextMenuOpen ? _self.contextMenuOpen : contextMenuOpen // ignore: cast_nullable_to_non_nullable
-as bool,modal: freezed == modal ? _self.modal : modal // ignore: cast_nullable_to_non_nullable
-as AppModal?,
+as bool,
   ));
 }
 
@@ -158,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool menuOpen,  bool contextMenuOpen,  AppModal? modal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool menuOpen,  bool contextMenuOpen)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShellOverlays() when $default != null:
-return $default(_that.menuOpen,_that.contextMenuOpen,_that.modal);case _:
+return $default(_that.menuOpen,_that.contextMenuOpen);case _:
   return orElse();
 
 }
@@ -179,10 +178,10 @@ return $default(_that.menuOpen,_that.contextMenuOpen,_that.modal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool menuOpen,  bool contextMenuOpen,  AppModal? modal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool menuOpen,  bool contextMenuOpen)  $default,) {final _that = this;
 switch (_that) {
 case _ShellOverlays():
-return $default(_that.menuOpen,_that.contextMenuOpen,_that.modal);case _:
+return $default(_that.menuOpen,_that.contextMenuOpen);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +198,10 @@ return $default(_that.menuOpen,_that.contextMenuOpen,_that.modal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool menuOpen,  bool contextMenuOpen,  AppModal? modal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool menuOpen,  bool contextMenuOpen)?  $default,) {final _that = this;
 switch (_that) {
 case _ShellOverlays() when $default != null:
-return $default(_that.menuOpen,_that.contextMenuOpen,_that.modal);case _:
+return $default(_that.menuOpen,_that.contextMenuOpen);case _:
   return null;
 
 }
@@ -214,12 +213,11 @@ return $default(_that.menuOpen,_that.contextMenuOpen,_that.modal);case _:
 
 
 class _ShellOverlays extends ShellOverlays {
-  const _ShellOverlays({this.menuOpen = false, this.contextMenuOpen = false, this.modal}): super._();
+  const _ShellOverlays({this.menuOpen = false, this.contextMenuOpen = false}): super._();
   
 
 @override@JsonKey() final  bool menuOpen;
 @override@JsonKey() final  bool contextMenuOpen;
-@override final  AppModal? modal;
 
 /// Create a copy of ShellOverlays
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +229,18 @@ _$ShellOverlaysCopyWith<_ShellOverlays> get copyWith => __$ShellOverlaysCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShellOverlays&&(identical(other.menuOpen, menuOpen) || other.menuOpen == menuOpen)&&(identical(other.contextMenuOpen, contextMenuOpen) || other.contextMenuOpen == contextMenuOpen)&&(identical(other.modal, modal) || other.modal == modal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShellOverlays&&(identical(other.menuOpen, menuOpen) || other.menuOpen == menuOpen)&&(identical(other.contextMenuOpen, contextMenuOpen) || other.contextMenuOpen == contextMenuOpen));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,menuOpen,contextMenuOpen,modal);
+    return Object.hash(runtimeType,menuOpen,contextMenuOpen);
 }
 
 @override
 String toString() {
-    return 'ShellOverlays(menuOpen: $menuOpen, contextMenuOpen: $contextMenuOpen, modal: $modal)';
+    return 'ShellOverlays(menuOpen: $menuOpen, contextMenuOpen: $contextMenuOpen)';
 }
 
 
@@ -253,7 +251,7 @@ abstract mixin class _$ShellOverlaysCopyWith<$Res> implements $ShellOverlaysCopy
   factory _$ShellOverlaysCopyWith(_ShellOverlays value, $Res Function(_ShellOverlays) _then) = __$ShellOverlaysCopyWithImpl;
 @override @useResult
 $Res call({
- bool menuOpen, bool contextMenuOpen, AppModal? modal
+ bool menuOpen, bool contextMenuOpen
 });
 
 
@@ -270,12 +268,11 @@ class __$ShellOverlaysCopyWithImpl<$Res>
 
 /// Create a copy of ShellOverlays
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? menuOpen = null,Object? contextMenuOpen = null,Object? modal = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? menuOpen = null,Object? contextMenuOpen = null,}) {
   return _then(_ShellOverlays(
 menuOpen: null == menuOpen ? _self.menuOpen : menuOpen // ignore: cast_nullable_to_non_nullable
 as bool,contextMenuOpen: null == contextMenuOpen ? _self.contextMenuOpen : contextMenuOpen // ignore: cast_nullable_to_non_nullable
-as bool,modal: freezed == modal ? _self.modal : modal // ignore: cast_nullable_to_non_nullable
-as AppModal?,
+as bool,
   ));
 }
 

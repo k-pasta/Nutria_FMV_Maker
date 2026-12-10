@@ -1160,7 +1160,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get screenBackdrop => 'Derrière';
 
   @override
-  String get screenBackdropNone => 'Rien';
+  String get screenBackdropNone => 'Couleur unie';
 
   @override
   String get screenBackdropFrame => 'Image du lecteur vidéo';
@@ -1171,7 +1171,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get screenBackdropNodeMissing =>
-      'sélectionnez d\'abord un nœud vidéo à choix';
+      'sélectionnez d\'abord un nœud vidéo dans le graphe de l\'histoire';
 
   @override
   String get screenOverlayNote =>

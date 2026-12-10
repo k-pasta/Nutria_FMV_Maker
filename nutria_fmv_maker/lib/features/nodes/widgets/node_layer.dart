@@ -10,6 +10,7 @@ import 'package:nutria_fmv_maker/features/nodes/widgets/choice_condition.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/comment_frame.dart';
 import 'package:nutria_fmv_maker/features/nodes/widgets/node_frame.dart';
 import 'package:nutria_fmv_maker/features/project/providers/document_selectors.dart';
+import 'package:nutria_fmv_maker/ui/widgets/nutria_tab_area.dart';
 
 /// Rebuilds only when nodes are added, removed or reordered (or an answer
 /// gets or loses a condition); each node rebuilds on its own when it
@@ -57,7 +58,7 @@ class _NodeView extends ConsumerStatefulWidget {
 
 class _NodeViewState extends ConsumerState<_NodeView> {
   late final Widget _content = RepaintBoundary(
-    child: _NodeContent(id: widget.id),
+    child: NutriaTabArea(child: _NodeContent(id: widget.id)),
   );
 
   @override
