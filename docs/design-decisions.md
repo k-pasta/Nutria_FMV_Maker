@@ -1963,7 +1963,10 @@ between rows and text, and typing "and" added rows.
   graph shows the main ideas. Its Twine twin is the import shot.
 - **Twine import stacks each column in the order nodes are reached**
   (answer by answer) rather than passage order, so lines seldom cross.
-- **The README talks about what the app is for**: branching a film,
-  designing screens, playing at once, sharing, subtitles and music,
-  audience voting, Twine. Variables get one line; they matter to few
-  stories.
+- **One punchy feature list**, merged from the author's draft and mine,
+  above the README's screenshots and as the website home's headings and
+  cards (en, fr, el): make movies easily, no coding, menus, more than
+  branching, F5, share, play with friends, Twine, cross-platform, free
+  as in freedom, "just want to play?". Variables get one line; they
+  matter to few stories. Twine *export* isn't claimed: only import
+  exists.

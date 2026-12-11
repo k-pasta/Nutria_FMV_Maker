@@ -6,6 +6,18 @@ Website, downloads and documentation: **[nutria.rigascg.com](https://nutria.riga
 
 ![The story graph: each video is a node, and the lines between them are the paths through the story](docs/screenshots/story-graph.png)
 
+- **Make interactive movies, easily.** Drag in your videos. Draw lines. Done.
+- **No coding required.** A video is a node, a choice is a line. Variables are a menu away.
+- **Design your own menus.** Menus, answer screens, fonts, timers, effects: built by hand, shown exactly so.
+- **More than branching videos.** Subtitles in any language. Music that flows between scenes. Choices that remember.
+- **Press F5, watch it.** Play the story right in the editor, from the start or from any node.
+- **Share it.** A standalone Windows game, a single `.fmvpack`, or a `.fmv` for the Player. More formats coming.
+- **Play with friends (beta).** Open a room, and everyone votes from their phone. No app, no account, no setup.
+- **Write in Twine, film in Nutria (beta).** SugarCube and Harlowe stories come in as nodes, answers and conditions.
+- **Cross-platform.** Windows and Linux today, Android next. On the commute, in the classroom.
+- **Free as in freedom.** Maker, Player, website and voting server: all GPLv3, nothing proprietary, no tracking.
+- **Just want to play?** Get [Nutria FMV Player](https://github.com/k-pasta/Nutria_FMV_Player/releases).
+
 | | |
 | --- | --- |
 | ![The answer screen designer, over the video it follows](docs/screenshots/answer-designer.png) | ![The main menu, designed over a still from the film](docs/screenshots/menu-designer.png) |
@@ -14,18 +26,6 @@ Website, downloads and documentation: **[nutria.rigascg.com](https://nutria.riga
 | **Choices that remember**: an answer can wait until the viewer has done something earlier. | **From Twine (beta)**: plan the story in Twine, then bring it in as a film. |
 
 <sub>Footage: [Big Buck Bunny](https://peach.blender.org/) © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).</sub>
-
-## What it does
-
-- **Branch your film on a graph.** Drop in your videos, connect them, and write the questions and answers the viewer picks from.
-- **Design what the viewer sees.** Answer screens, menus, timers and fonts are laid out by hand, and look the same in the Player.
-- **Play it at once.** F5 plays the story as it is, unsaved changes included, from the menu or from any node.
-- **Share it.** Export a `.fmv` file for Nutria FMV Player, or a standalone game for Windows with its own name and icon.
-- **Subtitles and music.** Link subtitle files to videos, and give scenes background music that carries across them.
-- **Let a room vote.** With audience voting on, people in the room pick the answers on their phones, and the most votes decide.
-- **Remember choices.** Variables and conditions, for stories that need them.
-- **Import from Twine (beta).** SugarCube and Harlowe stories become nodes, answers and conditions.
-- **Free software**, under the GPLv3, with no account and no tracking.
 
 **This is an alpha.** Things can break and change. Keep backups: a newer alpha may not open projects exactly as you left them, and an older one can't open newer projects.
 
