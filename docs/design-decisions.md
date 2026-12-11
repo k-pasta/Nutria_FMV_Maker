@@ -1979,3 +1979,26 @@ between rows and text, and typing "and" added rows.
 - The Player's 0.3 plays exactly as 0.2 (the packages didn't change since
   c9cbea5); it moves in step with the Maker and gains a Linux build.
 - The 0.2-alpha drafts were never published; 0.3 supersedes them.
+
+## AppImage (2026-12-11)
+- Linux releases add an AppImage of each app beside the `.tar.gz`:
+  nothing to install, one file (about 115 MB). `tool/make_appimage.sh`
+  (the same in both repositories) runs linuxdeploy with its GTK plugin
+  (MIT, downloaded on first use); the Release workflows call it.
+- Built on Ubuntu 24.04, so it needs glibc 2.39 (Ubuntu 24.04, Debian 13,
+  Fedora 40 and later). Building on 22.04 for older systems was left out:
+  22.04's libmpv is older than media_kit wants, untested.
+- What every Linux desktop has (graphics, fonts, X11/Wayland, ALSA,
+  PipeWire) is left to the system, as linuxdeploy does; libjack is
+  bundled anyway, because libmpv links it and Ubuntu's desktop lacks it
+  (without it, no video at all). Tested on a Fedora 44 with only a
+  desktop's libraries and no JACK: both apps start and open their video
+  engine.
+- Flutter's bundle keeps its layout under `usr/bin` (it needs `lib/` and
+  `data/` next to the program); our AppRun puts the bundled libraries on
+  the library path, which also covers media_kit opening libmpv by name.
+- NOTICE.txt now says the AppImage carries mpv, FFmpeg and the rest as
+  Ubuntu 24.04 builds them, with where their source is.
+- Linux development runs in WSL2: `tool/linux_dev_setup.sh` clones the
+  repositories into Ubuntu's own disk (building the Windows checkout from
+  Linux would rewrite `.dart_tool` with Linux paths).

@@ -58,6 +58,8 @@ flutter test integration_test/screenshots_test.dart -d windows
 # then Flutter and clones of the Maker and Player in ~/nutria (never build the Windows
 # checkout from Linux: pub get would rewrite .dart_tool with Linux paths)
 sudo bash tool/linux_dev_setup.sh packages && bash tool/linux_dev_setup.sh
+# then, in ~/nutria/maker/nutria_fmv_maker after flutter build linux --release:
+bash tool/make_appimage.sh 0.3-alpha     # into build/appimage; bundles libmpv, FFmpeg, GTK's modules, libjack
 
 # Frame timings on a generated 300-node project, profile mode, both themes:
 flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --target=integration_test/drag_performance_test.dart
@@ -67,7 +69,7 @@ flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --targe
 ## Releases
 
 - Version: the pubspec's (`0.3.0`) and `kAppVersion`/`kAppVersionSuffix` (`0.3-alpha`), the same in the Player's pubspec. Each alpha raises the number after the period.
-- The release workflow (Actions > Release, in each repository) builds Windows and Linux and makes a **draft** release; publishing it is the author's. Release the Player first: the Maker's workflow builds its `main` for the game runtime.
+- The release workflow (Actions > Release, in each repository) builds Windows and Linux (a `.tar.gz`, and an AppImage made by `tool/make_appimage.sh`, the same script in both repositories) and makes a **draft** release; publishing it is the author's. Release the Player first: the Maker's workflow builds its `main` for the game runtime.
 - `NOTICE.txt` (next to the pubspec, in both repositories) and `LICENSE` are installed next to the program. When media_kit's libmpv changes, update the version in `NOTICE.txt`.
 
 ## Environment gotchas
