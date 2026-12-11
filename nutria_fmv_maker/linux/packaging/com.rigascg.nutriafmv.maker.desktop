@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nutria FMV Maker
+Comment=Make interactive movies: branching video stories
+Exec=nutria_fmv_maker
+Icon=com.rigascg.nutriafmv.maker
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+StartupWMClass=com.rigascg.nutriafmv.maker
