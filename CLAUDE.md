@@ -61,7 +61,7 @@ flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --targe
 
 ## Releases
 
-- Version: the pubspec's (`0.2.0`) and `kAppVersion`/`kAppVersionSuffix` (`0.2-alpha`), the same in the Player's pubspec. Each alpha raises the number after the period.
+- Version: the pubspec's (`0.3.0`) and `kAppVersion`/`kAppVersionSuffix` (`0.3-alpha`), the same in the Player's pubspec. Each alpha raises the number after the period.
 - The release workflow (Actions > Release, in each repository) builds Windows and Linux and makes a **draft** release; publishing it is the author's. Release the Player first: the Maker's workflow builds its `main` for the game runtime.
 - `NOTICE.txt` (next to the pubspec, in both repositories) and `LICENSE` are installed next to the program. When media_kit's libmpv changes, update the version in `NOTICE.txt`.
 

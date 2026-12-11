@@ -1,7 +1,7 @@
 // Version and links shown in the About window and Help menu.
 
 const kAppName = 'Nutria FMV Maker';
-const kAppVersion = '0.2';
+const kAppVersion = '0.3';
 const kAppVersionSuffix = '-alpha';
 
 final kGitHubUrl = Uri.parse('https://github.com/k-pasta/Nutria_FMV_Maker');
