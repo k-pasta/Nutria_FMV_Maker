@@ -6,6 +6,7 @@ import 'package:nutria_fmv_maker/core/document/project_document.dart';
 import 'package:nutria_fmv_maker/core/document/screen.dart';
 import 'package:nutria_fmv_maker/core/graph/screen_ops.dart';
 import 'package:nutria_fmv_maker/core/serialization/nfmv_codec.dart';
+import 'package:path/path.dart' as p;
 
 import 'fixtures.dart';
 
@@ -19,7 +20,7 @@ void main() {
     final doc = storyFixture();
     final encoded = NfmvCodec.encode(doc, projectDir: r'C:\projects\story');
     final videos = jsonDecode(encoded)['media'] as List;
-    expect(videos.first['relativePath'], r'..\..\videos\a.mp4');
+    expect(videos.first['relativePath'], '../../videos/a.mp4');
 
     // The project folder (with videos) was moved to another machine.
     final moved = NfmvCodec.decode(
@@ -37,6 +38,19 @@ void main() {
     );
     expect(fallback.media.first.path, r'C:\videos\a.mp4');
   }, testOn: 'windows');
+
+  test('reads relative paths saved on Windows with backslashes anywhere', () {
+    final json = jsonDecode(NfmvCodec.encode(storyFixture())) as Map;
+    (json['media'] as List).first['relativePath'] = r'media\a.mp4';
+    final projectDir = p.join(p.rootPrefix(p.current), 'stories', 'story');
+    final expected = p.join(projectDir, 'media', 'a.mp4');
+    final opened = NfmvCodec.decode(
+      jsonEncode(json),
+      projectDir: projectDir,
+      fileExists: (path) => path == expected,
+    );
+    expect(opened.media.first.path, expected);
+  });
 
   test('rejects files from before format versioning', () {
     expect(

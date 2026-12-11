@@ -48,11 +48,16 @@ abstract final class NfmvCodec {
         {
           ...video.toJson(),
           if (projectDir != null)
-            'relativePath': p.relative(video.path, from: projectDir),
+            'relativePath': _portable(p.relative(video.path, from: projectDir)),
         },
     ];
     return const JsonEncoder.withIndent('  ').convert(json);
   }
+
+  /// [relative] with `/` between folders, which every system reads. A path
+  /// that can't be relative (another drive, on Windows) stays as it is.
+  static String _portable(String relative) =>
+      p.isAbsolute(relative) ? relative : p.url.joinAll(p.split(relative));
 
   /// Decodes `.nfmv` [source]. [fileExists] is used to pick between the
   /// stored relative and absolute video paths; it is injected so this stays
@@ -549,7 +554,12 @@ abstract final class NfmvCodec {
     required bool Function(String path) fileExists,
   }) {
     if (relative != null) {
-      final candidate = p.normalize(p.join(projectDir, relative));
+      // Projects saved on Windows before 0.4 wrote `\` between folders.
+      final candidate = p.normalize(
+        p.isAbsolute(relative)
+            ? relative
+            : p.joinAll([projectDir, ...relative.split(RegExp(r'[\\/]'))]),
+      );
       if (fileExists(candidate)) return candidate;
     }
     return absolute;

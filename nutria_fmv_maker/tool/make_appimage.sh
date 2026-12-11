@@ -40,12 +40,15 @@ appdir="$work/AppDir"
 mkdir -p "$appdir/usr/bin"
 cp -r "$bundle"/. "$appdir/usr/bin/"
 
-# The launcher: the bundled libraries first (media_kit also opens libmpv by name, which
-# a library path covers), then the hooks plugins add (GTK's settings).
+# The launcher: the bundled libraries first, then the hooks plugins add (GTK's settings).
+# media_kit opens libmpv itself, trying libmpv.so first: where the system has one (from
+# libmpv-dev), that would be a second libmpv beside the bundled one the video plugin
+# links, and a player made by one copy aborts in the other. So it gets the bundled path.
 cat > "$work/AppRun" <<EOF
 #!/bin/sh
 here="\$(dirname "\$(readlink -f "\$0")")"
 export LD_LIBRARY_PATH="\$here/usr/bin/lib:\$here/usr/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+export LIBMPV_LIBRARY_PATH="\$here/usr/lib/libmpv.so.2"
 for hook in "\$here"/apprun-hooks/*.sh; do
   [ -f "\$hook" ] && . "\$hook"
 done

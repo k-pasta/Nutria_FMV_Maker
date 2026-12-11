@@ -1996,9 +1996,24 @@ between rows and text, and typing "and" added rows.
   engine.
 - Flutter's bundle keeps its layout under `usr/bin` (it needs `lib/` and
   `data/` next to the program); our AppRun puts the bundled libraries on
-  the library path, which also covers media_kit opening libmpv by name.
+  the library path. That doesn't cover media_kit opening libmpv by name:
+  it tries `libmpv.so` first, and where the system has one (libmpv-dev, as
+  on our WSL setup) a second libmpv was loaded beside the bundled one the
+  video plugin links; a player made by one aborted in the other (mpv's
+  `group_index >= 0` assertion) as soon as a video output was made. The
+  AppRun now sets `LIBMPV_LIBRARY_PATH` to the bundled copy. The tar.gz
+  never had it: both names lead to the same system file.
 - NOTICE.txt now says the AppImage carries mpv, FFmpeg and the rest as
   Ubuntu 24.04 builds them, with where their source is.
 - Linux development runs in WSL2: `tool/linux_dev_setup.sh` clones the
   repositories into Ubuntu's own disk (building the Windows checkout from
   Linux would rewrite `.dart_tool` with Linux paths).
+
+## `.nfmv` relative paths use `/` (0.4)
+
+- Relative media paths were written with the system's separator, so a
+  project saved on Windows (`media\clip_01.mp4`) found none of its files
+  on Linux, the samples included. They are now written with `/`, which
+  Windows reads too, and a `\` in a stored relative path is read as a
+  separator, so older projects open everywhere. A file on another drive
+  (no relative path on Windows) is still stored as it is.
