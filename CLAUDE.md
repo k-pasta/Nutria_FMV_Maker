@@ -54,6 +54,11 @@ dart run tool/make_samples.dart
 dart run tool/make_screenshot_media.dart
 flutter test integration_test/screenshots_test.dart -d windows
 
+# Linux builds, from Ubuntu 24.04 under WSL2 (or a real machine): the tools and libraries,
+# then Flutter and clones of the Maker and Player in ~/nutria (never build the Windows
+# checkout from Linux: pub get would rewrite .dart_tool with Linux paths)
+sudo bash tool/linux_dev_setup.sh packages && bash tool/linux_dev_setup.sh
+
 # Frame timings on a generated 300-node project, profile mode, both themes:
 flutter drive --profile -d windows --driver=test_driver/perf_driver.dart --target=integration_test/drag_performance_test.dart
 # results: build/integration_response_data.json
