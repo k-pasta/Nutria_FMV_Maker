@@ -404,20 +404,30 @@ TwineImport importTwineStory(
 }
 
 /// Columns by distance from [start] (what can't be reached comes last),
-/// each node under the one before in its column.
+/// each node under the one before in its column. A column is stacked in
+/// the order its nodes are reached (answer by answer), so lines seldom
+/// cross.
 List<Node> _laidOut(Map<String, Node> nodes, List<Edge> edges, String? start) {
   const columnWidth = 420.0;
   final depth = <String, int>{};
-  final queue = <String>[?start];
+  final reached = <String>[?start];
   if (start != null) depth[start] = 0;
-  while (queue.isNotEmpty) {
-    final id = queue.removeAt(0);
+  for (var i = 0; i < reached.length; i++) {
+    final id = reached[i];
     for (final e in edges) {
       if (e.from.nodeId != id || depth.containsKey(e.to.nodeId)) continue;
       depth[e.to.nodeId] = depth[id]! + 1;
-      queue.add(e.to.nodeId);
+      reached.add(e.to.nodeId);
     }
   }
+  // What isn't reached keeps its place, after the rest.
+  final order = {
+    for (final (i, id) in reached.indexed) id: i,
+    for (final (i, id) in nodes.keys.indexed)
+      if (!depth.containsKey(id)) id: reached.length + i,
+  };
+  final stacked = nodes.values.toList()
+    ..sort((a, b) => order[a.id]!.compareTo(order[b.id]!));
   final last = depth.values.fold(0, math.max) + 1;
   final columns = <int, double>{};
   final hasComment = {
@@ -425,7 +435,7 @@ List<Node> _laidOut(Map<String, Node> nodes, List<Edge> edges, String? start) {
       if (n is CommentNode) ?n.attachedTo,
   };
   return [
-    for (final node in nodes.values)
+    for (final node in stacked)
       if (node is CommentNode)
         node
       else

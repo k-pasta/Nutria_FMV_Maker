@@ -285,7 +285,13 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
   Widget _field(AppTheme theme) {
     final focused = _focus.hasFocus;
     final radius = BorderRadius.circular(theme.dButtonBorderRadius);
+    // Flat: the fill shows the field, a darker fill shows focus. A
+    // wrapping field's border isn't outlined: outlined fields center their
+    // text whatever the padding says.
     const hidden = BorderSide(color: Colors.transparent);
+    final InputBorder border = _wraps
+        ? UnderlineInputBorder(borderRadius: radius, borderSide: hidden)
+        : OutlineInputBorder(borderRadius: radius, borderSide: hidden);
     final bare = widget.bareStyle;
     final onEscape = widget.onEscape;
     return CallbackShortcuts(
@@ -353,6 +359,8 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
               (_, {required currentLength, required isFocused, maxLength}) =>
                   null,
           textAlign: widget.textAlign,
+          // Where `_padding` puts it (outlined fields center by default).
+          textAlignVertical: _wraps ? TextAlignVertical.top : null,
           decoration: bare != null
               ? InputDecoration.collapsed(
                   hintText: widget.hint,
@@ -361,33 +369,14 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
               : InputDecoration(
                   // Allows heights below Material's 48px minimum.
                   isDense: true,
-                  // Vertically centers one line in a button-high field (+0.5 by eye).
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical:
-                        (theme.dButtonHeight - theme.dTextHeight) / 2 + 0.5,
-                    horizontal:
-                        widget.horizontalPadding ?? theme.dTextfieldPadding,
-                  ),
+                  contentPadding: _padding(theme),
                   counterText: '',
                   hintText: widget.hint,
                   hintStyle: TextStyle(color: theme.cTextInactive),
-                  // Flat: the fill shows the field, a darker fill shows focus.
-                  border: OutlineInputBorder(
-                    borderRadius: radius,
-                    borderSide: hidden,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: radius,
-                    borderSide: hidden,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: radius,
-                    borderSide: hidden,
-                  ),
-                  disabledBorder: OutlineInputBorder(
-                    borderRadius: radius,
-                    borderSide: hidden,
-                  ),
+                  border: border,
+                  enabledBorder: border,
+                  focusedBorder: border,
+                  disabledBorder: border,
                   filled: true,
                   fillColor: focused
                       ? theme.cTextFieldActive
@@ -450,6 +439,47 @@ class _NutriaTextFieldState extends State<NutriaTextField> {
   bool get _listShown => _spot != null && !_dismissed;
 
   bool get _isExpression => _controller is ExpressionTextEditingController;
+
+  /// A wrapping expression, given the height `NodeMetrics.expressionHeight`
+  /// measures: a row, and a line more for each line it wraps onto.
+  bool get _wraps => _isExpression && widget.maxLines == null;
+
+  /// Space around the text: one line centered in a button-high field.
+  EdgeInsets _padding(AppTheme theme) {
+    final horizontal = widget.horizontalPadding ?? theme.dTextfieldPadding;
+    // +0.5 by eye.
+    final top = (theme.dButtonHeight - theme.dTextHeight) / 2 + 0.5;
+    if (!_wraps) {
+      return EdgeInsets.symmetric(vertical: top, horizontal: horizontal);
+    }
+    // A wrapping expression's first line sits where a one-line field's
+    // does (its line box is taller than the letters, so it starts a little
+    // higher), and lines fill the field exactly: a row, and a line more
+    // for each line it wraps onto, as `NodeMetrics.expressionHeight`
+    // measures.
+    final line = _lineHeight(theme);
+    final first = math.max(0.0, top - 0.5);
+    return EdgeInsets.fromLTRB(
+      horizontal,
+      first,
+      horizontal,
+      math.max(0.0, theme.dButtonHeight - first - line),
+    );
+  }
+
+  /// Height of one line of text in this field, as the theme sets it.
+  double _lineHeight(AppTheme theme) {
+    final style = (Theme.of(context).textTheme.bodyLarge ?? const TextStyle())
+        .merge(TextStyle(fontSize: theme.dTextHeight));
+    final painter = TextPainter(
+      text: TextSpan(text: ' ', style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+    );
+    final line = painter.preferredLineHeight;
+    painter.dispose();
+    return line;
+  }
 
   /// Whether the field offers completions as it is typed in.
   bool get _completes => _isExpression || widget.completer != null;

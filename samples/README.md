@@ -31,3 +31,10 @@ there, not in the Maker, or the next run overwrites them. Projects you add
 here yourself (a bug to reproduce, say) are left alone; put their media in
 `media/` too, or next to them. `test/core/samples_test.dart`
 checks that they still load and export cleanly.
+
+## Screenshots
+
+The README's screenshots use Big Buck Bunny (© Blender Foundation, CC BY
+3.0). Put `big_buck_bunny_1080p_h264.mov` in `media/`, then run
+`dart run tool/make_screenshot_media.dart`, which cuts the clips and
+stills the screenshot test shows into `media/bbb/`.

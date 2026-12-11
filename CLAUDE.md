@@ -48,7 +48,10 @@ python tool/add_l10n.py strings.json
 # The sample projects in ../samples and their media (needs FFmpeg; see samples/README.md)
 dart run tool/make_samples.dart
 
-# The README's and website's screenshots (real fonts), into ../docs/screenshots:
+# The README's and website's screenshots (real fonts), into ../docs/screenshots.
+# First cut their clips and stills from Big Buck Bunny (needs FFmpeg and the movie
+# in ../samples/media; they go to ../samples/media/bbb, not committed):
+dart run tool/make_screenshot_media.dart
 flutter test integration_test/screenshots_test.dart -d windows
 
 # Frame timings on a generated 300-node project, profile mode, both themes:

@@ -1941,3 +1941,29 @@ between rows and text, and typing "and" added rows.
 - Renaming a variable rewrites its uses in expressions and `$name` texts.
   A name is typed a letter at a time, so the editor remembers, per typing
   session, the last name that could stand for the variable alone.
+- **Wrapping expression fields line up with one-line fields.** An
+  outlined Material field centers its text whatever its padding says,
+  and a multi-line field's line box (the theme's 1.5 line height) is
+  taller than the letters, so a condition drew a few pixels high. A
+  wrapping field has a borderless underline border instead (same fill
+  and corners), aligns to the top, and its first line starts where a
+  one-line field's does; the field is still exactly the height
+  `NodeMetrics.expressionHeight` measures.
+
+## Screenshots and the README (2026-12-11)
+
+- **Screenshots show real footage:** Big Buck Bunny (© Blender
+  Foundation, CC BY 3.0), credited under them. `make_screenshot_media`
+  cuts 6-second clips and stills from the movie with FFmpeg into
+  `samples/media/bbb/`; the movie and the cuts stay out of git (the
+  whole `samples/media/` is ignored). The screenshot test fails with a
+  message if the stills are missing rather than drawing placeholders.
+- **One small story, "A Bunny's Morning",** on a tidy grid: a branched
+  node, an Edit Variable node and an answer that needs an apple, so one
+  graph shows the main ideas. Its Twine twin is the import shot.
+- **Twine import stacks each column in the order nodes are reached**
+  (answer by answer) rather than passage order, so lines seldom cross.
+- **The README talks about what the app is for**: branching a film,
+  designing screens, playing at once, sharing, subtitles and music,
+  audience voting, Twine. Variables get one line; they matter to few
+  stories.

@@ -4,14 +4,28 @@
 
 Website, downloads and documentation: **[nutria.rigascg.com](https://nutria.rigascg.com)**
 
-![The story graph: videos are nodes, the connections between them are the paths through the story](docs/screenshots/story-graph.png)
+![The story graph: each video is a node, and the lines between them are the paths through the story](docs/screenshots/story-graph.png)
 
 | | |
 | --- | --- |
-| ![The answer screen designer, over the video of the selected node](docs/screenshots/answer-designer.png) | ![The main menu, designed with the story's own picture](docs/screenshots/menu-designer.png) |
-| **Design the screens** the viewer sees: answers, menus, settings, saves and credits, with styles of your own. | **Menus that match the story**: backgrounds, fonts, colors and layouts. |
-| ![Variables, a condition on an answer and a Compare node](docs/screenshots/conditions.png) | ![A Twine story imported: passages became video nodes, links answers](docs/screenshots/twine-import.png) |
-| **Variables without code**: conditions are rows (variable · sign · value), or text when you need more. | **Import a Twine story (beta)**: plan it in Twine, then turn it into an interactive movie. |
+| ![The answer screen designer, over the video it follows](docs/screenshots/answer-designer.png) | ![The main menu, designed over a still from the film](docs/screenshots/menu-designer.png) |
+| **Answer screens**: how the choices look over the video, designed without code. | **Menus**: main menu, pause, settings, saves and credits, in the story's own style. |
+| ![An answer offered only once the viewer has picked an apple](docs/screenshots/conditions.png) | ![A Twine story imported: passages became video nodes, links became answers](docs/screenshots/twine-import.png) |
+| **Choices that remember**: an answer can wait until the viewer has done something earlier. | **From Twine (beta)**: plan the story in Twine, then bring it in as a film. |
+
+<sub>Footage: [Big Buck Bunny](https://peach.blender.org/) © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).</sub>
+
+## What it does
+
+- **Branch your film on a graph.** Drop in your videos, connect them, and write the questions and answers the viewer picks from.
+- **Design what the viewer sees.** Answer screens, menus, timers and fonts are laid out by hand, and look the same in the Player.
+- **Play it at once.** F5 plays the story as it is, unsaved changes included, from the menu or from any node.
+- **Share it.** Export a `.fmv` file for Nutria FMV Player, or a standalone game for Windows with its own name and icon.
+- **Subtitles and music.** Link subtitle files to videos, and give scenes background music that carries across them.
+- **Let a room vote.** With audience voting on, people in the room pick the answers on their phones, and the most votes decide.
+- **Remember choices.** Variables and conditions, for stories that need them.
+- **Import from Twine (beta).** SugarCube and Harlowe stories become nodes, answers and conditions.
+- **Free software**, under the GPLv3, with no account and no tracking.
 
 **This is an alpha.** Things can break and change. Keep backups: a newer alpha may not open projects exactly as you left them, and an older one can't open newer projects.
 
