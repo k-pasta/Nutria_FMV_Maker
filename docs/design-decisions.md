@@ -1970,3 +1970,12 @@ between rows and text, and typing "and" added rows.
   as in freedom, "just want to play?". Variables get one line; they
   matter to few stories. Twine *export* isn't claimed: only import
   exists.
+
+## 0.3-alpha release (2026-12-11)
+- k-pasta's token now has the "workflow" scope, so the Release (and, in
+  the Maker, Check) workflows are on `main` in both repositories, and
+  0.3-alpha is built by them: Windows and Linux, in **draft**
+  prereleases (Player first) for the author to publish.
+- The Player's 0.3 plays exactly as 0.2 (the packages didn't change since
+  c9cbea5); it moves in step with the Maker and gains a Linux build.
+- The 0.2-alpha drafts were never published; 0.3 supersedes them.
